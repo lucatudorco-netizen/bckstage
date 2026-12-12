@@ -66,3 +66,4 @@ Ce merge live: scrape ScrapeCreators (posts + metrici TikTok/IG, trenduri), YouT
 - **Durata:** planul a durat 101 s; `analyst.ideaPool` singur a luat 50 s. Cost ~$0,43 pe plan.
 - **Trenduri:** pentru `region: RO, genres: [hip hop]` vin hashtag-uri generice (`#ootd`). Verifică dacă filtrul prin rider le scoate înainte să ajungă la planner.
 - **Apify** e pornit, dar rulează doar în cron-ul de la 06:00; nu l-am testat.
+- **Apify testat live (12 dec, 18:00):** ascultători lunari Spotify în 6 s, TikTok (posts + followers) în 9-16 s, Instagram (followers) în 16 s; Instagram posts a întors 2 din 3 cerute. E mult sub cele 300 s din comentariu, deci **propunere:** rulează Apify și la onboarding (`ingest` / `scrapeArtist`), nu doar în cron-ul de la 06:00, ca artistul real din demo să aibă cifra de Spotify din prima zi.
