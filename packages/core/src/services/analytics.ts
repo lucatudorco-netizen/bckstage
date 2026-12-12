@@ -97,7 +97,8 @@ export async function getAnalytics(artistId: string): Promise<Analytics> {
     });
 
   return {
-    updatedAt: (insights?.createdAt ?? new Date()).toISOString(),
+    // When the numbers were read (latest snapshot), not when the insights row was written.
+    updatedAt: ((await latestSnapshotAt(artistId)) ?? insights?.createdAt ?? new Date()).toISOString(),
     growth,
     goalProgress: goals[0] ?? null,
     whatWorked,
@@ -110,4 +111,14 @@ export async function getAnalytics(artistId: string): Promise<Analytics> {
     recommendations: insights?.recommendations ?? [],
     topSongs: await topSongsFor(artistId),
   };
+}
+
+async function latestSnapshotAt(artistId: string): Promise<Date | null> {
+  const [row] = await db
+    .select({ at: metricSnapshots.capturedAt })
+    .from(metricSnapshots)
+    .where(eq(metricSnapshots.artistId, artistId))
+    .orderBy(desc(metricSnapshots.capturedAt))
+    .limit(1);
+  return row?.at ?? null;
 }

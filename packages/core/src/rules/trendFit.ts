@@ -5,7 +5,7 @@
 import type { PersonaSheet } from "../contracts";
 import { bannedFormatsIn, pillarAllows } from "../agents/policy";
 
-type TrendLike = { kind: "sound" | "hashtag" | "breakout_artist"; name: string; genre: string | null };
+type TrendLike = { kind: string; name: string; genre: string | null };
 type Pref = { kind: string; value: string };
 
 const words = (s: string) => s.toLowerCase().split(/[^a-z0-9ăâîșțşţ]+/i).filter((w) => w.length > 3);

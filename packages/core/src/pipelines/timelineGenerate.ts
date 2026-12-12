@@ -15,6 +15,7 @@ import { JobFailure, type JobRun } from "../jobs/run";
 import { releaseDeadlines } from "../rules/releaseDeadlines";
 import { notify } from "../services/notify";
 import { buildArtistStats } from "./artistStats";
+import { trendFit } from "../rules/trendFit";
 import { draftToRow, latestPersonaRow, preferencesFor, requireArtistRow, trendsFor } from "./common";
 
 const MAX_CRITIC_ROUNDS = 2;
@@ -67,7 +68,7 @@ export async function timelineGenerate(job: JobRun) {
       : await job.step(
           "ideas",
           async () => {
-          const pool = await agents.ideaPool(ctx, { persona: persona.sheet, brief, stats, trends: await trendsFor(artist.genre), preferences: prefs });
+          const pool = await agents.ideaPool(ctx, { persona: persona.sheet, brief, stats, trends: (await trendsFor(artist.genre)).filter((t) => trendFit(t, persona.sheet, prefs, artist.genre) !== null), preferences: prefs });
           await db.update(timelines).set({ ideas: pool }).where(eq(timelines.id, timelineId));
           return pool;
           },
@@ -144,12 +145,21 @@ export async function timelineGenerate(job: JobRun) {
       const feedback = rejected.filter((v) => posts[v.postIndex]).map((v) => ({ post: posts[v.postIndex]!, reason: v.reason, fix: v.fix }));
       const redo = await agents.plan(ctx, { persona: persona.sheet, brief, ideas, calendar, answers, feedback, noMoreQuestions: true });
       const kept = posts.filter((_, i) => !rejected.some((v) => v.postIndex === i));
-      const replacements = redo.posts.slice(0, rejected.length);
+      // The planner returns a whole plan again: take only posts that aren't already kept
+      // (same slot or same title), so a redo fills the gaps instead of doubling a post.
+      const taken = new Set(kept.flatMap((p) => [slotKey(p), titleKey(p)]));
+      const replacements: PlannedPostDraft[] = [];
+      for (const p of redo.posts) {
+        if (replacements.length >= rejected.length) break;
+        if (taken.has(slotKey(p)) || taken.has(titleKey(p))) continue;
+        taken.add(slotKey(p)).add(titleKey(p));
+        replacements.push(p);
+      }
       const review = await agents.critique(ctx, { persona: persona.sheet, preferences: prefs, posts: replacements });
       posts = [...kept, ...replacements];
       verdicts = review.verdicts.map((v) => ({ ...v, postIndex: v.postIndex + kept.length }));
     }
-    return { approved: posts, rejected: rejectedForGood };
+    return { approved: uniquePosts(posts), rejected: rejectedForGood };
   }, { force: true });
   if (!result) throw new JobFailure("no_critic", "We couldn't check the plan. Try again.");
 
@@ -196,4 +206,17 @@ export async function timelineGenerate(job: JobRun) {
     dedupeKey: `plan_ready:${timelineId}:${job.id}`,
   });
   await job.done({ timelineId, posts: result.approved.length, rejected: cut });
+}
+
+const slotKey = (p: PlannedPostDraft) => `slot:${p.date}|${p.time}`;
+const titleKey = (p: PlannedPostDraft) => `title:${p.title.trim().toLowerCase()}`;
+
+/** Last guard against a doubled post: one post per slot and per title. */
+function uniquePosts(posts: PlannedPostDraft[]): PlannedPostDraft[] {
+  const seen = new Set<string>();
+  return posts.filter((p) => {
+    if (seen.has(slotKey(p)) || seen.has(titleKey(p))) return false;
+    seen.add(slotKey(p)).add(titleKey(p));
+    return true;
+  });
 }

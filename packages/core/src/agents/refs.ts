@@ -11,7 +11,7 @@
  *             "<artistId>:<metric>[:<subject>]"       (metric snapshots)
  *  - release / trend / answer: ids given in the input
  */
-import type { DataRef, IdeaPool, PersonaSheet } from "../contracts";
+import { Source, type DataRef, type IdeaPool, type PersonaSheet } from "../contracts";
 import type { ArtistStats, CalendarContext, TrendInput } from "./types";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
@@ -71,12 +71,21 @@ export class RefIndex {
 
   addStats(stats: ArtistStats): this {
     const aid = stats.artist.id;
-    for (const p of stats.posts) this.add({ type: "post", id: p.id, label: postLabel(p) });
-    for (const f of stats.formats) this.add({ type: "metric", id: formatRefId(aid, f.format), label: formatLabel(f) });
+    // Every ref carries the source and date of the numbers in its label (non-negotiable 2).
+    const stamp = (raw?: string, capturedAt?: string) => {
+      const source = Source.safeParse(raw);
+      return { ...(source.success ? { source: source.data } : {}), ...(capturedAt ? { capturedAt } : {}) };
+    };
+    for (const p of stats.posts) this.add({ type: "post", id: p.id, label: postLabel(p), ...stamp(p.source, p.capturedAt) });
+    for (const f of stats.formats) {
+      const of = stats.posts.filter((p) => p.format === f.format);
+      const latest = of.map((p) => p.capturedAt).filter((d): d is string => !!d).sort().at(-1);
+      this.add({ type: "metric", id: formatRefId(aid, f.format), label: formatLabel(f), ...stamp(of[0]?.source, latest) });
+    }
     for (const m of stats.metrics) {
       const label = metricLabel(m);
-      this.add({ type: "metric", id: metricRefId(aid, m.metric, m.subject, m.platform), label });
-      this.add({ type: "metric", id: metricRefId(aid, m.metric, m.subject), label });
+      this.add({ type: "metric", id: metricRefId(aid, m.metric, m.subject, m.platform), label, ...stamp(m.source, m.capturedAt) });
+      this.add({ type: "metric", id: metricRefId(aid, m.metric, m.subject), label, ...stamp(m.source, m.capturedAt) });
     }
     return this;
   }

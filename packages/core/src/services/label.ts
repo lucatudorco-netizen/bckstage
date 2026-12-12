@@ -9,7 +9,7 @@ import { addDays, todayIn } from "../lib/dates";
 import { acceleration, BREAKOUT_THRESHOLD, trendOf } from "../rules/breakoutRadar";
 import { artistConsistency } from "./analytics";
 import { goalsFor, headlineStats, mainPlatform } from "./artist";
-import { conflict, notFound } from "./errors";
+import { conflict, notFound, ServiceError } from "./errors";
 import { toArtistSummary, toCalendarItem, toPostSummary } from "./mappers";
 import { orgSummary } from "./me";
 import { metricLabel, metricSeries, stat } from "./metrics";
@@ -55,7 +55,7 @@ export async function getLabelArtist(orgId: string, artistId: string): Promise<L
     db
       .select()
       .from(plannedPosts)
-      .where(and(eq(plannedPosts.artistId, a.id), gte(plannedPosts.date, addDays(today, -14)), lte(plannedPosts.date, addDays(today, 30))))
+      .where(and(eq(plannedPosts.artistId, a.id), gte(plannedPosts.date, addDays(today, -30)), lte(plannedPosts.date, addDays(today, 30))))
       .orderBy(asc(plannedPosts.date)),
     db.select().from(posts).where(eq(posts.artistId, a.id)).orderBy(desc(posts.postedAt)).limit(20),
   ]);
@@ -110,7 +110,7 @@ export async function getInviteInfo(id: string): Promise<InviteInfo> {
     .from(invitation)
     .innerJoin(organization, eq(organization.id, invitation.organizationId))
     .where(eq(invitation.id, id));
-  if (!row) throw notFound("This invite link doesn't exist.");
+  if (!row) throw new ServiceError(404, "not_found", "This invite link doesn't exist.");
   const expired = row.inv.status === "pending" && row.inv.expiresAt < new Date();
   let status: InviteInfo["status"] = expired ? "expired" : (row.inv.status as InviteInfo["status"]);
   if (status === "pending" && (await seatsLeft(row.org.id, row.org.seats)) <= 0) status = "full";

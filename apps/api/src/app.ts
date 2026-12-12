@@ -40,6 +40,11 @@ app.onError((err, c) => {
   if (err instanceof HTTPException) {
     return c.json({ error: { code: "http_error", message: err.message } }, err.status);
   }
+  // An id that isn't a UUID (Postgres 22P02, possibly wrapped by Drizzle): nothing by that id exists.
+  const pgCode = (e: unknown): string | undefined => (e as { code?: string; cause?: unknown } | null)?.code ?? ((e as { cause?: unknown } | null)?.cause ? pgCode((e as { cause: unknown }).cause) : undefined);
+  if (pgCode(err) === "22P02") {
+    return c.json({ error: { code: "not_found", message: "We couldn't find that. Check the link and try again." } }, 404);
+  }
   console.error("[api] unhandled error", err);
   return c.json({ error: { code: "internal", message: "Something went wrong on our side. Try again in a moment." } }, 500);
 });

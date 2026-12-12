@@ -15,6 +15,7 @@ import type {
   PersonaSheet,
   PlannedPostDraft,
   PlannerOutput,
+  Source,
   TimelineBrief,
 } from "../contracts";
 import type { FormatStat } from "../rules/stats";
@@ -38,6 +39,9 @@ export type ArtistStats = {
     sound: string | null;
     /** Views ÷ the artist's median on that platform. */
     multiple: number | null;
+    /** Where the numbers came from and when (copied onto data refs, not sent as a claim). */
+    source?: Source;
+    capturedAt?: string;
   }[];
   formats: FormatStat[];
   postsPerWeek: number;
