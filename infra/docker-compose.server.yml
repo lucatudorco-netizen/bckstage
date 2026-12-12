@@ -1,0 +1,14 @@
+# Override for the shared Atlas server (atlas-hq). Used by deploy.sh when
+# PROXY_BIND_IP is set in the root .env.
+#
+# The server's Caddy runs in a container on the Docker network "web". Instead of
+# joining that network (our service names "web"/"api" would clash with names
+# already on it), web and api also publish on the network's gateway IP, the same
+# pattern other apps on the server use (reverse_proxy 172.18.0.1:<port>).
+services:
+  web:
+    ports:
+      - "${PROXY_BIND_IP:-172.18.0.1}:3100:3000"
+  api:
+    ports:
+      - "${PROXY_BIND_IP:-172.18.0.1}:4100:4000"

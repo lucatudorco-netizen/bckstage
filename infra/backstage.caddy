@@ -1,0 +1,29 @@
+# Site for the shared Atlas server's Caddy: copy to /srv/proxy/sites/backstage.caddy,
+# then validate and reload (see infra/proxy-snippets.md). web and api publish on the
+# "web" network gateway (docker-compose.server.yml).
+bck.atlas-scales.ro {
+	encode zstd gzip
+
+	request_body {
+		max_size 500MB
+	}
+
+	handle /api/* {
+		reverse_proxy 172.18.0.1:4100 {
+			transport http {
+				read_timeout 30m
+				write_timeout 30m
+			}
+		}
+	}
+
+	handle {
+		reverse_proxy 172.18.0.1:3100
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}

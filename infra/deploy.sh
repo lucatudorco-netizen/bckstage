@@ -12,8 +12,12 @@ fi
 
 git pull --ff-only
 cd infra
-# The root .env also feeds compose variables (POSTGRES_PASSWORD).
-dc() { docker compose --env-file ../.env "$@"; }
+# The root .env also feeds compose variables (POSTGRES_PASSWORD, PROXY_BIND_IP).
+FILES=(-f docker-compose.yml)
+if grep -q '^PROXY_BIND_IP=' ../.env; then
+  FILES+=(-f docker-compose.server.yml)   # shared Atlas server: publish for its Caddy
+fi
+dc() { docker compose --env-file ../.env "${FILES[@]}" "$@"; }
 dc build
 dc up -d postgres
 dc run --rm api pnpm db:migrate
