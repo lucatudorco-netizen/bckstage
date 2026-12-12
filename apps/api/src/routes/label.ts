@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { InviteList, InviteRequest, InviteResponse, LabelArtistDetail, Roster } from "@bckstage/core/contracts";
+import { InviteAcceptResponse, InviteInfo, InviteList, InviteRequest, InviteResponse, LabelArtistDetail, Roster } from "@bckstage/core/contracts";
 import * as svc from "@bckstage/core/services";
 import type { Context } from "hono";
 import type { AppEnv } from "../env";
@@ -15,3 +15,12 @@ export const label = new Hono<AppEnv>()
     reply(c, InviteResponse, await svc.createInvite(c.get("viewer")!, orgOf(c), c.req.valid("json").email), 201),
   )
   .get("/label/invites", async (c) => reply(c, InviteList, await svc.listInvites(orgOf(c))));
+
+/** Invite links: public info, then accept once signed in (B1, additive). */
+export const invites = new Hono<AppEnv>()
+  .get("/invites/:id", async (c) => reply(c, InviteInfo, await svc.getInviteInfo(c.req.param("id"))))
+  .post("/invites/:id/accept", async (c) => {
+    const viewer = c.get("viewer");
+    if (!viewer) throw new svc.ServiceError(401, "unauthorized", "Sign in or create an account first.");
+    return reply(c, InviteAcceptResponse, await svc.acceptInvite(viewer, c.req.param("id")));
+  });

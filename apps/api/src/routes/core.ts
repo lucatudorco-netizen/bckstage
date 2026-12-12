@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { auth } from "@bckstage/core/auth";
-import { DemoPersona, DemoResponse, Job, Me } from "@bckstage/core/contracts";
-import { demoTarget, getJob, getMe, ServiceError } from "@bckstage/core/services";
+import { DemoPersona, DemoResponse, DevScenario, DevScenarioResponse, Job, Me } from "@bckstage/core/contracts";
+import { demoTarget, getJob, getMe, runDevScenario, ServiceError } from "@bckstage/core/services";
 import { z } from "zod";
 import type { AppEnv } from "../env";
 import { reply, validate } from "../lib/http";
@@ -13,6 +13,12 @@ export const core = new Hono<AppEnv>()
     const { headers } = await auth.api.demoSignIn({ body: { userId }, returnHeaders: true });
     for (const cookie of headers.getSetCookie()) c.header("Set-Cookie", cookie, { append: true });
     return reply(c, DemoResponse, { redirectTo });
+  })
+  .post("/dev/scenario/:id", validate("param", z.object({ id: DevScenario })), async (c) => {
+    const { userId, redirectTo } = await runDevScenario(c.req.valid("param").id);
+    const { headers } = await auth.api.demoSignIn({ body: { userId }, returnHeaders: true });
+    for (const cookie of headers.getSetCookie()) c.header("Set-Cookie", cookie, { append: true });
+    return reply(c, DevScenarioResponse, { ok: true as const, redirectTo });
   })
   .get("/me", async (c) => reply(c, Me, await getMe(c.get("viewer"))))
   .get("/jobs/:id", async (c) => {

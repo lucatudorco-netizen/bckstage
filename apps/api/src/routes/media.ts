@@ -4,7 +4,6 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import Busboy from "busboy";
 import { Hono } from "hono";
-import { bodyLimit } from "hono/body-limit";
 import { CoverRequest, EditRequest, JobAccepted, Media, MediaList, MediaQuery, ShortsRequest } from "@bckstage/core/contracts";
 import * as svc from "@bckstage/core/services";
 import type { Context } from "hono";
@@ -55,7 +54,14 @@ function receiveUpload(c: Context<AppEnv>, artistId: string) {
 }
 
 export const media = new Hono<AppEnv>()
-  .post("/media", bodyLimit({ maxSize: svc.MAX_UPLOAD_BYTES + 1024 ** 2, onError: (c) => c.json({ error: { code: "too_big", message: "That file is over 500 MB." } }, 413) }), async (c) => {
+  // No hono bodyLimit here: it touches c.req.raw.body, which makes node-server start reading the
+  // request into a web stream and steals chunks from busboy (big uploads stall). Check the header instead;
+  // busboy's fileSize limit catches bodies that lie about their length.
+  .post("/media", async (c) => {
+    const declared = Number(c.req.header("content-length") ?? 0);
+    if (declared > svc.MAX_UPLOAD_BYTES + 1024 ** 2) {
+      return c.json({ error: { code: "too_big", message: "That file is over 500 MB." } }, 413);
+    }
     const artistId = artistOf(c);
     const up = await receiveUpload(c, artistId);
     const plannedPostId = up.fields.plannedPostId || c.req.query("plannedPostId") || undefined;

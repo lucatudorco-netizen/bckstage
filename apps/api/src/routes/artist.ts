@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import {
+  PublishRequestBody,
   AccountsRequest,
   AccountsResponse,
   Analytics,
@@ -32,10 +33,11 @@ const artistOf = (c: Context<AppEnv>) => svc.requireArtist(c.get("viewer"));
 /** Everything the artist app reads and writes (plan/08). */
 export const artist = new Hono<AppEnv>()
   // ---- Onboarding and profile
-  .get("/onboarding/connect-url", validate("query", ConnectUrlQuery), async (c) => {
-    artistOf(c);
-    return reply(c, ConnectUrlResponse, await svc.connectUrl(c.req.valid("query").platform));
-  })
+  .get("/onboarding/connect-url", validate("query", ConnectUrlQuery), async (c) =>
+    reply(c, ConnectUrlResponse, await svc.connectUrl(artistOf(c), c.req.valid("query").platform)),
+  )
+  // Called by the connect page after the OAuth redirect (additive, B6).
+  .post("/onboarding/sync-accounts", async (c) => reply(c, AccountsResponse, await svc.syncAccounts(artistOf(c))))
   .post("/onboarding/accounts", validate("json", AccountsRequest), async (c) =>
     reply(c, AccountsResponse, await svc.saveAccounts(artistOf(c), c.req.valid("json"))),
   )
@@ -74,6 +76,12 @@ export const artist = new Hono<AppEnv>()
     reply(c, PlannedPost, await svc.reschedule(artistOf(c), c.req.param("id"), c.req.valid("json").date)),
   )
   .post("/planned-posts/:id/caption", async (c) => reply(c, JobAccepted, await svc.startCaption(artistOf(c), c.req.param("id")), 202))
-  .post("/planned-posts/:id/publish", async (c) => reply(c, JobAccepted, await svc.startPublish(artistOf(c), c.req.param("id")), 202))
+  .post("/planned-posts/:id/publish", async (c) => {
+    // The body is optional (TikTok consent); an empty body means no options.
+    const raw = await c.req.text();
+    const parsed = PublishRequestBody.safeParse(raw ? JSON.parse(raw) : {});
+    if (!parsed.success) throw new svc.ServiceError(400, "invalid_request", "Invalid publish options.");
+    return reply(c, JobAccepted, await svc.startPublish(artistOf(c), c.req.param("id"), parsed.data), 202);
+  })
   // ---- Analytics
   .get("/analytics", async (c) => reply(c, Analytics, await svc.getAnalytics(artistOf(c))));

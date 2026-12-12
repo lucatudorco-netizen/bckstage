@@ -6,7 +6,8 @@ import type { AppEnv } from "./env";
 import { session } from "./lib/session";
 import { artist } from "./routes/artist";
 import { core } from "./routes/core";
-import { label } from "./routes/label";
+import { invites, label } from "./routes/label";
+import { webhooks } from "./routes/webhooks";
 import { media } from "./routes/media";
 import { notifications } from "./routes/notifications";
 
@@ -27,6 +28,8 @@ app.route("/", artist);
 app.route("/", media);
 app.route("/", notifications);
 app.route("/", label);
+app.route("/", invites);
+app.route("/", webhooks);
 
 app.notFound((c) => c.json({ error: { code: "not_found", message: "This endpoint doesn't exist." } }, 404));
 

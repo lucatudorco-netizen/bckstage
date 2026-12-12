@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { NotificationList, NotificationSettings, Ok, PushSubscribeRequest } from "@bckstage/core/contracts";
+import { NotificationList, NotificationSettings, Ok, PushPublicKey, PushSubscribeRequest } from "@bckstage/core/contracts";
 import * as svc from "@bckstage/core/services";
 import type { Context } from "hono";
 import type { AppEnv } from "../env";
@@ -20,4 +20,5 @@ export const notifications = new Hono<AppEnv>()
     const viewer = c.get("viewer");
     if (!viewer) throw new svc.ServiceError(401, "unauthorized", "Please sign in first.");
     return reply(c, Ok, await svc.subscribePush(viewer.userId, c.req.valid("json")));
-  });
+  })
+  .get("/push/public-key", (c) => reply(c, PushPublicKey, { key: process.env.VAPID_PUBLIC_KEY || null }));
