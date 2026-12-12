@@ -1,0 +1,90 @@
+# Backstage on the shared Hetzner server (plan/02 "Deploy").
+#   cd infra && docker compose up -d --build
+# web and api listen only on localhost (3100 / 4100); the server's existing
+# reverse proxy routes bck.atlas-scales.ro to them (see proxy-snippets.md).
+# On an empty server: docker compose --profile caddy up -d  (Caddy on 80/443).
+name: bckstage
+
+x-app-env: &app-env
+  env_file: ../.env
+  environment:
+    DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:-postgres}@postgres:5432/bckstage
+    UPLOAD_DIR: /data/uploads
+    API_PORT: "4000"
+    NODE_ENV: production
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bckstage
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d bckstage"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    # No published port: only the app containers reach it.
+
+  api:
+    <<: *app-env
+    build: { context: .., dockerfile: infra/Dockerfile, target: api }
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+    volumes:
+      - uploads:/data/uploads
+    ports:
+      - "127.0.0.1:4100:4000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  worker:
+    <<: *app-env
+    build: { context: .., dockerfile: infra/Dockerfile, target: worker }
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+    volumes:
+      - uploads:/data/uploads
+
+  web:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+      target: web
+      args:
+        API_URL: http://api:4000
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:3100:3000"
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["caddy"]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - web
+      - api
+
+volumes:
+  pgdata:
+  uploads:
+  caddy_data:

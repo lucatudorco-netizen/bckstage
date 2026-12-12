@@ -1,0 +1,18 @@
+# Only for the optional `caddy` profile (an empty server). HTTPS is automatic.
+bck.atlas-scales.ro {
+	encode zstd gzip
+	request_body {
+		max_size 500MB
+	}
+	handle /api/* {
+		reverse_proxy api:4000 {
+			transport http {
+				read_timeout 30m
+				write_timeout 30m
+			}
+		}
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}
