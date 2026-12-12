@@ -6,7 +6,7 @@ import { Card, SourceBadge } from "@/components/app";
 import { compact, full, PLATFORM_LABEL, shortDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { LineChart, type ChartPoint } from "./LineChart";
-import { PlatformIcon } from "./PlatformIcon";
+import { PlatformIcon } from "@/components/app/PlatformIcon";
 import { SegmentedControl } from "./SegmentedControl";
 
 type Range = "7" | "30";

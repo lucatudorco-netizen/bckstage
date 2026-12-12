@@ -1,5 +1,6 @@
 import type { DataRef } from "@bckstage/core/contracts";
 import { BarChart3, ChevronDown } from "lucide-react";
+import { shortDate, sourceLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 /**
@@ -21,7 +22,10 @@ export function WhyDetails({ why, dataRefs, className }: { why?: string | null; 
             {dataRefs.map((ref) => (
               <li key={`${ref.type}:${ref.id}`} className="flex items-start gap-2 text-footnote text-fg tabular-nums">
                 <BarChart3 aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-dim" />
-                <span className="text-pretty">{ref.label}</span>
+                <span className="text-pretty">
+                  {ref.label}
+                  {source(ref) ? <span className="text-dim"> · {source(ref)}</span> : null}
+                </span>
               </li>
             ))}
           </ul>
@@ -29,4 +33,10 @@ export function WhyDetails({ why, dataRefs, className }: { why?: string | null; 
       </div>
     </details>
   );
+}
+
+function source(ref: DataRef): string | null {
+  if (!ref.source) return null;
+  if (ref.source === "demo") return "Simulat";
+  return ref.capturedAt ? `${sourceLabel(ref.source)} · ${shortDate(ref.capturedAt)}` : sourceLabel(ref.source);
 }

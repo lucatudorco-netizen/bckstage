@@ -2,7 +2,7 @@
 import { Suspense, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { Job } from "@bckstage/core/contracts";
-import { Button, ButtonLink, ErrorState, Mascot, NavBar, Screen, Skeleton, StepsList } from "@/components/app";
+import { Button, ButtonLink, ErrorState, NavBar, Screen, Skeleton, Speaker3D, StepsList } from "@/components/app";
 import { FormMessage } from "@/components/onboarding/Field";
 import { analyzingCopy as copy } from "@/components/onboarding/copy";
 import { QUESTION_COUNT } from "@/components/onboarding/questions";
@@ -52,7 +52,7 @@ function Analyzing() {
       <NavBar back="/onboarding/connect" fixedBack progress={{ step: 2, of: 3 }} />
       <div className="flex flex-1 flex-col justify-center gap-9 py-6">
         <div className="flex flex-col items-center gap-6 text-center">
-          <Mascot pose={pose} size={104} />
+          <Speaker3D pose={pose} size={104} />
           <div className="flex flex-col gap-2">
             <h1 className="text-title1 font-bold tracking-title">{copy.title}</h1>
             <p aria-live="polite" className="text-body font-medium text-pretty text-muted">{subtitle}</p>

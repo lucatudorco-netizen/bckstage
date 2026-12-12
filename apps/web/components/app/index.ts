@@ -9,6 +9,7 @@ export { StatTile, ProgressBar } from "./Stat";
 export { SourceBadge } from "./SourceBadge";
 export { Skeleton, ScreenSkeleton, EmptyState, ErrorState } from "./States";
 export { Mascot } from "./Mascot";
+export { Speaker3D } from "./Speaker3D";
 export { StepsList } from "./Steps";
 export { Sheet } from "./Sheet";
 export { ToastProvider, useToast } from "./Toast";

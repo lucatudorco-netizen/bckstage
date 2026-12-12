@@ -1,8 +1,9 @@
 "use client";
 import { Check } from "lucide-react";
+import { PlatformIcon } from "@/components/app/PlatformIcon";
 import { cn } from "@/lib/utils";
 
-export function AccountRow({ label, subtitle, onOpen, trailing }: { label: string; subtitle: string; onOpen?: () => void; trailing: React.ReactNode }) {
+export function AccountRow({ label, subtitle, onOpen, trailing, platform }: { label: string; subtitle: string; onOpen?: () => void; trailing: React.ReactNode; platform?: string }) {
   const text = (
     <>
       <span className="text-body font-medium">{label}</span>
@@ -10,13 +11,18 @@ export function AccountRow({ label, subtitle, onOpen, trailing }: { label: strin
     </>
   );
   return (
-    <div className="flex min-h-16 items-center gap-3 pr-4">
+    <div className={cn("flex min-h-16 items-center gap-3 pr-4", platform && "pl-4")}>
+      {platform ? (
+        <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-raised">
+          <PlatformIcon platform={platform} className="size-[18px]" />
+        </span>
+      ) : null}
       {onOpen ? (
-        <button type="button" onClick={onOpen} className="flex min-h-16 min-w-0 flex-1 flex-col justify-center gap-0.5 pl-4 text-left active:opacity-60">
+        <button type="button" onClick={onOpen} className={cn("flex min-h-16 min-w-0 flex-1 flex-col justify-center gap-0.5 text-left active:opacity-60", !platform && "pl-4")}>
           {text}
         </button>
       ) : (
-        <div className="flex min-h-16 min-w-0 flex-1 flex-col justify-center gap-0.5 pl-4">{text}</div>
+        <div className={cn("flex min-h-16 min-w-0 flex-1 flex-col justify-center gap-0.5", !platform && "pl-4")}>{text}</div>
       )}
       {trailing}
     </div>

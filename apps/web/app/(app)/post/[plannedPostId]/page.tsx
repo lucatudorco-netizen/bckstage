@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { PlannedPost } from "@bckstage/core/contracts";
 import { Button, ButtonLink, buttonClass } from "@/components/app/Button";
 import { Dot, Pill } from "@/components/app/Card";
-import { Mascot } from "@/components/app/Mascot";
+import { Speaker3D } from "@/components/app/Speaker3D";
 import { Screen } from "@/components/app/Screen";
 import { ErrorState, Skeleton } from "@/components/app/States";
 import { StepsList } from "@/components/app/Steps";
@@ -264,7 +264,7 @@ function Published({ post }: { post: PlannedPost }) {
   const failed = post.publish.filter((r) => r.status === "failed").length;
   return (
     <div className="flex flex-col items-center gap-5 pt-2 text-center animate-in fade-in zoom-in-95 duration-300">
-      <Mascot pose="playing" size={96} />
+      <Speaker3D pose="playing" size={96} />
       <div className="flex flex-col gap-2">
         <h1 className="text-title1 font-bold tracking-title">Publicat</h1>
         <p className="text-body font-medium text-muted text-balance">

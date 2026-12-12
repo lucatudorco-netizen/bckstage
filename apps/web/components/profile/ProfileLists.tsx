@@ -4,6 +4,7 @@ import type { DataGap, Platform, Preference, SocialAccount } from "@bckstage/cor
 import { Dot, ListGroup, ListRow } from "@/components/app";
 import { PLATFORM_LABEL } from "@/lib/format";
 import { AccountSheet } from "./AccountSheet";
+import { PlatformIcon } from "@/components/app/PlatformIcon";
 
 const PLATFORM_ORDER: Platform[] = ["instagram", "tiktok", "youtube", "spotify", "facebook"];
 
@@ -17,6 +18,7 @@ export function AccountsGroup({ accounts }: { accounts: SocialAccount[] }) {
         return (
           <ListRow
             key={platform}
+            leading={<span aria-hidden="true" className="flex size-8 items-center justify-center rounded-full bg-raised"><PlatformIcon platform={platform} /></span>}
             title={PLATFORM_LABEL[platform]}
             subtitle={account?.handle ? formatHandle(platform, account.handle) : undefined}
             trailing={<AccountStatus account={account} spotify={platform === "spotify"} />}

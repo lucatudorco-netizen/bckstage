@@ -105,6 +105,7 @@ function Connect() {
               return (
                 <AccountRow
                   key={p.id}
+                  platform={p.id}
                   label={p.label}
                   subtitle={viaProvider ? (acc.handle ? `@${acc.handle}` : p.reads) : manual ? copy.manual(manual) : copy.orHandle}
                   onOpen={viaProvider ? undefined : () => setSheet(p.id)}
@@ -121,6 +122,7 @@ function Connect() {
               );
             })}
             <AccountRow
+              platform="spotify"
               label={copy.spotify}
               subtitle={spotify?.handle ? (spotify.handle.startsWith("http") ? copy.spotifyAdded : spotify.handle) : copy.spotifySub}
               onOpen={() => setSheet("spotify")}

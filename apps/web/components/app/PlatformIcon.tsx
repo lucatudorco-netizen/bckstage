@@ -32,6 +32,12 @@ export function PlatformIcon({ platform, className }: { platform: string; classN
           <path d="M7 9.5c3.5-1 7.3-.7 10 .9M7.6 12.8c2.9-.8 5.8-.5 8.1.8M8.3 15.9c2.2-.5 4.3-.3 6 .6" />
         </svg>
       );
+    case "facebook":
+      return (
+        <svg {...common} fill="currentColor">
+          <path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21h3Z" />
+        </svg>
+      );
     default:
       return <BarChart3 className={cn("size-4 shrink-0", className)} aria-hidden="true" />;
   }

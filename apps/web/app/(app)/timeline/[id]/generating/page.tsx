@@ -3,7 +3,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import type { JobStatus, Timeline } from "@bckstage/core/contracts";
 import { Button, ButtonLink } from "@/components/app/Button";
-import { Mascot } from "@/components/app/Mascot";
+import { Speaker3D } from "@/components/app/Speaker3D";
 import { Screen } from "@/components/app/Screen";
 import { ErrorState, Skeleton } from "@/components/app/States";
 import { StepsList } from "@/components/app/Steps";
@@ -137,7 +137,7 @@ function Generating() {
     <Screen bottom={bottom} className="gap-8">
       <FlowHeader icon="close" />
       <div className="flex flex-col items-center gap-6 pt-2 text-center">
-        <Mascot pose={phase === "failed" ? "off" : "playing"} size={104} />
+        <Speaker3D pose={phase === "failed" ? "off" : "playing"} size={104} />
         <div className="flex flex-col gap-2">
           <h1 className="text-title1 font-bold tracking-title">{phase === "failed" ? "Planul nu s-a terminat" : phase === "needs_input" ? "Mai întâi ceva" : "Facem planul"}</h1>
           {timeline.data?.goal ? <p className="text-body font-medium text-muted text-balance">{timeline.data.goal}</p> : <Skeleton className="mx-auto h-5 w-48 rounded-full" />}

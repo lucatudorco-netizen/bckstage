@@ -2,7 +2,7 @@ import type { Analytics } from "@bckstage/core/contracts";
 import { ArrowUpRight } from "lucide-react";
 import { SourceBadge } from "@/components/app";
 import { compact, PLATFORM_LABEL, relativeDay } from "@/lib/format";
-import { PlatformIcon } from "./PlatformIcon";
+import { PlatformIcon } from "@/components/app/PlatformIcon";
 import { sharedSource } from "./sharedSource";
 
 type Item = Analytics["whatWorked"][number];

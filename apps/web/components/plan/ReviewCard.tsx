@@ -1,8 +1,9 @@
 "use client";
 import { forwardRef, useEffect, useImperativeHandle } from "react";
-import type { DataRef, PlannedPost } from "@bckstage/core/contracts";
+import { ChevronRight } from "lucide-react";
+import type { PlannedPost } from "@bckstage/core/contracts";
 import { Pill } from "@/components/app/Card";
-import { platforms, shortDate, sourceLabel } from "@/lib/format";
+import { platforms } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { formatLabel, namePlatforms, whenLabel } from "./labels";
 import { useSwipe, type SwipeDir } from "./useSwipe";
@@ -25,7 +26,6 @@ export const ReviewCard = forwardRef<ReviewCardHandle, Props>(function ReviewCar
   }, [resetKey, reset]);
 
   const top = depth === 0;
-  const ref0 = post.why.dataRefs[0];
   return (
     <article
       aria-hidden={!top}
@@ -39,41 +39,32 @@ export const ReviewCard = forwardRef<ReviewCardHandle, Props>(function ReviewCar
     >
       {top ? <Stamp lean={lean} /> : null}
 
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex items-center justify-between gap-3">
         <span className="text-subhead font-semibold tabular-nums">{whenLabel(post.date, post.time)}</span>
         <span className="truncate text-footnote text-dim">{platforms(post.platforms)}</span>
       </div>
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-1 flex-col justify-center gap-3">
         <Pill>{formatLabel(post.format)}</Pill>
-        <h2 className="line-clamp-4 text-large-title font-bold tracking-title text-pretty">{namePlatforms(post.title)}</h2>
-      </div>
-
-      {post.script ? (
-        <div className="flex flex-col gap-1">
-          <h3 className="text-footnote font-semibold text-dim">Ce filmezi</h3>
-          <p className="line-clamp-2 text-body text-muted text-pretty">{namePlatforms(post.script)}</p>
-          <button type="button" onClick={onMore} tabIndex={top ? 0 : -1} className="-my-2 flex min-h-11 items-center self-start text-subhead font-semibold active:opacity-60">
-            Mai mult
-          </button>
-        </div>
-      ) : null}
-
-      {post.caption ? (
-        <div className="flex min-h-0 flex-col gap-1 overflow-hidden">
-          <h3 className="text-footnote font-semibold text-dim">Caption</h3>
-          <p className="line-clamp-2 text-body text-fg text-pretty">
-            {post.caption}
-            {post.hashtags.length ? <span className="text-dim"> {post.hashtags.slice(0, 3).join(" ")}</span> : null}
+        <h2 className="line-clamp-4 text-title1 font-bold tracking-title text-pretty">{namePlatforms(post.title)}</h2>
+        {post.caption ? (
+          <p className="line-clamp-3 text-body text-muted text-pretty">
+            „{post.caption}”
+            {post.hashtags.length ? <span className="text-dim"> {post.hashtags.slice(0, 2).join(" ")}</span> : null}
           </p>
-        </div>
-      ) : null}
-
-      <div className="mt-auto flex flex-col gap-2 border-t border-raised pt-4">
-        <h3 className="text-footnote font-semibold text-dim">De ce</h3>
-        {post.why.text ? <p className="line-clamp-2 text-subhead text-muted text-pretty">{namePlatforms(post.why.text)}</p> : null}
-        {ref0 ? <DataChip dataRef={ref0} /> : null}
+        ) : null}
       </div>
+
+      <button
+        type="button"
+        onClick={onMore}
+        tabIndex={top ? 0 : -1}
+        onPointerDown={(e) => e.stopPropagation()}
+        className="-mx-1 flex min-h-12 items-center justify-between rounded-inner bg-raised px-4 text-subhead font-semibold active:opacity-70"
+      >
+        Ce filmezi și de ce
+        <ChevronRight aria-hidden="true" className="size-4 text-dim" />
+      </button>
     </article>
   );
 });
@@ -94,20 +85,4 @@ function Stamp({ lean }: { lean: number }) {
       {right ? "Aprobă" : "Nu"}
     </span>
   );
-}
-
-function DataChip({ dataRef }: { dataRef: DataRef }) {
-  const src = refSource(dataRef);
-  return (
-    <span className="inline-flex max-w-full self-start truncate rounded-full border border-line px-2.5 py-1 text-caption font-medium text-muted tabular-nums">
-      <span className="truncate">{namePlatforms(dataRef.label)}</span>
-      {src ? <span className="shrink-0 text-dim">&nbsp;· {src}</span> : null}
-    </span>
-  );
-}
-
-function refSource(ref: DataRef): string | null {
-  if (!ref.source) return null;
-  if (ref.source === "demo") return "Simulat";
-  return ref.capturedAt ? `${sourceLabel(ref.source)} · ${shortDate(ref.capturedAt)}` : sourceLabel(ref.source);
 }

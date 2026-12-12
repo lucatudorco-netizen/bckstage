@@ -3,7 +3,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import type { PlannedPost, Timeline } from "@bckstage/core/contracts";
 import { Button, ButtonLink } from "@/components/app/Button";
-import { Mascot } from "@/components/app/Mascot";
+import { Speaker3D } from "@/components/app/Speaker3D";
 import { Screen } from "@/components/app/Screen";
 import { Sheet } from "@/components/app/Sheet";
 import { ProgressBar } from "@/components/app/Stat";
@@ -15,6 +15,7 @@ import { formatLabel, namePlatforms, plural, whenLabel } from "@/components/plan
 import { RejectSheet } from "@/components/plan/RejectSheet";
 import { ReviewCard, type ReviewCardHandle } from "@/components/plan/ReviewCard";
 import { useReviewDecisions } from "@/components/plan/useReviewDecisions";
+import { WhyFits } from "@/components/plan/WhyFits";
 import type { SwipeDir } from "@/components/plan/useSwipe";
 import { ApiError } from "@/lib/api-client";
 import { useAcceptAll, useTimeline } from "@/lib/queries";
@@ -143,13 +144,25 @@ function Review({ timeline }: { timeline: Timeline }) {
       <Screen bottom={<ButtonLink href="/calendar">Vezi în calendar</ButtonLink>}>
         <FlowHeader icon="close" fallback="/calendar" />
         <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center animate-in fade-in zoom-in-95 duration-300 motion-reduce:animate-none">
-          <Mascot pose="playing" size={104} />
+          <Speaker3D pose="playing" size={104} />
           <div className="flex flex-col gap-2">
             <h1 className="text-title1 font-bold tracking-title">Planul e gata</h1>
             <p className="text-body font-medium text-muted text-balance tabular-nums">
-              {accepted ? `${plural(accepted, "postare aprobată", "postări aprobate")}, în calendar.` : "N-a intrat nimic în calendar de data asta."}
+              {accepted ? "Postările aprobate sunt în calendar." : "N-a intrat nimic în calendar de data asta."}
             </p>
           </div>
+          {rows.length ? (
+            <div className="grid w-full max-w-[280px] grid-cols-2 gap-3">
+              <div className="flex flex-col items-center gap-0.5 rounded-card bg-card py-4">
+                <span className="text-title1 font-bold tabular-nums">{accepted}</span>
+                <span className="text-footnote text-dim">aprobate</span>
+              </div>
+              <div className="flex flex-col items-center gap-0.5 rounded-card bg-card py-4">
+                <span className="text-title1 font-bold tabular-nums">{rows.length - accepted}</span>
+                <span className="text-footnote text-dim">respinse</span>
+              </div>
+            </div>
+          ) : null}
           <CutIdeasLink posts={cut} />
         </div>
       </Screen>
@@ -225,12 +238,7 @@ function ScriptSheet({ post, onClose }: { post: PlannedPost | null; onClose: () 
               {post.hashtags.length ? <p className="text-subhead text-dim">{post.hashtags.join(" ")}</p> : null}
             </section>
           ) : null}
-          {post.why.text ? (
-            <section className="flex flex-col gap-1.5">
-              <h3 className="text-footnote font-semibold text-dim">De ce ți se potrivește</h3>
-              <p className="text-subhead text-muted text-pretty">{namePlatforms(post.why.text)}</p>
-            </section>
-          ) : null}
+          <WhyFits why={post.why} />
           <Button variant="secondary" onClick={onClose} className="mb-2">
             Închide
           </Button>
