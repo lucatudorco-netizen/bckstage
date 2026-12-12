@@ -1,9 +1,11 @@
-// Empty page from P0. Track A builds it in task A9 · B9 (plan/tasks/track-a.md).
-export default function AlbumCoverPage() {
+import { Suspense } from "react";
+import { Screen, ScreenSkeleton } from "@/components/app";
+import { CoverScreen } from "./CoverScreen";
+
+export default function CoverPage() {
   return (
-    <main>
-      <h1>Album cover</h1>
-      <p>/tools/cover · A9 · B9</p>
-    </main>
+    <Suspense fallback={<Screen><ScreenSkeleton blocks={2} /></Screen>}>
+      <CoverScreen />
+    </Suspense>
   );
 }

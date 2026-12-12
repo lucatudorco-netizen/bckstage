@@ -1,9 +1,17 @@
-// Empty page from P0. Track A builds it in task A1 (UI) · B1 (logic) (plan/tasks/track-a.md).
+"use client";
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import { AuthForm } from "@/components/onboarding/AuthForm";
+
+function LogIn() {
+  return <AuthForm mode="login" invite={useSearchParams().get("invite")} />;
+}
+
+/** `/login`: back to Today (or onboarding, or the label roster). */
 export default function LogInPage() {
   return (
-    <main>
-      <h1>Log in</h1>
-      <p>/login · A1 (UI) · B1 (logic)</p>
-    </main>
+    <Suspense>
+      <LogIn />
+    </Suspense>
   );
 }

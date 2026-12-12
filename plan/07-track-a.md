@@ -1,125 +1,75 @@
 # 07 — Track A: design, UX, deploy, mascotă, legătura cu backend-ul
 
-## 1. Direcția de design
+## 1. Direcția de design (v2, decisă pe 2026-12-12)
 
-### Subiectul, publicul, scopul
+> Versiunea 1 (stencil, chihlimbar, albastru, „road case”) a fost **respinsă**: prea încărcată. Promptul utilizatorului are prioritate față de orice altceva din plan.
 
-- **Subiectul:** culisele unui concert. Lumea din spatele scenei: case de transport (road cases) cu text pictat cu șablonul, lumini de scenă cu filtre colorate (gels), *day sheet*-ul pe care tour managerul îl dă echipei în fiecare dimineață și *rider*-ul artistului.
-- **Publicul:** artiști la început sau la mijloc de drum (trap, pop, folk), de pe telefon, adesea seara sau noaptea.
-- **Scopul aplicației:** să-i spună artistului, în 3 secunde, *ce are de făcut azi și de ce*.
+### Ce a cerut utilizatorul
 
-### Tonul general (cerut explicit)
+- **Clean, alb-negru. Cu viață, dar profesionist. Nu copilăresc.**
+- Referința principală: **Opal** (aplicația iOS de screen time, finalistă la Apple Design Awards). Brand kit: https://brandkit.opal.so/
+- **Fără cristale sau gem-uri.** Singurul element bogat vizual e **boxa**, generată în Higgsfield.
+- Instalăm pe **iPhone**, deci aplicația trebuie să arate și să se comporte ca una nativă iOS.
+- Fără ilustrații desenate de mână în cod (fără SVG-uri de personaje).
 
-**Cu viață, dar profesionist. Nu copilăresc.** Aplicația trebuie să pară o unealtă serioasă de industrie, folosită de un manager bun, nu o jucărie. Viața vine din:
+### Ce luăm de la Opal
 
-- tipografie (stencil-ul);
-- lumina caldă de pe Today;
-- micro-interacțiuni care răspund la acțiuni;
-- vocea mascotei.
-
-Nu vine din culori țipătoare, ilustrații infantile sau animații decorative.
-
-### Conceptul: „Backstage, nu dashboard”
-
-Folosim vocabularul de culise acolo unde artistul îl înțelege imediat. Ajută la orientare, nu e decor:
-
-| În aplicație | Termenul de culise | De ce merge |
+| Element | Opal | Backstage |
 |---|---|---|
-| Ecranul Today | **Day sheet** | Tour managerul dă dimineața lista cu ce se întâmplă azi. Exact asta e ecranul |
-| Fișa personajului | **Your rider** | Rider-ul spune ce cere artistul și ce *nu acceptă*. Exact „never does” |
-| Casa de discuri | **All-access** | Ecusonul AAA: casa vede tot, dar doar citește |
+| Fundal | `#000000` pur | `#000000` |
+| Text principal | `#FFFFFF` | `#FFFFFF` |
+| Text secundar | `#BCBBC0` | `#BCBBC0` |
+| Suprafețe | `#3A3A3A` | trei niveluri: `#111111` (card) · `#1C1C1E` (card ridicat, sheet) · `#3A3A3A` (bordură, separator, control inactiv) |
+| Gradient | doar la momentele de milestone, niciodată ca fundal | **Nu folosim.** Momentul „wow” e boxa |
+| Gradient pe text | `#BCBBC0 → #FFFFFF` pe titluri | Opțional, doar pe cifra cea mai importantă de pe un ecran |
+| Font | SF Pro, 5 greutăți (Light → Bold) | **SF Pro** (sistemul iPhone, `-apple-system`) |
+| Titluri | Bold 700, tracking −0.04em | la fel |
+| Subtitluri | Semibold 600, −0.02em | la fel |
+| Body | Medium 500 / Regular 400, în `#BCBBC0` | la fel |
+| Cifre mari | Light 300, alb 70% | Light sau Bold, după context, cu `tabular-nums` |
+| Layout | carduri închise în grilă de 2, chip-uri mici tip pill, cifre mari în centru | la fel, adaptat conținutului nostru |
 
-Restul ecranelor au nume simple: Calendar, Analytics, Tools, Profile. Tab bar-ul folosește numele simple.
+**Culoare pentru status** (singura excepție de la alb-negru, în doze mici: un punct, un text mic): verde iOS `#30D158` = publicat sau aprobat, roșu iOS `#FF453A` = ratat sau eroare. Nimic altceva colorat.
 
-> **Denumirile nu sunt finale** (Day sheet, Your rider, All-access și restul). Le mai lucrăm. În cod, toate textele vizibile stau într-un singur fișier de copy (`apps/web/lib/copy.ts`), ca să le schimbăm ușor.
+### Scara tipografică (după Apple HIG, în pt)
 
-### Tokenii
+Large Title 34 · Title 1 28 · Title 2 22 · Title 3 20 · Headline 17 semibold · Body 17 · Callout 16 · Subheadline 15 · Footnote 13 · Caption 12.
 
-**Culori** (o singură temă, întunecată):
+### Forme și spațiere
 
-| Nume | Hex | Rol |
-|---|---|---|
-| `case` | `#1E1D21` | Fundalul: laminatul unei case de transport, gri-negru cald (nu `#0B0B0B`) |
-| `case-raised` | `#2A282E` | Suprafețe ridicate, carduri, sheet-uri |
-| `trim` | `#3D3A42` | Margini, separatoare (ca ramele de aluminiu ale casei) |
-| `chalk` | `#EEEAE3` | Textul principal: vopseaua albă de pe case |
-| `chalk-dim` | `#A39FA8` | Textul secundar, sursele, metadatele |
-| `gel-amber` | `#FFB25E` | **Acțiunea de acum:** Today, butonul principal, linia artistului în grafice |
-| `gel-blue` | `#6C5CF5` | **Planificat:** postările programate, comparațiile din grafice, linkurile |
-| `gel-red` | `#F0524F` | Ratat, eroare, termen depășit |
-| `gel-green` | `#4CC38A` | Publicat, aprobat, obiectiv atins |
+- Grilă de 4pt. Marginile laterale sunt de 20pt.
+- Colțuri: card 20 · element în card 12 · buton 14 sau complet rotund (pill) · chip complet rotund.
+- Fără umbre. Ierarhia vine din nivelurile de gri.
+- Butonul principal e alb cu text negru, pe toată lățimea, jos. Butonul secundar e `#1C1C1E` cu text alb.
 
-De ce două culori-gel: o singură culoare stridentă pe negru e clișeul de evitat. La noi, culorile au roluri: chihlimbar = *acum*, albastru = *mai târziu*. Ca la luminile de scenă, culoarea spune ce se întâmplă.
+### Denumirile
 
-**Tipografie:**
+Rămân **de lucrat**. „Day sheet”, „Your rider” și restul sunt doar propuneri. Toate textele stau în `apps/web/lib/copy.ts`.
 
-- **Display: Big Shoulders Stencil** (Google Fonts, variabil). Litera de șablon de pe casele de transport. Folosit **doar** pentru titlurile ecranelor, cifrele mari din statistici și numerele zilelor din calendar, la minimum 24px. **Aici ne cheltuim tot curajul vizual.**
-- **Text: Instrument Sans** (Google Fonts, variabil). Tot restul interfeței. Cifrele cu `tabular-nums`.
-- **Scara** (mobil): 13 · 15 · 17 (body) · 20 · 28 · 40 · 56. Line-height 1,45 pentru text și 1,05 pentru display. Textul rămâne sub ~65 de caractere pe rând.
-- Fără etichete ALL CAPS, fără font monospace pentru etichete mici, fără „→” după butoane. Sentence case peste tot.
+### Procesul
 
-**Forme:**
-
-- Raza colțurilor urmează ierarhia, concentric: ecran sau sheet 24 · card 16 · element din card 10 · chip-uri complet rotunde.
-- Fără umbre gri generice. Ridicarea se face prin `case-raised` plus o margine de 1px `trim`.
-- Doar Today primește o lumină caldă discretă, ca un reflector (radial `gel-amber` la 8% opacitate).
-
-### Layout-ul
-
-O coloană aliniată la stânga, cu padding lateral de 20px și safe areas respectate. Fiecare ecran are titlul în stencil sus, conținutul, iar **acțiunea principală e fixată jos**, în zona degetului mare, deasupra tab bar-ului.
-
-```
-Home                               Day sheet (Today)
-┌──────────────────────────┐       ┌──────────────────────────┐
-│ Tuesday 14               │ ← stencil  │ Snippet day       │
-│ [boxa] Snippet day. 15s  │       │ 15s · studio · one take  │
-│ in the studio tonight.   │       │ Why: your studio clips   │
-│                          │       │ do 2.1× your average  ⓘ  │
-│ ┌ Today ────────────────┐│ ← amber glow │ Script ▸          │
-│ │ Studio snippet · 20:00││       │ ┌──────────────────────┐ │
-│ │ TikTok, IG            ││       │ │   + Upload video     │ │
-│ └───────────────────────┘│       │ └──────────────────────┘ │
-│ 12.4K   38.1K    +18%    │ ← stats in stencil              │
-│ TikTok  Monthly  Streams │       │                          │
-│ demo    demo     demo    │ ← source  │                    │
-│ Goal: Neon → 100K ▓▓▓░░  │       │                          │
-│ M T W T F S S  (week)    │       │ [ Edit in Tools ]        │
-│                          │       │ [ Upload video ]  ← main │
-├──────────────────────────┤       ├──────────────────────────┤
-│ Home Cal  ＋  Stats  Me  │       │ Home Cal  ＋  Stats  Me  │
-└──────────────────────────┘       └──────────────────────────┘
-```
-
-Statisticile de pe Home **nu** stau în 3 carduri identice. Formează un singur rând, ca o bandă de VU-metre: trei cifre mari în stencil, fiecare cu eticheta și sursa sub ea. Board-ul cere 3 statistici; forma e alegerea noastră.
-
-### Principiile vizuale (pentru orice ecran nou)
-
-1. Curajul stă într-un singur loc: tipul stencil. Restul interfeței e liniștit.
-2. Culoarea are un sens: chihlimbar = acum, albastru = planificat, roșu = ratat, verde = gata.
-3. O singură acțiune principală pe ecran, jos.
-4. Fiecare cifră are sursa sub ea, în `chalk-dim`, mic.
-5. Mișcare doar ca răspuns la acțiunea artistului, plus un singur moment orchestrat: reveal-ul rider-ului la finalul onboarding-ului.
+1. **Planșă de stil** în Claude Design: tokenii, tipografia în acțiune, componentele. Utilizatorul o aprobă.
+2. Ecranele, pe rând, în ordinea: Home → Postarea de azi → Aprobarea planului → Calendar → Profil, apoi onboarding-ul. Layout-ul Home îl decidem noi, după spațiu și blocuri.
+3. Fiecare ecran trece prin `mobile-app-design:ios-review` și `unslop` înainte să fie arătat.
 
 ## 2. Skill-urile de design pe care le folosim
 
-Sunt instalate pe Mac-ul tău, iar subagentul `frontend-builder` le încarcă la nevoie.
-
 | Când | Skill |
 |---|---|
-| Direcție vizuală, critica unui ecran | `frontend-design:frontend-design`, `design:design-critique` |
-| Tailwind cu tokeni semantici | `hzblj-skills:tailwind` |
-| Tipografie, suprafețe, mișcare, interacțiuni | `hzblj-skills:ui-typography`, `ui-surfaces`, `ui-motion`, `ui-interactions` |
-| Lustruirea finală a unei componente | `hzblj-skills:polish` |
-| Structura componentelor și a hook-urilor | `hzblj-skills:component-architecture`, `compound-components`, `hooks`, `type-safety`, `performance` |
-| Rutele Next.js | `hzblj-skills:nextjs-routing` |
-| Grafice (Recharts): culori, legende, axe | `dataviz` |
+| Ecrane iOS native (navigație, liste, sheet-uri, safe areas, Dynamic Type) | `mobile-app-design:ios-screens`, `mobile-app-design:ios-flows` |
+| Verificarea fiecărui ecran înainte să-l arătăm | `mobile-app-design:ios-review`, `ui-design-review:ui-review` |
+| Scos aerul de AI din ecrane | `unslop` (heydamir, în `.claude/skills/unslop`) |
+| Scos aerul de AI din texte | `hzblj-skills:unslop` |
+| Corectarea problemelor găsite | `ui-design-review:ui-polish` |
+| Comparații cu aplicații reale | `ui-design-review:ui-compare` |
+| Tokenii + catalogul de componente | `mobile-design-system:mobile-design-system` |
 | Microcopy, empty states, erori | `design:ux-copy` |
 | Accesibilitate (la feature freeze) | `design:accessibility-review` |
-| Mascota, logo-ul, iconița aplicației (SVG) | `logo-design` |
-| Animațiile mascotei, micro-interacțiuni în CSS | `hzblj-skills:css-animations` |
-| Ilustrații ale mascotei, imagini de prezentare | Higgsfield (conector) |
+| Grafice | `dataviz` |
+| Finisaj de cod (Tailwind, tipografie, interacțiuni) | `hzblj-skills:tailwind`, `ui-typography`, `ui-interactions`, `ui-motion` |
+| Mascota | Higgsfield (conector) |
 
-**Nu folosim:** skill-urile de React Native (`native-feel`, `reanimated-*`, `skia`), GSAP (prea greu pentru ce ne trebuie) și `hzblj-skills:project` (Turborepo; noi nu-l folosim).
+Opțional: serverul UXKIN (ecrane din peste 300 de aplicații iOS reale) cere autorizare din `/mcp`.
 
 ## 3. Best practices UI/UX (checklist pentru fiecare ecran)
 
@@ -182,26 +132,20 @@ Sunt instalate pe Mac-ul tău, iar subagentul `frontend-builder` le încarcă la
 
 ## 5. Mascota și notificările
 
-### Mascota: **boxa** (decis pe 2026-12-12; numele e încă de ales)
+### Mascota: **boxa** (decisă pe 2026-12-12, fără nume)
 
-- **Cine e:** o boxă de scenă (monitor sau boxă de concert) cu personalitate. Membrana difuzorului îi e „fața”, iar bula de text iese de lângă ea.
-- **Cum o facem:** în **Higgsfield**, ca personaj consecvent, mai întâi un character sheet, apoi câte o imagine pe ipostază. Export PNG/WebP cu fundal transparent, la 3 mărimi: 48 (notificări, iconițe), 160 (Home) și 320 (empty states, onboarding).
-- În aplicație, peste imagine adăugăm doar mișcare discretă din CSS: un mic „thump” de bas la hype, un puls la nudge.
-- **Ipostazele:**
+- **Varianta aleasă: B (linie albă subțire)**, fișierul `design/mascot/drafts/B-line-1.png`. Pentru iconița aplicației, la dimensiuni mici, vom îngroșa liniile.
+- **Cum arată:** un monitor de studio cu două căi (tweeter sus, woofer jos), văzut din trei sferturi. Referința e la utilizator: boxa neagră cu inele deschise la difuzoare. **Minimalist, alb-negru, fără față, fără culoare, fără look de animație.** Ilustrație plată și curată, nu 3D încărcat.
+- **Rolul:** dă viață aplicației în **logo / iconița aplicației** și în **notificări** (pe iOS, notificarea web push arată iconița aplicației). Pe lângă asta apare în empty states.
+- **Doar 3 ipostaze** (nu pierdem timp pe ce nu folosim):
 
-| Ipostază | Când apare |
+| Ipostază | Unde |
 |---|---|
-| idle | stă relaxată, pe Home când nu e nimic urgent |
-| nudge | se apleacă spre tine, cu un mic puls, la reminder sau postarea de azi |
-| hype | membrana bubuie, bas vizibil, „confetti” în culorile gel, la un prag atins sau la publicare |
-| worried | volumul la minimum, privire îngrijorată, la o zi ratată sau o eroare |
-| thinking | cu căștile pe urechi, „ascultă”, în loading-ul agenților |
-| sleeping | scoasă din priză, cablul atârnă, în orele de liniște sau empty states noaptea |
-| welcome | face cu mâna sau din cablu, la onboarding și pe ecranul de instalare |
+| **idle**: boxa simplă | logo, iconița aplicației, splash, empty states |
+| **playing**: aceeași boxă, cu 2-3 unde de sunet fine | publicat, prag atins, plan gata |
+| **off**: aceeași boxă, estompată | zi ratată, ore de liniște |
 
-- **Unde apare:** pe Home (o singură replică, cea mai importantă acum), în empty states, în iconița notificărilor, în loading-ul agenților („Checking every idea against your rider”) și pe ecranul de instalare.
-- **Stilul imaginilor:** cu viață, dar profesionist, **nu copilăresc**. Trebuie să se potrivească cu tema. Corpul e laminat închis, cu detalii chihlimbar și albastru-gel. Fără look 3D „de jucărie” generic.
-- **Fără nume.** Mascota rămâne „boxa”, fără nume propriu (decis pe 2026-12-12). În UI nu o prezentăm cu nume: doar apare și vorbește.
+- **Cum o facem:** în Higgsfield, prin conectorul din Claude (folosește creditele planului de pe higgsfield.ai, nu API-ul). Export PNG transparent la 1024 px. Din ipostaza idle derivăm iconița aplicației: boxa albă pe pătrat negru, 1024 și 512/192 pentru PWA, plus `apple-touch-icon` 180.
 
 **Vocea mascotei** e un tour manager calm. Propoziții scurte, concrete, fără semne de exclamare în serie, maximum un emoji, fără vinovăție. Spune mereu următorul pas și de ce.
 

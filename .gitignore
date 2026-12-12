@@ -30,3 +30,6 @@ uploads/
 
 # Next.js generated types
 next-env.d.ts
+
+# machine-specific dev server config
+.claude/launch.json

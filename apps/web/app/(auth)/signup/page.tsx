@@ -1,9 +1,17 @@
-// Empty page from P0. Track A builds it in task A1 (UI) · B1 (logic) (plan/tasks/track-a.md).
+"use client";
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import { AuthForm } from "@/components/onboarding/AuthForm";
+
+function SignUp() {
+  return <AuthForm mode="signup" invite={useSearchParams().get("invite")} />;
+}
+
+/** `/signup`: new artist account, then onboarding. */
 export default function SignUpPage() {
   return (
-    <main>
-      <h1>Sign up</h1>
-      <p>/signup · A1 (UI) · B1 (logic)</p>
-    </main>
+    <Suspense>
+      <SignUp />
+    </Suspense>
   );
 }

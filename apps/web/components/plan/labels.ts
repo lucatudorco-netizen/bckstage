@@ -1,0 +1,42 @@
+import type { TimelineType } from "@bckstage/core/contracts";
+import { relativeDay } from "@/lib/format";
+
+/** Plan types as the artist reads them, in the wizard and the summary. */
+export const PLAN_TYPES: { value: TimelineType; label: string; hint: string }[] = [
+  { value: "release_campaign", label: "Release campaign", hint: "Build up to a single or album, then keep it going" },
+  { value: "always_on", label: "Always on", hint: "A steady rhythm of posts between releases" },
+  { value: "tour", label: "Show or tour", hint: "Bring people to your next gigs" },
+  { value: "milestone_push", label: "Milestone push", hint: "Push one number over the line" },
+];
+
+export const planTypeLabel = (t: TimelineType) => PLAN_TYPES.find((p) => p.value === t)?.label ?? t;
+
+/** Starting points for the goal field. The artist edits them freely. */
+export const GOAL_SUGGESTIONS: Record<TimelineType, string[]> = {
+  release_campaign: ["50K streams in the first month", "More pre-saves before release day", "Get it on editorial playlists"],
+  always_on: ["Post twice a week without burning out", "Grow my TikTok followers", "Keep fans warm until the next release"],
+  tour: ["Sell out the next show", "Get local fans to the gig", "Turn show clips into new listeners"],
+  milestone_push: ["Pass 25K monthly listeners", "Reach 20K TikTok followers", "Get my best track to 100K streams"],
+};
+
+export const POST_COUNTS = [4, 6, 8, 12] as const;
+
+/** Reasons the artist can tap when turning an idea down. Saved to their preferences. */
+export const REJECT_REASONS = ["Not my style", "No footage", "Wrong timing", "Too much work"] as const;
+
+/** "studio_snippet" → "Studio snippet". */
+export function formatLabel(format: string): string {
+  const s = format.replace(/[_-]+/g, " ").trim();
+  return s ? s[0]!.toUpperCase() + s.slice(1) : "Post";
+}
+
+const capitalize = (s: string) => (s ? s[0]!.toUpperCase() + s.slice(1) : s);
+
+/** "Today, 23:00", "In 3 days, 21:00", "Sat 26 Dec". */
+export function whenLabel(date: string, time: string | null): string {
+  const day = capitalize(relativeDay(date));
+  return time ? `${day}, ${time}` : day;
+}
+
+export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Backstage style tile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#000}
+a{color:#FFFFFF}a:hover{color:#BCBBC0}
+</style>
+</helmet>
+<div style="width: 1200px; height: 880px; box-sizing: border-box; padding: 56px; background: #000000; color: #FFFFFF; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, sans-serif; display: grid; grid-template-columns: 360px 220px minmax(0, 1fr); gap: 56px">
+
+  <section aria-label="Type" style="display: flex; flex-direction: column; gap: 28px">
+    <p style="margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.02em">Backstage</p>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 style="margin: 0; font-size: 34px; line-height: 1.12; font-weight: 700; letter-spacing: -0.04em">Today</h1>
+      <p style="margin: 0; font-size: 13px; color: #8E8E93">Large Title, 34 bold, −0.04em</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h2 style="margin: 0; font-size: 22px; line-height: 1.25; font-weight: 600; letter-spacing: -0.02em">Studio snippet for “Neon”</h2>
+      <p style="margin: 0; font-size: 13px; color: #8E8E93">Title 2, 22 semibold, −0.02em</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <p style="margin: 0; font-size: 17px; line-height: 1.45; font-weight: 500; color: #BCBBC0; max-width: 360px">15 seconds in the studio, one take. Your studio clips get 2.1× your usual views, so this one goes up tonight at 20:00.</p>
+      <p style="margin: 0; font-size: 13px; color: #8E8E93">Body, 17 medium, secondary</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 64px; line-height: 1; font-weight: 700; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; background: linear-gradient(180deg, #FFFFFF, #BCBBC0); -webkit-background-clip: text; background-clip: text; color: transparent">38,104</span>
+      <span style="font-size: 15px; font-weight: 500">Monthly listeners</span>
+      <span style="font-size: 13px; color: #30D158; font-variant-numeric: tabular-nums">+18% this week</span>
+      <span style="font-size: 12px; color: #8E8E93">Simulated data, updated at 06:00</span>
+    </div>
+  </section>
+
+  <section aria-label="Colors" style="display: flex; flex-direction: column; gap: 12px">
+    <p style="margin: 0 0 4px; font-size: 15px; font-weight: 600; letter-spacing: -0.02em">Colors</p>
+    <div style="display: flex; gap: 12px; align-items: center"><span style="width: 44px; height: 44px; border-radius: 12px; background: #000000; border: 1px solid #3A3A3A"></span><span style="display: flex; flex-direction: column; font-size: 13px"><b style="font-weight: 600">Background</b><span style="color: #8E8E93">#000000</span></span></div>
+    <div style="display: flex; gap: 12px; align-items: center"><span style="width: 44px; height: 44px; border-radius: 12px; background: #111111; border: 1px solid #3A3A3A"></span><span style="display: flex; flex-direction: column; font-size: 13px"><b style="font-weight: 600">Card</b><span style="color: #8E8E93">#111111</span></span></div>
+    <div style="display: flex; gap: 12px; align-items: center"><span style="width: 44px; height: 44px; border-radius: 12px; background: #1C1C1E"></span><span style="display: flex; flex-direction: column; font-size: 13px"><b style="font-weight: 600">Raised, sheet</b><span style="color: #8E8E93">#1C1C1E</span></span></div>
+    <div style="display: flex; gap: 12px; align-items: center"><span style="width: 44px; height: 44px; border-radius: 12px; background: #3A3A3A"></span><span style="display: flex; flex-direction: column; font-size: 13px"><b style="font-weight: 600">Border, inactive</b><span style="color: #8E8E93">#3A3A3A</span></span></div>
+    <div style="display: flex; gap: 12px; align-items: center"><span style="width: 44px; height: 44px; border-radius: 12px; background: #BCBBC0"></span><span style="display: flex; flex-direction: column; font-size: 13px"><b style="font-weight: 600">Secondary text</b><span style="color: #8E8E93">#BCBBC0</span></span></div>
+    <div style="display: flex; gap: 12px; align-items: center"><span style="width: 44px; height: 44px; border-radius: 12px; background: #FFFFFF"></span><span style="display: flex; flex-direction: column; font-size: 13px"><b style="font-weight: 600">Text, primary button</b><span style="color: #8E8E93">#FFFFFF</span></span></div>
+    <div style="display: flex; gap: 16px; padding-top: 8px; font-size: 13px">
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #30D158"></span>Published</span>
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #FF453A"></span>Missed</span>
+    </div>
+    <p style="margin: 0; font-size: 12px; line-height: 1.4; color: #8E8E93">Color appears only as status, in small doses.</p>
+  </section>
+
+  <section aria-label="Components" style="display: flex; flex-direction: column; gap: 20px">
+    <p style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.02em">Components</p>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+      <div style="padding: 16px; border-radius: 20px; background: #111111; display: flex; flex-direction: column; gap: 10px">
+        <span style="align-self: flex-start; padding: 4px 10px; border-radius: 999px; background: #1C1C1E; font-size: 12px; font-weight: 500; color: #BCBBC0">TikTok</span>
+        <span style="font-size: 34px; line-height: 1; font-weight: 700; letter-spacing: -0.04em; font-variant-numeric: tabular-nums">12.4K</span>
+        <span style="font-size: 13px; color: #BCBBC0">Followers</span>
+      </div>
+      <div style="padding: 16px; border-radius: 20px; background: #111111; display: flex; flex-direction: column; gap: 10px">
+        <span style="align-self: flex-start; padding: 4px 10px; border-radius: 999px; background: #1C1C1E; font-size: 12px; font-weight: 500; color: #BCBBC0">Goal</span>
+        <span style="font-size: 34px; line-height: 1; font-weight: 700; letter-spacing: -0.04em; font-variant-numeric: tabular-nums">41%</span>
+        <div style="height: 4px; border-radius: 2px; background: #3A3A3A"><div style="width: 41%; height: 4px; border-radius: 2px; background: #FFFFFF"></div></div>
+        <span style="font-size: 13px; color: #BCBBC0">“Neon” to 100K streams</span>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 8px">
+      <button type="button" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: #FFFFFF; color: #000000; font: inherit; font-size: 15px; font-weight: 600">TikTok</button>
+      <button type="button" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: #1C1C1E; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 500">Instagram</button>
+      <button type="button" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: #1C1C1E; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 500">YouTube</button>
+    </div>
+
+    <div style="border-radius: 20px; background: #111111; overflow: hidden">
+      <a href="#" style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 16px; text-decoration: none; color: #FFFFFF; font-size: 17px; border-bottom: 1px solid #1C1C1E">Notifications<svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="#8E8E93" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m1 1 6 6-6 6"/></svg></a>
+      <a href="#" style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 16px; text-decoration: none; color: #FFFFFF; font-size: 17px">Connected accounts<span style="display: flex; align-items: center; gap: 10px; color: #8E8E93; font-size: 17px">3<svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="#8E8E93" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m1 1 6 6-6 6"/></svg></span></a>
+    </div>
+
+    <div style="display: flex; gap: 12px">
+      <button type="button" style="flex: 1; height: 52px; border-radius: 14px; border: 0; background: #FFFFFF; color: #000000; font: inherit; font-size: 17px; font-weight: 600">Upload video</button>
+      <button type="button" style="flex: 1; height: 52px; border-radius: 14px; border: 0; background: #1C1C1E; color: #FFFFFF; font: inherit; font-size: 17px; font-weight: 600">Edit in Tools</button>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <nav aria-label="Tab bar sample" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 10px 4px; border-radius: 20px; background: #111111">
+        <a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 44px; justify-content: center; color: #FFFFFF; text-decoration: none; font-size: 10px; font-weight: 600"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5v-6h-6v6H4z"/></svg>Home</a>
+        <a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 44px; justify-content: center; color: #8E8E93; text-decoration: none; font-size: 10px; font-weight: 500"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Calendar</a>
+        <a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 44px; justify-content: center; color: #8E8E93; text-decoration: none; font-size: 10px; font-weight: 500"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg>Create</a>
+        <a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 44px; justify-content: center; color: #8E8E93; text-decoration: none; font-size: 10px; font-weight: 500"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-7M10 20V6M15 20v-9M20 20V9"/></svg>Analytics</a>
+        <a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 44px; justify-content: center; color: #8E8E93; text-decoration: none; font-size: 10px; font-weight: 500"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.4-3.6 4.2-5.5 7.5-5.5s6.1 1.9 7.5 5.5"/></svg>Profile</a>
+      </nav>
+      <div data-picture-slot="contain" style="width: 100%; height: 88px; border-radius: 20px; background: #111111; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12px; line-height: 1.3; color: #8E8E93">Speaker render, from Higgsfield</div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":880}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

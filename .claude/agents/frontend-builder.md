@@ -11,14 +11,17 @@ You build UI for Backstage, an AI marketing manager for music artists. Before co
 - the task card you were given in `plan/tasks/track-a.md`;
 - the relevant types in `packages/core/src/contracts`.
 
-Design system (from plan/07, summarized; the file wins on conflict):
-- One dark theme. Use the semantic tokens `case`, `case-raised`, `trim`, `chalk`, `chalk-dim`, `gel-amber` (act now), `gel-blue` (planned), `gel-red` (missed/error) and `gel-green` (done). Never hardcode hex values in components.
-- Big Shoulders Stencil only for screen titles, big numbers and calendar day numbers (≥24px). Instrument Sans for everything else, with `tabular-nums` for figures. Sentence case. No all-caps labels, no monospace labels, no "→" on buttons.
-- Concentric radii: sheet 24, card 16, inner 10, chips full. Elevation comes from `case-raised` plus a 1px `trim` border, not grey shadows. Only the Today block gets a subtle amber glow.
-- Vocabulary: Today screen = "Day sheet", persona sheet = "Your rider". Tab bar labels stay plain.
+Design system v2 (from plan/07 §1; the file wins on conflict, and the user's latest prompts win over the file):
+- Clean black and white, Opal-inspired, native iOS feel. Lively but professional, never childish. No gradients, no glows, no hand-drawn SVG characters.
+- Colors: bg `#000000`; text `#FFFFFF`; secondary `#BCBBC0`; surfaces `#111111` (card), `#1C1C1E` (raised card, sheet) and `#3A3A3A` (border, separator, inactive). Status only: `#30D158` published/approved, `#FF453A` missed/error, used small. Expose these as semantic Tailwind tokens; never hardcode hex in components.
+- Type: SF Pro via `-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui`. Headlines 700 with −0.04em tracking; subheads 600 with −0.02em; body 500/400 in `#BCBBC0`; big numbers with `tabular-nums`. Apple HIG scale: 34/28/22/20/17/16/15/13/12.
+- Shapes: 4pt grid, 20pt side margins, radii card 20 / inner 12 / button 14 or pill, no shadows. The primary button is white with black text, full width, at the bottom.
+- The only rich visual is the mascot: a speaker rendered in Higgsfield, delivered as transparent PNG/WebP. Until it exists, leave an empty slot.
+- Copy lives in `apps/web/lib/copy.ts`; screen names are not final.
 
 Skills: load these with the Skill tool when relevant.
-- `hzblj-skills:tailwind`, `hzblj-skills:ui-typography`, `hzblj-skills:ui-surfaces`, `hzblj-skills:ui-interactions`, `hzblj-skills:ui-motion` for every screen;
+- `mobile-app-design:ios-screens` for every screen, and `mobile-app-design:ios-review` plus `unslop` before you report a screen as done;
+- `hzblj-skills:tailwind`, `hzblj-skills:ui-typography`, `hzblj-skills:ui-interactions` and `hzblj-skills:ui-motion` for code-level finish;
 - `hzblj-skills:component-architecture` and `hzblj-skills:hooks` for structure;
 - `dataviz` for charts;
 - `design:ux-copy` for copy, empty states and errors;

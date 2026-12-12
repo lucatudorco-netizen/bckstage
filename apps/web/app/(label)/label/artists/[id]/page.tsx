@@ -1,9 +1,11 @@
-// Empty page from P0. Track A builds it in task A8 (plan/tasks/track-a.md).
-export default function ArtistDetailPage() {
+import { Suspense } from "react";
+import { ArtistDetail, ArtistLoading } from "@/components/label/ArtistDetail";
+
+/** /label/artists/[id]: the client view reads the id, so it waits inside Suspense. */
+export default function LabelArtistPage() {
   return (
-    <main>
-      <h1>Artist detail</h1>
-      <p>/label/artists/[id] · A8</p>
-    </main>
+    <Suspense fallback={<ArtistLoading />}>
+      <ArtistDetail />
+    </Suspense>
   );
 }

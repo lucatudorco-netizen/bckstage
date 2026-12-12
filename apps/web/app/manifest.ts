@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-// PWA manifest (D7). Icons are P0 placeholders; Track A replaces them in A10.
+// PWA manifest (D7). Icons: the speaker mascot, white on black (plan/07 §5).
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Backstage",
@@ -8,11 +8,12 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Your AI marketing manager, in your pocket.",
     start_url: "/home",
     display: "standalone",
-    background_color: "#1E1D21",
-    theme_color: "#1E1D21",
+    background_color: "#000000",
+    theme_color: "#000000",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+      { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }

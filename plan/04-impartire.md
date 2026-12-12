@@ -5,7 +5,7 @@
 | | **Track A — Interfață și produs** | **Track B — Date, agenți AI, integrări** |
 |---|---|---|
 | Cine | lucatudorco-netizen (propunere) | DennisNegoita (propunere) |
-| Deține | tot `apps/web/**` (frontend pur, plus PWA și service worker) | `apps/api/**` (Hono, toate endpoint-urile), `apps/worker/**`, `packages/core/**` (în afară de `contracts/`, care e comun), `infra/**` |
+| Deține | tot `apps/web/**` (frontend pur, plus PWA și service worker). **Shell-ul aplicației (layout, tab bar, temă) îl preluăm noi** de la Dennis | `apps/api/**` (Hono, toate endpoint-urile), `apps/worker/**`, `packages/core/**` (în afară de `contracts/`, care e comun), `infra/**` |
 | Livrează | Toate ecranele din `01-flow.md`, pe telefon, cu fixture-uri, apoi legate la API | API-ul, DB-ul, cei 3 agenți, job-urile, integrările (postare, date, imagini), ffmpeg, deploy-ul |
 
 > Track-urile se pot inversa; contează doar ca fiecare să-și dețină folderele.

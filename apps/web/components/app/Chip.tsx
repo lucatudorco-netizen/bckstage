@@ -1,0 +1,24 @@
+"use client";
+import { cn } from "@/lib/utils";
+
+/** Toggle chip (platform pickers, mood, reasons). */
+export function Chip({ selected, onClick, children, className }: { selected?: boolean; onClick?: () => void; children: React.ReactNode; className?: string }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onClick}
+      className={cn(
+        "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-subhead transition-colors active:scale-[0.97]",
+        selected ? "bg-fg font-semibold text-bg" : "bg-raised font-medium text-fg",
+        className,
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function ChipRow({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <div className={cn("-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]", className)}>{children}</div>;
+}
