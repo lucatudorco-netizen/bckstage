@@ -1,11 +1,12 @@
 import { and, desc, eq, gte, inArray, isNull, or } from "drizzle-orm";
 import type { Analytics, Platform, Series } from "../contracts";
 import { db } from "../db/client";
-import { metricSnapshots, plannedPosts, posts, trends } from "../db/schema";
+import { metricSnapshots, plannedPosts, posts, preferences, trends } from "../db/schema";
 import { addDays, todayIn } from "../lib/dates";
 import { consistencyOf } from "../rules/consistency";
 import { multiplesVsMedian } from "../rules/stats";
-import { getArtist, goalsFor } from "./artist";
+import { trendFit } from "../rules/trendFit";
+import { getArtist, goalsFor, latestPersona } from "./artist";
 import { latestInsights } from "./home";
 import { toPostSummary, toTrend } from "./mappers";
 import { metricLabel, metricSeries, platformName } from "./metrics";
@@ -52,9 +53,31 @@ export async function getAnalytics(artistId: string): Promise<Analytics> {
     db
       .select()
       .from(trends)
-      .where(or(eq(trends.genre, artist.genre), isNull(trends.genre), eq(trends.kind, "breakout_artist")))
-      .orderBy(desc(trends.growth)),
+      .where(
+        and(
+          // Only the latest snapshots (the daily job runs every morning).
+          gte(trends.capturedAt, new Date(Date.now() - 3 * 86_400_000)),
+          or(eq(trends.genre, artist.genre), isNull(trends.genre), eq(trends.kind, "breakout_artist")),
+        ),
+      )
+      .orderBy(desc(trends.capturedAt)),
   ]);
+  const [persona, prefs] = await Promise.all([
+    latestPersona(artistId),
+    db.select({ kind: preferences.kind, value: preferences.value }).from(preferences).where(eq(preferences.artistId, artistId)),
+  ]);
+  // Newest snapshot per trend, filtered through the rider ("fits because…" or dropped).
+  const seen = new Set<string>();
+  const fitted = trendRows
+    .filter((t) => {
+      const key = `${t.kind}|${t.platform}|${t.name.toLowerCase()}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .map((t) => ({ t, fits: trendFit(t, persona?.sheet ?? null, prefs, artist.genre) }))
+    .filter((x): x is { t: (typeof trendRows)[number]; fits: string } => x.fits !== null)
+    .sort((a, b) => (b.t.growth ?? 0) - (a.t.growth ?? 0));
 
   const multiples = multiplesVsMedian(
     recentPosts.map((p) => ({ id: p.id, format: p.format, platform: p.platform, views: p.views, postedAt: p.postedAt })),
@@ -78,16 +101,11 @@ export async function getAnalytics(artistId: string): Promise<Analytics> {
     goalProgress: goals[0] ?? null,
     whatWorked,
     consistency,
-    breakouts: trendRows.filter((t) => t.kind === "breakout_artist").map(toTrend),
-    trends: trendRows
-      .filter((t) => t.kind !== "breakout_artist")
+    breakouts: fitted.filter((x) => x.t.kind === "breakout_artist" && x.t.name !== artist.name).slice(0, 5).map((x) => toTrend(x.t)),
+    trends: fitted
+      .filter((x) => x.t.kind !== "breakout_artist")
       .slice(0, 5)
-      .map((t) => ({
-        trend: toTrend(t),
-        fitsBecause: t.genre
-          ? `Growing in ${t.genre} this week. Only worth it with your own track on top.`
-          : "Growing across genres this week. Only worth it if it fits a format you already do.",
-      })),
+      .map((x) => ({ trend: toTrend(x.t), fitsBecause: x.fits })),
     recommendations: insights?.recommendations ?? [],
   };
 }
