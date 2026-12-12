@@ -1,13 +1,9 @@
-import { ScreenPlaceholder } from "@/components/app/screen-placeholder";
-
+// Empty page from P0. Track A builds it in task A2 (plan/tasks/track-a.md).
 export default function YourProfilePage() {
   return (
-    <ScreenPlaceholder
-      title="Your profile"
-      route="/onboarding/profile"
-      task="A2"
-      description="The persona sheet (editable) plus the missing-data card."
-      links={[{"href": "/home", "label": "Go to Home"}]}
-    />
+    <main>
+      <h1>Your profile</h1>
+      <p>/onboarding/profile · A2</p>
+    </main>
   );
 }

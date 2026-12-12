@@ -1,13 +1,9 @@
-import { ScreenPlaceholder } from "@/components/app/screen-placeholder";
-
+// Empty page from P0. Track A builds it in task A8 (plan/tasks/track-a.md).
 export default function SeatsInvitesPage() {
   return (
-    <ScreenPlaceholder
-      title="Seats & invites"
-      route="/label/seats"
-      task="A8"
-      description="Invite artists by link or email; list of invites."
-      links={[{"href": "/label", "label": "Back to roster"}]}
-    />
+    <main>
+      <h1>Seats & invites</h1>
+      <p>/label/seats · A8</p>
+    </main>
   );
 }

@@ -1,13 +1,9 @@
-import { ScreenPlaceholder } from "@/components/app/screen-placeholder";
-
+// Empty page from P0. Track A builds it in task A5 (plan/tasks/track-a.md).
 export default function GeneratingYourPlanPage() {
   return (
-    <ScreenPlaceholder
-      title="Generating your plan"
-      route="/timeline/[id]/generating"
-      task="A5"
-      description="Agent steps with progress, plus question pop-ups when the pipeline needs input."
-      links={[{"href": "/timeline/demo/review", "label": "Next: review (preview)"}]}
-    />
+    <main>
+      <h1>Generating your plan</h1>
+      <p>/timeline/[id]/generating · A5</p>
+    </main>
   );
 }

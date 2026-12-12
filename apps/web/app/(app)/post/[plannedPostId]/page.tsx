@@ -1,13 +1,9 @@
-import { ScreenPlaceholder } from "@/components/app/screen-placeholder";
-
+// Empty page from P0. Track A builds it in task A6 (plan/tasks/track-a.md).
 export default function PostTodayPage() {
   return (
-    <ScreenPlaceholder
-      title="Post today"
-      route="/post/[plannedPostId]"
-      task="A6"
-      description="Brief → upload → caption + hashtags → platforms → Approve & Publish. “new” = an unplanned post."
-      links={[{"href": "/home", "label": "Back to Home"}]}
-    />
+    <main>
+      <h1>Post today</h1>
+      <p>/post/[plannedPostId] · A6</p>
+    </main>
   );
 }

@@ -1,13 +1,9 @@
-import { ScreenPlaceholder } from "@/components/app/screen-placeholder";
-
+// Empty page from P0. Track A builds it in task A1 (UI) · B1 (logic) (plan/tasks/track-a.md).
 export default function SignUpPage() {
   return (
-    <ScreenPlaceholder
-      title="Sign up"
-      route="/signup"
-      task="A1 (UI) · B1 (logic)"
-      description="Create an account, then connect your socials."
-      links={[{"href": "/onboarding/connect", "label": "Continue to onboarding"}]}
-    />
+    <main>
+      <h1>Sign up</h1>
+      <p>/signup · A1 (UI) · B1 (logic)</p>
+    </main>
   );
 }

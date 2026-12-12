@@ -1,13 +1,9 @@
-import { ScreenPlaceholder } from "@/components/app/screen-placeholder";
-
+// Empty page from P0. Track A builds it in task A2 (plan/tasks/track-a.md).
 export default function AFewQuestionsPage() {
   return (
-    <ScreenPlaceholder
-      title="A few questions"
-      route="/onboarding/questions"
-      task="A2"
-      description="4–5 questions, one per screen: goal, years making music, release, 3 words, never-do."
-      links={[{"href": "/onboarding/profile", "label": "Next: your profile"}]}
-    />
+    <main>
+      <h1>A few questions</h1>
+      <p>/onboarding/questions · A2</p>
+    </main>
   );
 }

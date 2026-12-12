@@ -1,13 +1,9 @@
-import { ScreenPlaceholder } from "@/components/app/screen-placeholder";
-
+// Empty page from P0. Track A builds it in task A2 (plan/tasks/track-a.md).
 export default function AnalyzingYourProfilePage() {
   return (
-    <ScreenPlaceholder
-      title="Analyzing your profile"
-      route="/onboarding/analyzing"
-      task="A2"
-      description="Live progress from Agent 1: “Reading 34 TikTok posts…”, “Finding similar artists…”."
-      links={[{"href": "/onboarding/questions", "label": "Next: questions"}]}
-    />
+    <main>
+      <h1>Analyzing your profile</h1>
+      <p>/onboarding/analyzing · A2</p>
+    </main>
   );
 }

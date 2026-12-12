@@ -1,13 +1,9 @@
-import { ScreenPlaceholder } from "@/components/app/screen-placeholder";
-
+// Empty page from P0. Track A builds it in task A5 (plan/tasks/track-a.md).
 export default function ReviewYourPostsPage() {
   return (
-    <ScreenPlaceholder
-      title="Review your posts"
-      route="/timeline/[id]/review"
-      task="A5"
-      description="Accept or reject each idea (with a reason). “Rejected by your manager” section."
-      links={[{"href": "/calendar", "label": "Go to calendar"}]}
-    />
+    <main>
+      <h1>Review your posts</h1>
+      <p>/timeline/[id]/review · A5</p>
+    </main>
   );
 }

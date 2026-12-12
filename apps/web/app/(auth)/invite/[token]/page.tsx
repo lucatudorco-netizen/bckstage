@@ -1,13 +1,9 @@
-import { ScreenPlaceholder } from "@/components/app/screen-placeholder";
-
+// Empty page from P0. Track A builds it in task A1 (UI) · B1 (logic) (plan/tasks/track-a.md).
 export default function JoinYourLabelPage() {
   return (
-    <ScreenPlaceholder
-      title="Join your label"
-      route="/invite/[token]"
-      task="A1 (UI) · B1 (logic)"
-      description="An artist accepts a record label's invite and takes a seat."
-      links={[]}
-    />
+    <main>
+      <h1>Join your label</h1>
+      <p>/invite/[token] · A1 (UI) · B1 (logic)</p>
+    </main>
   );
 }

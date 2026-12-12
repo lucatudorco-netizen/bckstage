@@ -1,13 +1,9 @@
-import { ScreenPlaceholder } from "@/components/app/screen-placeholder";
-
+// Empty page from P0. Track A builds it in task A8 (plan/tasks/track-a.md).
 export default function ArtistDetailPage() {
   return (
-    <ScreenPlaceholder
-      title="Artist detail"
-      route="/label/artists/[id]"
-      task="A8"
-      description="Read-only: stats, calendar, goals, post history."
-      links={[{"href": "/label", "label": "Back to roster"}]}
-    />
+    <main>
+      <h1>Artist detail</h1>
+      <p>/label/artists/[id] · A8</p>
+    </main>
   );
 }

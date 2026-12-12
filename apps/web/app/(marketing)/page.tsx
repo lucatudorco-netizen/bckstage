@@ -1,13 +1,9 @@
-import { ScreenPlaceholder } from "@/components/app/screen-placeholder";
-
+// Empty page from P0. Track A builds it in task A1 (plan/tasks/track-a.md).
 export default function BackstagePage() {
   return (
-    <ScreenPlaceholder
-      title="Backstage"
-      route="/"
-      task="A1"
-      description="Your AI marketing manager, in your pocket. Landing with Get started and Try demo."
-      links={[{"href": "/signup", "label": "Get started"}, {"href": "/home", "label": "Try demo: artist (temporary link)"}, {"href": "/label", "label": "Try demo: record label (temporary link)"}, {"href": "/onboarding/connect", "label": "Onboarding (preview)"}]}
-    />
+    <main>
+      <h1>Backstage</h1>
+      <p>/ · A1</p>
+    </main>
   );
 }
