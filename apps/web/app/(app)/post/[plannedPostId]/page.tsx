@@ -27,8 +27,8 @@ import { ApiError } from "@/lib/api-client";
 import { PLATFORM_LABEL, platforms, relativeDay } from "@/lib/format";
 import { keys, useJob, usePlannedPost, useReschedule } from "@/lib/queries";
 
-/** ["TikTok", "Instagram", "YouTube"] → "TikTok, Instagram and YouTube". */
-const joinAnd = (xs: string[]) => (xs.length < 2 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
+/** ["TikTok", "Instagram", "YouTube"] → "TikTok, Instagram și YouTube". */
+const joinAnd = (xs: string[]) => (xs.length < 2 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} și ${xs.at(-1)}`);
 
 /** While a post is going out, check on it this often (the publish job may finish in the worker). */
 const PUBLISHING_POLL_MS = 4000;
@@ -51,8 +51,8 @@ function PostRoute() {
     return (
       <Screen>
         <FlowHeader />
-        <ErrorState className="mt-6" message={missing ? "This post isn't on your calendar anymore." : post.error.message} onRetry={missing ? undefined : () => post.refetch()} />
-        {missing ? <ButtonLink href="/calendar" variant="secondary">Open your calendar</ButtonLink> : null}
+        <ErrorState className="mt-6" message={missing ? "Postarea nu mai e în calendar." : post.error.message} onRetry={missing ? undefined : () => post.refetch()} />
+        {missing ? <ButtonLink href="/calendar" variant="secondary">Deschide calendarul</ButtonLink> : null}
       </Screen>
     );
   }
@@ -98,7 +98,7 @@ function DaySheet({ post, refetch }: { post: PlannedPost; refetch: () => void })
     reschedule.mutate(
       { id: post.id, date: addDays(isoToday(), 1) },
       {
-        onSuccess: () => toast({ text: "Moved to tomorrow." }),
+        onSuccess: () => toast({ text: "Mutată pe mâine." }),
         onError: (e) => toast({ text: e.message }),
       },
     );
@@ -121,7 +121,7 @@ function DaySheet({ post, refetch }: { post: PlannedPost; refetch: () => void })
               </div>
             ) : null}
             <Button onClick={startPublish} disabled={publish.isPending || n === 0 || (needsTiktokConsent && !tiktokConsent)}>
-              {publish.isPending ? "Publishing…" : n === 1 ? `Publish to ${PLATFORM_LABEL[post.platforms[0]!]}` : `Publish to ${n} platforms`}
+              {publish.isPending ? "Se publică…" : n === 1 ? `Publică pe ${PLATFORM_LABEL[post.platforms[0]!]}` : `Publică pe ${plural(n, "platformă", "platforme")}`}
             </Button>
           </>
         );
@@ -129,34 +129,34 @@ function DaySheet({ post, refetch }: { post: PlannedPost; refetch: () => void })
         return (
           <>
             <label htmlFor={VIDEO_INPUT_ID} className={buttonClass("primary", "lg", "cursor-pointer")}>
-              {isImagePost(post) ? "Add your image" : "Add your video"}
+              {isImagePost(post) ? "Încarcă imaginea" : "Încarcă video"}
             </label>
-            <p className="pt-1 text-center text-footnote text-dim">Then publish to {joinAnd(post.platforms.map((x) => PLATFORM_LABEL[x] ?? x)) || "your platforms"}.</p>
+            <p className="pt-1 text-center text-footnote text-dim">Apoi publici pe {joinAnd(post.platforms.map((x) => PLATFORM_LABEL[x] ?? x)) || "platformele tale"}.</p>
           </>
         );
       case "missed":
         return (
           <Button onClick={moveToTomorrow} disabled={reschedule.isPending}>
-            {reschedule.isPending ? "Moving…" : "Move to tomorrow"}
+            {reschedule.isPending ? "Se mută…" : "Mut-o pe mâine"}
           </Button>
         );
       case "publishing":
         return (
           <Button disabled>
-            Publishing…
+            Se publică…
           </Button>
         );
       case "posted":
         return (
           <ButtonLink href="/home" variant="secondary">
-            Back to Today
+            Înapoi la Azi
           </ButtonLink>
         );
       case "proposed":
       case "pending_artist":
         return post.timelineId ? (
           <ButtonLink href={`/timeline/${post.timelineId}/review`}>
-            Review it in your plan
+            Vezi-o în plan
           </ButtonLink>
         ) : undefined;
       default:
@@ -184,11 +184,11 @@ function DaySheet({ post, refetch }: { post: PlannedPost; refetch: () => void })
       <StatusNotice post={post} />
 
       {post.status === "publishing" || (publishJobId && job.data && jobStatus !== "done") ? (
-        <Section title="Publishing">
+        <Section title="Se publică">
           {job.data?.steps.length && jobStatus !== "done" ? <StepsList steps={job.data.steps} /> : null}
           <PublishResults results={post.publish} />
           {jobStatus === "queued" || (!job.data && post.publish.every((r) => r.status === "queued")) ? (
-            <p className="px-1 text-footnote text-dim">In line to go out. You can leave this screen; we&apos;ll notify you when it&apos;s live.</p>
+            <p className="px-1 text-footnote text-dim">La coadă. Poți ieși de aici, te anunțăm când e live.</p>
           ) : null}
           {jobStatus === "failed" && job.data?.error ? (
             <p role="alert" className="px-1 text-footnote text-bad">
@@ -199,7 +199,7 @@ function DaySheet({ post, refetch }: { post: PlannedPost; refetch: () => void })
       ) : null}
 
       {post.status !== "posted" && post.status !== "publishing" && post.publish.some((r) => r.status === "failed") ? (
-        <Section title="Last attempt">
+        <Section title="Ultima încercare">
           <PublishResults results={post.publish} onRetry={post.status === "media_ready" && (!needsTiktokConsent || tiktokConsent) ? startPublish : undefined} retrying={publish.isPending} />
         </Section>
       ) : null}
@@ -228,11 +228,11 @@ function ScriptBlock({ post }: { post: PlannedPost }) {
   const more = short.length < text.length;
   return (
     <div className="flex flex-col gap-1.5">
-      <h2 className="text-footnote font-semibold text-dim">{isImagePost(post) ? "What to make" : "What to film"}</h2>
+      <h2 className="text-footnote font-semibold text-dim">{isImagePost(post) ? "Ce faci" : "Ce filmezi"}</h2>
       <p className="text-body text-fg text-pretty">{open || !more ? text : short}</p>
       {more ? (
         <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="-my-2 flex min-h-11 items-center self-start text-subhead font-semibold active:opacity-60">
-          {open ? "Less" : "More"}
+          {open ? "Mai puțin" : "Mai mult"}
         </button>
       ) : null}
     </div>
@@ -246,19 +246,19 @@ function StatusNotice({ post }: { post: PlannedPost }) {
       <div role="status" className="flex items-start gap-3 rounded-card bg-card p-4">
         <Dot tone="bad" className="mt-2" />
         <div className="flex flex-col gap-0.5">
-          <p className="text-body font-semibold">This one didn&apos;t go out</p>
-          <p className="text-subhead text-muted text-pretty">It was planned for {relativeDay(post.date) === "Yesterday" ? "yesterday" : relativeDay(post.date)}. It still works tomorrow.</p>
+          <p className="text-body font-semibold">Postarea n-a ieșit</p>
+          <p className="text-subhead text-muted text-pretty">Era pentru {lowerFirst(relativeDay(post.date))}. Merge și mâine.</p>
         </div>
       </div>
     );
   }
   if (post.status === "proposed" || post.status === "pending_artist") {
-    return <p className="rounded-card bg-card p-4 text-subhead text-muted">You haven&apos;t accepted this idea yet. Nothing goes out until you do.</p>;
+    return <p className="rounded-card bg-card p-4 text-subhead text-muted">N-ai aprobat încă ideea. Nu iese nimic până nu aprobi.</p>;
   }
   if (post.status === "rejected" || post.status === "rejected_by_critic") {
     return (
       <p className="rounded-card bg-card p-4 text-subhead text-muted text-pretty">
-        {post.status === "rejected" ? `You turned this idea down${post.rejectReason ? `: ${post.rejectReason}` : "."}` : `Your manager cut this idea: ${post.criticReason ?? "it didn't fit your rider."}`}
+        {post.status === "rejected" ? `Ai refuzat ideea${post.rejectReason ? `: ${post.rejectReason}` : "."}` : `Idee tăiată: ${post.criticReason ?? "nu se potrivea cu profilul tău."}`}
       </p>
     );
   }
@@ -272,10 +272,10 @@ function Published({ post }: { post: PlannedPost }) {
     <div className="flex flex-col items-center gap-5 pt-2 text-center animate-in fade-in zoom-in-95 duration-300">
       <Mascot pose="playing" size={96} />
       <div className="flex flex-col gap-2">
-        <h1 className="text-title1 font-bold tracking-title">Published</h1>
+        <h1 className="text-title1 font-bold tracking-title">Publicat</h1>
         <p className="text-body font-medium text-muted text-balance">
-          &ldquo;{post.title}&rdquo; {live.length ? `is live on ${joinAnd(live)}.` : "went out."}
-          {failed ? ` ${plural(failed, "platform")} didn't take it.` : ""}
+          &bdquo;{post.title}&rdquo; {live.length ? `e live pe ${joinAnd(live)}.` : "a ieșit."}
+          {failed ? ` N-a mers pe ${plural(failed, "platformă", "platforme")}.` : ""}
         </p>
       </div>
       <div className="w-full text-left">
@@ -285,11 +285,13 @@ function Published({ post }: { post: PlannedPost }) {
   );
 }
 
+const lowerFirst = (s: string) => (s ? s[0]!.toLowerCase() + s.slice(1) : s);
+
 function PostSkeleton() {
   return (
     <Screen className="gap-6">
       <div className="h-11" />
-      <div aria-busy="true" aria-label="Loading" className="flex flex-col gap-3">
+      <div aria-busy="true" aria-label="Se încarcă" className="flex flex-col gap-3">
         <Skeleton className="h-4 w-28 rounded-full" />
         <Skeleton className="h-8 w-64 rounded-xl" />
         <Skeleton className="h-6 w-36 rounded-full" />

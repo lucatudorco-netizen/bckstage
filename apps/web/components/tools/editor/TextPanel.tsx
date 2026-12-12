@@ -5,15 +5,15 @@ import { Chip } from "@/components/app";
 import type { TextOverlay } from "./EditorStage";
 
 const POSITIONS: { value: TextOverlay["position"]; label: string }[] = [
-  { value: "top", label: "Top" },
-  { value: "center", label: "Middle" },
-  { value: "bottom", label: "Bottom" },
+  { value: "top", label: "Sus" },
+  { value: "center", label: "Mijloc" },
+  { value: "bottom", label: "Jos" },
 ];
 
 const PRESETS: { value: TextOverlay["preset"]; label: string }[] = [
-  { value: "clean", label: "Clean" },
-  { value: "bold", label: "Bold" },
-  { value: "subtitle", label: "Subtitle" },
+  { value: "clean", label: "Simplu" },
+  { value: "bold", label: "Mare" },
+  { value: "subtitle", label: "Subtitrare" },
 ];
 
 /** Text, position and one of 3 white style presets. */
@@ -22,7 +22,7 @@ export function TextPanel({ text, onChange }: { text: TextOverlay; onChange: (t:
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={id} className="text-footnote text-dim">Text on the video</label>
+        <label htmlFor={id} className="text-footnote text-dim">Text pe video</label>
         <input
           id={id}
           type="text"
@@ -30,14 +30,14 @@ export function TextPanel({ text, onChange }: { text: TextOverlay; onChange: (t:
           maxLength={80}
           enterKeyHint="done"
           autoComplete="off"
-          placeholder="Out Friday"
+          placeholder="Iese vineri"
           onChange={(e) => onChange({ ...text, value: e.target.value })}
           onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
           className="h-12 rounded-inner bg-card px-4 text-body text-fg outline-none placeholder:text-dim focus-visible:outline-2 focus-visible:outline-fg"
         />
       </div>
-      <ChoiceRow label="Position" options={POSITIONS} value={text.position} onChange={(position) => onChange({ ...text, position })} />
-      <ChoiceRow label="Style" options={PRESETS} value={text.preset} onChange={(preset) => onChange({ ...text, preset })} />
+      <ChoiceRow label="Poziție" options={POSITIONS} value={text.position} onChange={(position) => onChange({ ...text, position })} />
+      <ChoiceRow label="Stil" options={PRESETS} value={text.preset} onChange={(preset) => onChange({ ...text, preset })} />
     </div>
   );
 }

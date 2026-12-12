@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/app";
 /** Loading layout that matches the Analytics screen. */
 export function AnalyticsSkeleton() {
   return (
-    <div className="flex flex-col gap-4 pt-2" aria-busy="true" aria-label="Loading analytics">
+    <div className="flex flex-col gap-4 pt-2" aria-busy="true" aria-label="Se încarcă statisticile">
       <Skeleton className="h-10 w-44 rounded-xl" />
       <Skeleton className="h-4 w-56 rounded-full" />
       <Skeleton className="mt-3 h-6 w-24 rounded-full" />

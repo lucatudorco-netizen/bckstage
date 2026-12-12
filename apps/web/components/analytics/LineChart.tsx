@@ -98,7 +98,7 @@ export function LineChart({ points, comparison, activeIndex, onActiveChange, sum
       <div
         role="slider"
         tabIndex={0}
-        aria-label="Scrub through the chart"
+        aria-label="Parcurge graficul"
         aria-valuemin={0}
         aria-valuemax={last}
         aria-valuenow={active ?? last}

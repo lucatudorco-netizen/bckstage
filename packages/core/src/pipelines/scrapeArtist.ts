@@ -11,9 +11,9 @@ import { ingestArtist } from "./ingest";
 export async function scrapeArtist(job: JobRun) {
   const input = job.input<{ artistId?: string }>();
   const artistId = input.artistId ?? job.row.artistId;
-  if (!artistId) throw new JobFailure("no_artist", "No artist for this job.");
+  if (!artistId) throw new JobFailure("no_artist", "Lipsește artistul pentru acțiunea asta.");
   const [artist] = await db.select().from(artists).where(eq(artists.id, artistId));
-  if (!artist) throw new JobFailure("no_artist", "We couldn't find this artist.");
+  if (!artist) throw new JobFailure("no_artist", "N-am găsit artistul.");
 
   const res = await job.step("posts", () => ingestArtist(artistId, { limit: 30 }));
   await job.step("metrics", async () => undefined);

@@ -10,14 +10,14 @@ import { startJob } from "./jobs";
 
 export async function startShorts(artistId: string, mediaId: string) {
   const file = await getMediaRow(artistId, mediaId);
-  if (!file.mime.startsWith("video/")) throw badRequest("not_video", "Shorts need a video.");
+  if (!file.mime.startsWith("video/")) throw badRequest("not_video", "Pentru Shorts ai nevoie de un video.");
   return { jobId: await startJob({ type: "video.edit", steps: stepsFor("video.edit"), input: { mode: "shorts", mediaId }, artistId }) };
 }
 
 export async function startEdit(artistId: string, body: EditRequest) {
   const file = await getMediaRow(artistId, body.mediaId);
-  if (!file.mime.startsWith("video/")) throw badRequest("not_video", "Only videos can be trimmed.");
-  if (body.trim.end <= body.trim.start) throw badRequest("bad_trim", "The end must be after the start.");
+  if (!file.mime.startsWith("video/")) throw badRequest("not_video", "Doar video-urile se pot tăia.");
+  if (body.trim.end <= body.trim.start) throw badRequest("bad_trim", "Finalul trebuie să fie după început.");
   return { jobId: await startJob({ type: "video.edit", steps: stepsFor("video.edit"), input: { mode: "edit", ...body }, artistId }) };
 }
 

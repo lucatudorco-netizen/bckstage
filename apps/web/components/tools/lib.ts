@@ -22,12 +22,12 @@ export function fileSize(bytes: number): string {
 }
 
 export const KIND_LABEL: Record<MediaKind, string> = {
-  raw: "Upload",
-  edited: "Edited",
+  raw: "Încărcat",
+  edited: "Editat",
   short: "Short",
-  cover: "Cover",
-  archive: "Your video",
-  refresh: "New clip",
+  cover: "Copertă",
+  archive: "Video-ul tău",
+  refresh: "Clip nou",
 };
 
 export const isVideo = (m: Pick<Media, "mime">) => m.mime.startsWith("video/");

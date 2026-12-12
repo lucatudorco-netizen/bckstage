@@ -40,7 +40,7 @@ export function useMoveToTomorrow() {
         await api.reschedule(id, pending.date);
         await Promise.all([["calendar"], keys.home, keys.plannedPost(id)].map((queryKey) => qc.invalidateQueries({ queryKey })));
       } catch (e) {
-        toast({ text: e instanceof Error ? e.message : "Couldn't move this post. Try again." });
+        toast({ text: e instanceof Error ? e.message : "Nu am putut muta postarea. Încearcă din nou." });
       } finally {
         forget(id);
       }
@@ -55,9 +55,9 @@ export function useMoveToTomorrow() {
       queue.current.set(id, { date, timer: setTimeout(() => void send(id), UNDO_MS) });
       setMoved((cur) => ({ ...cur, [id]: date }));
       toast({
-        text: `Moved to tomorrow, ${shortDate(date)}`,
+        text: `Mutată pe mâine, ${shortDate(date)}`,
         action: {
-          label: "Undo",
+          label: "Anulează",
           onClick: () => {
             clearTimeout(queue.current.get(id)?.timer);
             queue.current.delete(id);

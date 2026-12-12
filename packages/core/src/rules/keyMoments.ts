@@ -71,9 +71,9 @@ export function isTopCity(city: string, topCities: string[]) {
 /** Calendar text for a show (a key moment). */
 export function showMoment(show: { city: string; venue: string | null }, topCity: boolean) {
   return {
-    title: `Concert in ${show.city}`,
+    title: `Concert în ${show.city}`,
     why: topCity
-      ? `${show.city} is one of your top cities. Sell it with a rehearsal clip and the ticket link.`
-      : `Live${show.venue ? ` at ${show.venue}` : ""}. A good reason to post from rehearsal and from the night.`,
+      ? `${show.city} e printre orașele tale de top. Postează un clip de la repetiție și linkul de bilete.`
+      : `Live${show.venue ? ` la ${show.venue}` : ""}. Postează de la repetiție și din seara concertului.`,
   };
 }

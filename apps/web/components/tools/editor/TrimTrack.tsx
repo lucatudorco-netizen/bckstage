@@ -102,9 +102,9 @@ export function TrimTrack({ duration, range, time, minLength, onChange, onSeek, 
         </div>
       </div>
       <div className="flex items-center justify-between text-footnote tabular-nums">
-        <span className="text-muted"><span className="text-dim">Start </span>{clock(range.start)}</span>
-        <span className="font-semibold text-fg">{clock(length)} clip</span>
-        <span className="text-muted"><span className="text-dim">End </span>{clock(range.end)}</span>
+        <span className="text-muted"><span className="text-dim">Început </span>{clock(range.start)}</span>
+        <span className="font-semibold text-fg">clip de {clock(length)}</span>
+        <span className="text-muted"><span className="text-dim">Sfârșit </span>{clock(range.end)}</span>
       </div>
     </div>
   );
@@ -128,7 +128,7 @@ function HandleKnob({ side, left, value, min = 0, max, duration, ...handlers }: 
     <div
       role="slider"
       tabIndex={0}
-      aria-label={side === "start" ? "Clip start" : "Clip end"}
+      aria-label={side === "start" ? "Începutul clipului" : "Sfârșitul clipului"}
       aria-valuemin={Number(min.toFixed(1))}
       aria-valuemax={Number((max ?? duration).toFixed(1))}
       aria-valuenow={Number(value.toFixed(1))}

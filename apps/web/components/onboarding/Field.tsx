@@ -43,7 +43,7 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ l
         <button
           type="button"
           onClick={() => setRevealed((r) => !r)}
-          aria-label={revealed ? "Hide password" : "Show password"}
+          aria-label={revealed ? "Ascunde parola" : "Arată parola"}
           aria-pressed={revealed}
           className="-mr-2.5 flex size-11 shrink-0 items-center justify-center text-dim active:text-fg"
         >

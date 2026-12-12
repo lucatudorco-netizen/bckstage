@@ -8,7 +8,7 @@ import { effectiveStatus } from "./mappers";
 
 function greeting(name: string, tz: string, now = new Date()) {
   const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", hourCycle: "h23" }).format(now));
-  const part = hour < 5 ? "Late night" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const part = hour < 5 ? "Salut" : hour < 12 ? "Bună dimineața" : hour < 18 ? "Bună ziua" : "Bună seara";
   return `${part}, ${name}`;
 }
 
@@ -23,7 +23,7 @@ export async function latestInsights(artistId: string) {
 }
 
 const FALLBACK_MASCOT: MascotMessage = {
-  text: "I'm still reading your numbers. Your first tip lands tomorrow morning.",
+  text: "Încă îți citesc cifrele. Primul sfat vine mâine dimineață.",
   pose: "thinking",
   deepLink: null,
 };

@@ -4,15 +4,15 @@
  */
 import type { PersonaDraft, PersonaSheet } from "../../contracts";
 import { buildContext, demoArtists, type DemoArtistKey } from "../../fixtures";
-import { todayIn } from "../../lib/dates";
+import { todayIn, weekdayRo } from "../../lib/dates";
 import { median } from "../../rules/stats";
 import { hasEmoji, itemMatches } from "../policy";
-import { formatName, formatRefId, refIndexFor, times } from "../refs";
+import { formatName, formatRefId, platformLabel, refIndexFor, times, vsUsual } from "../refs";
 import { gapFor, splitNeverDo } from "../shared";
 import type { AgentApi, ArtistStats } from "../types";
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
-const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
+const fmt = (n: number) => Math.round(n).toLocaleString("ro-RO");
 
 function goldenPersona(stats: ArtistStats): PersonaSheet | null {
   const key = stats.artist.demoKey as DemoArtistKey | null;
@@ -34,9 +34,9 @@ function voiceFrom(stats: ArtistStats): PersonaDraft["voice"] {
   const top = [...stats.posts].sort((a, b) => (b.multiple ?? 0) - (a.multiple ?? 0));
   const examples = [...new Set(top.map((p) => p.caption.trim()).filter(Boolean))].slice(0, 5);
   return {
-    tone: captionLength === "1-3 words" ? "Minimal, lets the music talk" : captionLength === "long" ? "Reflective, tells the story behind the music" : "Direct and friendly",
+    tone: captionLength === "1-3 words" ? "Minimal, lasă muzica să vorbească" : captionLength === "long" ? "Reflexiv, spune povestea din spatele muzicii" : "Direct și prietenos",
     captionLength,
-    language: `${romanian ? "Romanian" : "English"}${allLower ? ", lowercase" : ""}`,
+    language: `${romanian ? "Română" : "Engleză"}${allLower ? ", litere mici" : ""}`,
     emoji: emojiShare === 0 ? "none" : emojiShare < 0.3 ? "rare" : "frequent",
     examples,
   };
@@ -62,21 +62,21 @@ export function personaFromStats(stats: ArtistStats): PersonaDraft {
 
   const neverDoes: PersonaDraft["neverDoes"] = [];
   if (stats.posts.length >= 5 && !stats.formats.some((f) => /talk|fan|vlog|story|q_?a/i.test(f.format))) {
-    neverDoes.push({ item: "Talking to the camera", reason: `None of your ${stats.posts.length} posts is a talking format`, from: "data" });
+    neverDoes.push({ item: "Vorbit la cameră", reason: `Niciuna din cele ${stats.posts.length} postări nu e vorbită`, from: "data" });
   }
   const sounds = stats.posts.map((p) => p.sound).filter((s): s is string => !!s);
   if (stats.posts.length >= 5 && sounds.every((s) => s.toLowerCase().includes(a.name.toLowerCase()))) {
-    neverDoes.push({ item: "Trend sounds that aren't your music", reason: "Every sound in your posts is your own music", from: "data" });
+    neverDoes.push({ item: "Sunete trend care nu sunt muzica ta", reason: "Toate sunetele din postările tale sunt muzica ta", from: "data" });
   }
 
   const gaps = stats.missing.map(gapFor);
-  gaps.push({ what: "Similar artists", impact: "We can't compare you with your scene yet", fix: "Name 2-3 artists you'd share a bill with" });
+  gaps.push({ what: "Artiști asemănători", impact: "Încă nu te putem compara cu scena ta", fix: "Numește 2-3 artiști cu care ai cânta pe aceeași scenă" });
 
   return {
     who: [
-      `${a.name} is ${a.genre.trim() ? `a ${a.genre.trim().toLowerCase()}` : "an"} artist${a.city ? ` from ${a.city}` : ""}.`,
-      formatsText.length ? `Most posts are ${formatsText.join(", ")}.` : "We don't have enough posts to see a pattern yet.",
-      best ? `${formatName(best.format)} does best: ${times(best.medianMultiple)} the median views.` : "",
+      `${a.name} e artist${a.genre.trim() ? ` de ${a.genre.trim().toLowerCase()}` : ""}${a.city ? ` din ${a.city}` : ""}.`,
+      formatsText.length ? `Postează mai ales: ${formatsText.join(", ")}.` : "Încă nu avem destule postări ca să vedem un tipar.",
+      best ? `Cel mai bine merg: ${formatName(best.format).toLowerCase()}, ${vsUsual(best.medianMultiple)}.` : "",
     ]
       .filter(Boolean)
       .join(" "),
@@ -94,10 +94,10 @@ export function personaFromStats(stats: ArtistStats): PersonaDraft {
       .filter((p) => p.views != null)
       .sort((x, y) => (y.multiple ?? 0) - (x.multiple ?? 0))
       .slice(0, 3)
-      .map((p) => ({ postId: p.id, why: `${formatName(p.format ?? "post")} on ${p.platform}: ${fmt(p.views!)} views${p.multiple != null ? ` (${times(p.multiple)} your median)` : ""}` })),
+      .map((p) => ({ postId: p.id, why: `${formatName(p.format ?? "postare")} pe ${platformLabel(p.platform)}: ${fmt(p.views!)} vizualizări${p.multiple != null ? ` (${times(p.multiple)} față de o postare obișnuită)` : ""}` })),
     bestTimes: stats.bestSlots.map((s) => ({
       platform: s.platform,
-      day: s.day,
+      day: weekdayRo(s.day),
       hour: s.hour,
       evidence: index.clean(s.postIds.map((id) => ({ type: "post" as const, id, label: "" }))),
     })),
@@ -127,16 +127,16 @@ function selfVsDataFrom(stats: ArtistStats, answers: NonNullable<Parameters<Agen
   const top = medians[0];
   if (named && top && named.platform !== top.platform) {
     out.push({
-      claim: `Your goal is about ${named.platform}`,
-      reality: `Your ${named.platform} posts get a median of ${fmt(named.median)} views; ${top.platform} gets ${fmt(top.median)}`,
+      claim: `Obiectivul tău e pe ${platformLabel(named.platform)}`,
+      reality: `Pe ${platformLabel(named.platform)} ai de obicei ${fmt(named.median)} vizualizări; pe ${platformLabel(top.platform)}, ${fmt(top.median)}`,
     });
   }
   const mostPosted = [...stats.formats].sort((x, y) => y.share - x.share)[0];
   const best = stats.formats[0];
   if (mostPosted && best && mostPosted.format !== best.format) {
     out.push({
-      claim: `You post ${formatName(mostPosted.format).toLowerCase()} most (${(mostPosted.share * 100).toFixed(0)}% of posts)`,
-      reality: `${formatName(best.format)} does ${times(best.medianMultiple)} your median; ${formatName(mostPosted.format).toLowerCase()} does ${times(mostPosted.medianMultiple)}`,
+      claim: `Postezi cel mai des ${formatName(mostPosted.format).toLowerCase()} (${(mostPosted.share * 100).toFixed(0)}% din postări)`,
+      reality: `${formatName(best.format)}: ${vsUsual(best.medianMultiple)}; ${formatName(mostPosted.format).toLowerCase()}: ${vsUsual(mostPosted.medianMultiple)}`,
     });
   }
   return out;
@@ -148,7 +148,7 @@ export const finalizePersona: AgentApi["finalizePersona"] = async (_ctx, { draft
   const extra = [...(golden?.neverDoes.filter((n) => n.from === "artist").map((n) => n.item) ?? []), ...splitNeverDo(answers?.neverDo)];
   for (const item of extra) {
     if (!neverDoes.some((n) => itemMatches(item, n.item) || itemMatches(n.item, item) || n.item.toLowerCase() === item.toLowerCase())) {
-      neverDoes.push({ item, reason: "Said so in onboarding", from: "artist" });
+      neverDoes.push({ item, reason: "Ai spus-o la început", from: "artist" });
     }
   }
   const selfVsData = !answers ? [] : golden ? golden.selfVsData : selfVsDataFrom(stats, answers);

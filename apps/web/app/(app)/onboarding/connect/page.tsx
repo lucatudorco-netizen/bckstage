@@ -49,10 +49,10 @@ function Connect() {
       const synced = await sync.mutateAsync();
       const confirmed = synced.some((a) => a.platform === platform && a.connection === "provider" && a.status === "connected");
       if (!confirmed) await save.mutateAsync({ accounts: [{ platform, handle, connection: "provider" }] });
-      toast({ text: confirmed ? (returnTo ? `${labelOf(platform)} connected. ${SAVED_TOAST.replace("Saved. ", "")}` : copy.connectedToast(labelOf(platform))) : copy.pendingToast(labelOf(platform)) });
+      toast({ text: confirmed ? (returnTo ? `${labelOf(platform)} conectat. ${SAVED_TOAST.replace(/^[^.]*\.\s*/, "")}` : copy.connectedToast(labelOf(platform))) : copy.pendingToast(labelOf(platform)) });
     } catch (e) {
-      const message = e instanceof Error ? e.message : "That didn't work. Try again.";
-      if (returnTo) toast({ text: `${labelOf(platform)} didn't connect. ${message} Open it in Profile to try again.` });
+      const message = e instanceof Error ? e.message : "N-a mers. Încearcă din nou.";
+      if (returnTo) toast({ text: `${labelOf(platform)} nu s-a conectat. ${message} Încearcă din nou din Profil.` });
       else setConnectError(message);
     } finally {
       router.replace(returnTo ?? "/onboarding/connect");
@@ -66,7 +66,7 @@ function Connect() {
       const { url } = await api.connectUrl(platform);
       window.location.assign(url);
     } catch (e) {
-      setConnectError(e instanceof Error ? e.message : "That didn't work. Try again.");
+      setConnectError(e instanceof Error ? e.message : "N-a mers. Încearcă din nou.");
       setConnecting(null);
     }
   }
@@ -130,7 +130,7 @@ function Connect() {
               onOpen={() => setSheet("spotify")}
               trailing={
                 spotify ? (
-                  <StatusLabel tone="ok">Added</StatusLabel>
+                  <StatusLabel tone="ok">Adăugat</StatusLabel>
                 ) : (
                   <PillButton variant="secondary" onClick={() => setSheet("spotify")}>
                     {copy.addLink}
@@ -154,17 +154,17 @@ function Connect() {
         onClose={() => setSheet(null)}
         title={copy.handleSheetTitle(labelOf(socialTarget ?? "tiktok"))}
         body={copy.handleSheetBody}
-        label="Handle"
+        label="Nume"
         prefix="@"
         initial={socialTarget ? (accountFor(socialTarget)?.handle ?? "") : ""}
-        placeholder="yourname"
+        placeholder="numeletău"
         saveLabel={copy.handleSave}
         inputProps={{ autoCapitalize: "none", autoCorrect: "off", spellCheck: false, autoComplete: "off", inputMode: "text" }}
-        validate={(v) => (cleanHandle(v) ? null : "Type your handle without spaces.")}
+        validate={(v) => (cleanHandle(v) ? null : "Scrie numele fără spații.")}
         onSave={async (v) => {
           if (!socialTarget) return;
           await save.mutateAsync({ accounts: [{ platform: socialTarget, handle: cleanHandle(v), connection: "manual" }] });
-          toast({ text: copy.savedToast(`${labelOf(socialTarget)} handle`) });
+          toast({ text: copy.savedToast(`Numele de ${labelOf(socialTarget)}`) });
         }}
       />
 
@@ -173,7 +173,7 @@ function Connect() {
         onClose={() => setSheet(null)}
         title={copy.spotifySheetTitle}
         body={copy.spotifySheetBody}
-        label="Artist link"
+        label="Link de artist"
         initial={spotify?.handle?.startsWith("http") ? spotify.handle : ""}
         placeholder="open.spotify.com/artist/…"
         saveLabel={copy.spotifySave}
@@ -182,7 +182,7 @@ function Connect() {
         onSave={async (v) => {
           const url = v.startsWith("http") || v.startsWith("spotify:") ? v : `https://${v}`;
           await save.mutateAsync({ accounts: [{ platform: "spotify", handle: url, connection: "manual" }], spotifyArtistUrl: url });
-          toast({ text: copy.savedToast("Spotify link") });
+          toast({ text: copy.savedToast("Linkul de Spotify") });
         }}
       />
     </Screen>

@@ -41,8 +41,12 @@ export function monthGrid(monthIso: string): string[] {
   return Array.from({ length: total }, (_, i) => addDays(start, i));
 }
 
-export const monthTitle = (monthIso: string) => fromIso(monthIso).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+/** "Decembrie 2026". */
+export function monthTitle(monthIso: string): string {
+  const s = fromIso(monthIso).toLocaleDateString("ro-RO", { month: "long", year: "numeric" });
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 
-export const weekdayInitial = (iso: string) => fromIso(iso).toLocaleDateString("en-GB", { weekday: "narrow" });
+export const weekdayInitial = (iso: string) => fromIso(iso).toLocaleDateString("ro-RO", { weekday: "narrow" }).toUpperCase();
 
 export const dayNumber = (iso: string) => fromIso(iso).getDate();

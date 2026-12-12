@@ -95,7 +95,7 @@ export const artist = new Hono<AppEnv>()
     // The body is optional (TikTok consent); an empty body means no options.
     const raw = await c.req.text();
     const parsed = PublishRequestBody.safeParse(raw ? JSON.parse(raw) : {});
-    if (!parsed.success) throw new svc.ServiceError(400, "invalid_request", "Invalid publish options.");
+    if (!parsed.success) throw new svc.ServiceError(400, "invalid_request", "Opțiuni de publicare greșite.");
     return reply(c, JobAccepted, await svc.startPublish(artistOf(c), c.req.param("id"), parsed.data), 202);
   })
   // ---- Analytics

@@ -110,7 +110,7 @@ export async function getInviteInfo(id: string): Promise<InviteInfo> {
     .from(invitation)
     .innerJoin(organization, eq(organization.id, invitation.organizationId))
     .where(eq(invitation.id, id));
-  if (!row) throw notFound("This invite link doesn't exist. Ask your label for a new one.");
+  if (!row) throw notFound("Linkul de invitație nu există. Cere unul nou casei de discuri.");
   const expired = row.inv.status === "pending" && row.inv.expiresAt < new Date();
   let status: InviteInfo["status"] = expired ? "expired" : (row.inv.status as InviteInfo["status"]);
   if (status === "pending" && (await seatsLeft(row.org.id, row.org.seats)) <= 0) status = "full";
@@ -125,11 +125,11 @@ async function seatsLeft(orgId: string, seats: number | null) {
 /** Signed-in artist accepts a label invite: joins the org (takes a seat) and links their artist row. */
 export async function acceptInvite(viewer: Viewer, id: string) {
   const info = await getInviteInfo(id);
-  if (info.status === "full") throw conflict("no_seats", `${info.labelName} has no free seats right now.`);
-  if (info.status !== "pending") throw conflict("invite_used", "This invite link was already used or has expired.");
+  if (info.status === "full") throw conflict("no_seats", `${info.labelName} nu mai are locuri libere acum.`);
+  if (info.status !== "pending") throw conflict("invite_used", "Linkul a fost deja folosit sau a expirat.");
   const [inv] = await db.select().from(invitation).where(eq(invitation.id, id));
   if (inv!.email && inv!.email.toLowerCase() !== viewer.email.toLowerCase()) {
-    throw conflict("wrong_email", "This invite was sent to a different email address.");
+    throw conflict("wrong_email", "Invitația a fost trimisă pe alt email.");
   }
   const artistId = viewer.artistId ?? (await createArtistForUser({ id: viewer.userId, name: viewer.name }));
   await db.transaction(async (tx) => {

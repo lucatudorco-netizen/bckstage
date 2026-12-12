@@ -37,7 +37,7 @@ async function grab(input: string, at: number, out: string): Promise<boolean> {
  */
 export async function extractFrames(absPath: string, outDir: string, count: number): Promise<string[]> {
   const info = await probe(absPath);
-  if (info.width === null) throw new VideoError("invalid_input", "This file has no video track.", { command: `no video stream: ${absPath}` });
+  if (info.width === null) throw new VideoError("invalid_input", "Fișierul nu are imagine video.", { command: `no video stream: ${absPath}` });
   const n = Math.max(1, Math.min(MAX_FRAMES, Math.floor(count) || 1));
   await mkdir(outDir, { recursive: true });
 
@@ -54,6 +54,6 @@ export async function extractFrames(absPath: string, outDir: string, count: numb
     if (!ok) ok = await grab(absPath, 0, out);
     if (ok) paths.push(out);
   }
-  if (paths.length === 0) throw new VideoError("failed", "We couldn't read frames from this video.", { command: `extractFrames ${absPath}` });
+  if (paths.length === 0) throw new VideoError("failed", "N-am putut citi cadre din video.", { command: `extractFrames ${absPath}` });
   return paths;
 }

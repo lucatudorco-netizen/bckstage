@@ -17,8 +17,8 @@ async function timelineRow(artistId: string, id: string) {
 }
 
 export async function createTimeline(artistId: string, body: CreateTimelineRequest) {
-  if (body.periodStart > body.periodEnd) throw badRequest("bad_range", "The start date must be before the end date.");
-  if (body.type === "release_campaign" && !body.releaseDate) throw badRequest("release_date", "Tell me when the release comes out.");
+  if (body.periodStart > body.periodEnd) throw badRequest("bad_range", "Data de început trebuie să fie înainte de final.");
+  if (body.type === "release_campaign" && !body.releaseDate) throw badRequest("release_date", "Spune-mi când iese lansarea.");
   // Double tap: the same request in the last 30 s returns the plan already being made.
   const [dupe] = await db
     .select({ id: timelines.id, jobId: timelines.jobId })
@@ -41,7 +41,7 @@ export async function createTimeline(artistId: string, body: CreateTimelineReque
   if (body.releaseDate) {
     const [rel] = await db
       .insert(releases)
-      .values({ artistId, title: body.releaseTitle ?? "New release", releaseDate: body.releaseDate, status: "planned" })
+      .values({ artistId, title: body.releaseTitle ?? "Lansare nouă", releaseDate: body.releaseDate, status: "planned" })
       .returning({ id: releases.id });
     releaseId = rel!.id;
   }
@@ -99,7 +99,7 @@ export async function answerTimeline(artistId: string, id: string, answers: { qu
       const jobId = await resumedJobId(id);
       if (jobId) return { jobId };
     }
-    throw conflict("bad_status", "This plan isn't waiting for an answer.");
+    throw conflict("bad_status", "Planul ăsta nu așteaptă un răspuns.");
   }
   // Claim the transition atomically so two concurrent submits start only one job.
   const [claimed] = await db
@@ -110,7 +110,7 @@ export async function answerTimeline(artistId: string, id: string, answers: { qu
   if (!claimed) {
     const jobId = await resumedJobId(id);
     if (jobId) return { jobId };
-    throw conflict("bad_status", "This plan isn't waiting for an answer.");
+    throw conflict("bad_status", "Planul ăsta nu așteaptă un răspuns.");
   }
   const now = new Date();
   for (const a of answers) {
@@ -150,7 +150,7 @@ async function resumedJobId(timelineId: string): Promise<string | null> {
 
 export async function acceptAll(artistId: string, id: string): Promise<Timeline> {
   const row = await timelineRow(artistId, id);
-  if (row.status !== "review" && row.status !== "active") throw conflict("bad_status", "This plan isn't ready for review yet.");
+  if (row.status !== "review" && row.status !== "active") throw conflict("bad_status", "Planul nu e încă gata de verificat.");
   const [artist] = await db.select({ userId: artists.userId }).from(artists).where(eq(artists.id, artistId));
   await db
     .update(plannedPosts)

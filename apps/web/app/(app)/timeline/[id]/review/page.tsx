@@ -51,8 +51,8 @@ function ReviewRoute() {
     return (
       <Screen>
         <FlowHeader icon="close" fallback="/calendar" />
-        <ErrorState className="mt-6" message={missing ? "This plan doesn't exist anymore." : timeline.error.message} onRetry={missing ? undefined : () => timeline.refetch()} />
-        {missing ? <ButtonLink href="/timeline/new" variant="secondary">Start a new plan</ButtonLink> : null}
+        <ErrorState className="mt-6" message={missing ? "Planul ăsta nu mai există." : timeline.error.message} onRetry={missing ? undefined : () => timeline.refetch()} />
+        {missing ? <ButtonLink href="/timeline/new" variant="secondary">Plan nou</ButtonLink> : null}
       </Screen>
     );
   }
@@ -82,7 +82,7 @@ function Review({ timeline }: { timeline: Timeline }) {
     activated.current = true;
     const activate = () =>
       acceptAll.mutate(undefined, {
-        onError: (e) => toast({ text: `Your plan isn't on the calendar yet. ${e.message}`, action: { label: "Retry", onClick: activate } }),
+        onError: (e) => toast({ text: `Planul nu e încă în calendar. ${e.message}`, action: { label: "Reîncearcă", onClick: activate } }),
       });
     activate();
   }, [timeline.status, serverPending, unsent, rows.length, acceptAll, toast]);
@@ -94,13 +94,13 @@ function Review({ timeline }: { timeline: Timeline }) {
     if (dir === "left") return setRejecting(post);
     const undo = decide([post.id], { decision: "approve" });
     if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate?.(10);
-    toast({ text: "Accepted. It goes on your calendar.", action: { label: "Undo", onClick: undo } });
+    toast({ text: "Aprobat. Intră în calendar.", action: { label: "Anulează", onClick: undo } });
   };
   const confirmReject = (reason: string) => {
     if (!rejecting) return;
     const undo = decide([rejecting.id], { decision: "reject", reason });
     setRejecting(null);
-    toast({ text: "Rejected. Your manager won't pitch it again.", action: { label: "Undo", onClick: undo } });
+    toast({ text: "Respins. Nu ți-o mai propunem.", action: { label: "Anulează", onClick: undo } });
   };
   const cancelReject = () => {
     setRejecting(null);
@@ -109,7 +109,7 @@ function Review({ timeline }: { timeline: Timeline }) {
   const acceptRest = () => {
     const ids = open.map((r) => r.post.id);
     const undo = decide(ids, { decision: "approve" });
-    toast({ text: `Accepted ${plural(ids.length, "post")}.`, action: { label: "Undo", onClick: undo } });
+    toast({ text: `Ai aprobat ${plural(ids.length, "postare", "postări")}.`, action: { label: "Anulează", onClick: undo } });
   };
 
   if (stillBuilding) {
@@ -118,9 +118,9 @@ function Review({ timeline }: { timeline: Timeline }) {
         <FlowHeader icon="close" />
         <EmptyState
           pose="playing"
-          title="Your plan is still being built"
-          body="The posts show up here once your manager is done."
-          action={<ButtonLink href={`/timeline/${timeline.id}/generating`} variant="secondary" size="md">See progress</ButtonLink>}
+          title="Planul încă se face"
+          body="Postările apar aici când e gata."
+          action={<ButtonLink href={`/timeline/${timeline.id}/generating`} variant="secondary" size="md">Vezi progresul</ButtonLink>}
         />
       </Screen>
     );
@@ -131,9 +131,9 @@ function Review({ timeline }: { timeline: Timeline }) {
       <Screen>
         <FlowHeader icon="close" fallback="/calendar" />
         <EmptyState
-          title="No posts made the cut"
-          body={cut.length ? "Every idea clashed with how you post. Try a different goal or more time." : "This plan has no posts yet. Try a different goal or more time."}
-          action={<ButtonLink href="/timeline/new" size="md">Start a new plan</ButtonLink>}
+          title="Nicio postare n-a rămas"
+          body={cut.length ? "Nicio idee nu se potrivea cu ce postezi. Încearcă alt obiectiv sau mai mult timp." : "Planul n-are încă postări. Încearcă alt obiectiv sau mai mult timp."}
+          action={<ButtonLink href="/timeline/new" size="md">Plan nou</ButtonLink>}
         />
         {cut.length ? <CutIdeasList posts={cut} /> : null}
       </Screen>
@@ -142,14 +142,14 @@ function Review({ timeline }: { timeline: Timeline }) {
 
   if (!current) {
     return (
-      <Screen bottom={<ButtonLink href="/calendar">See it in your calendar</ButtonLink>}>
+      <Screen bottom={<ButtonLink href="/calendar">Vezi în calendar</ButtonLink>}>
         <FlowHeader icon="close" fallback="/calendar" />
         <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center animate-in fade-in zoom-in-95 duration-300 motion-reduce:animate-none">
           <Mascot pose="playing" size={104} />
           <div className="flex flex-col gap-2">
-            <h1 className="text-title1 font-bold tracking-title">Plan ready</h1>
+            <h1 className="text-title1 font-bold tracking-title">Planul e gata</h1>
             <p className="text-body font-medium text-muted text-balance tabular-nums">
-              {accepted ? `${plural(accepted, "post")} accepted and on your calendar.` : "Nothing went on your calendar this time."}
+              {accepted ? `${plural(accepted, "postare aprobată", "postări aprobate")}, în calendar.` : "N-a intrat nimic în calendar de data asta."}
             </p>
           </div>
           <CutIdeasLink posts={cut} />
@@ -164,16 +164,16 @@ function Review({ timeline }: { timeline: Timeline }) {
       <FlowHeader
         icon="close"
         fallback="/calendar"
-        title={`${position} of ${rows.length}`}
+        title={`${position} din ${rows.length}`}
         right={
           open.length > 1 ? (
             <button type="button" onClick={acceptRest} className="-mr-2 h-11 rounded-full px-2 text-subhead font-semibold active:opacity-60">
-              Accept the rest
+              Aprobă restul
             </button>
           ) : null
         }
       />
-      <ProgressBar value={((position - 1) / rows.length) * 100} label={`Post ${position} of ${rows.length}`} className="mt-1 shrink-0" />
+      <ProgressBar value={((position - 1) / rows.length) * 100} label={`Postarea ${position} din ${rows.length}`} className="mt-1 shrink-0" />
       <p className="truncate pt-3 text-footnote text-dim" title={timeline.goal}>
         {timeline.release ? `${timeline.release.title}: ` : ""}
         {timeline.goal}
@@ -193,14 +193,14 @@ function Review({ timeline }: { timeline: Timeline }) {
       </div>
 
       <div className="grid shrink-0 grid-cols-2 gap-3">
-        <Button variant="secondary" onClick={() => topCard.current?.fly("left")} aria-label={`Reject: ${current.title}`}>
-          Reject
+        <Button variant="secondary" onClick={() => topCard.current?.fly("left")} aria-label={`Nu: ${current.title}`}>
+          Nu
         </Button>
-        <Button onClick={() => topCard.current?.fly("right")} aria-label={`Accept: ${current.title}`}>
-          Accept
+        <Button onClick={() => topCard.current?.fly("right")} aria-label={`Aprobă: ${current.title}`}>
+          Aprobă
         </Button>
       </div>
-      {cut.length ? <CutIdeasLink posts={cut} className="-mb-2 shrink-0" /> : <p className="flex min-h-11 items-center justify-center text-footnote text-dim">Swipe right to accept, left to reject</p>}
+      {cut.length ? <CutIdeasLink posts={cut} className="-mb-2 shrink-0" /> : <p className="flex min-h-11 items-center justify-center text-footnote text-dim">Dreapta aprobi, stânga refuzi</p>}
 
       <RejectSheet title={rejecting?.title ?? null} onClose={cancelReject} onConfirm={confirmReject} />
       <ScriptSheet post={scriptOf} onClose={() => setScriptOf(null)} />
@@ -218,7 +218,7 @@ function ScriptSheet({ post, onClose }: { post: PlannedPost | null; onClose: () 
             {formatLabel(post.format)} · {whenLabel(post.date, post.time)}
           </p>
           <section className="flex flex-col gap-1.5">
-            <h3 className="text-footnote font-semibold text-dim">What you&apos;ll film</h3>
+            <h3 className="text-footnote font-semibold text-dim">Ce filmezi</h3>
             <p className="whitespace-pre-line text-body text-fg text-pretty">{namePlatforms(post.script)}</p>
           </section>
           {post.caption || post.hashtags.length ? (
@@ -230,12 +230,12 @@ function ScriptSheet({ post, onClose }: { post: PlannedPost | null; onClose: () 
           ) : null}
           {post.why.text ? (
             <section className="flex flex-col gap-1.5">
-              <h3 className="text-footnote font-semibold text-dim">Why this fits you</h3>
+              <h3 className="text-footnote font-semibold text-dim">De ce ți se potrivește</h3>
               <p className="text-subhead text-muted text-pretty">{namePlatforms(post.why.text)}</p>
             </section>
           ) : null}
           <Button variant="secondary" onClick={onClose} className="mb-2">
-            Close
+            Închide
           </Button>
         </>
       ) : null}
@@ -245,7 +245,7 @@ function ScriptSheet({ post, onClose }: { post: PlannedPost | null; onClose: () 
 
 function ReviewSkeleton() {
   return (
-    <div className="mx-auto flex h-dvh w-full max-w-[480px] flex-col overflow-hidden bg-bg px-5 pt-safe pb-safe" aria-busy="true" aria-label="Loading">
+    <div className="mx-auto flex h-dvh w-full max-w-[480px] flex-col overflow-hidden bg-bg px-5 pt-safe pb-safe" aria-busy="true" aria-label="Se încarcă">
       <div className="h-11" />
       <Skeleton className="mt-1 h-1 rounded-full" />
       <Skeleton className="mt-3 h-4 w-48 rounded-full" />

@@ -21,7 +21,7 @@ export default function RosterPage() {
   if (roster.isError) {
     return (
       <Screen>
-        <LargeTitle title="Roster" />
+        <LargeTitle title="Artiștii tăi" />
         <ErrorState message={loadErrorMessage(roster.error)} onRetry={() => roster.refetch()} />
       </Screen>
     );
@@ -31,16 +31,16 @@ export default function RosterPage() {
   return (
     <Screen className="gap-6">
       <div className="flex flex-col gap-4">
-        <LargeTitle eyebrow="Label" title={org.name} />
+        <LargeTitle eyebrow="Casă de discuri" title={org.name} />
         <SeatsStrip org={org} />
       </div>
       {artists.length === 0 ? (
         <EmptyState
-          title="Invite your first artist"
-          body="When an artist accepts, their numbers, posting and goals show up here."
+          title="Invită primul artist"
+          body="Când acceptă, îi vezi aici cifrele, postările și obiectivele."
           action={
             <ButtonLink href="/label/seats" size="md" className="px-6">
-              Invite artists
+              Invită artiști
             </ButtonLink>
           }
         />
@@ -56,7 +56,7 @@ export default function RosterPage() {
 
 function RosterSkeleton() {
   return (
-    <div className="flex flex-col gap-6 pt-2" aria-busy="true" aria-label="Loading roster">
+    <div className="flex flex-col gap-6 pt-2" aria-busy="true" aria-label="Se încarcă artiștii">
       <div className="flex flex-col gap-2">
         <Skeleton className="h-4 w-16 rounded-full" />
         <Skeleton className="h-9 w-56 rounded-xl" />

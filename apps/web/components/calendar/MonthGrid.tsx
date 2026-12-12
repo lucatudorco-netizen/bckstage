@@ -5,8 +5,7 @@ import { cn } from "@/lib/utils";
 import { dayNumber, fromIso, monthGrid, monthOf, todayIso } from "./dates";
 import { Marker, dayMarkers, markerOf } from "./markers";
 
-const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"];
-const WEEKDAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const WEEKDAYS = ["L", "M", "M", "J", "V", "S", "D"];
 
 type Props = {
   month: string;
@@ -80,13 +79,13 @@ export function MonthGrid({ month, selected, itemsByDate, onSelect, onSwipe }: P
 
 function cellLabel(date: string, items: CalendarItem[], isToday: boolean): string {
   const d = fromIso(date);
-  const name = `${WEEKDAY_NAMES[(d.getDay() + 6) % 7]} ${d.getDate()} ${d.toLocaleDateString("en-GB", { month: "long" })}`;
+  const name = d.toLocaleDateString("ro-RO", { weekday: "long", day: "numeric", month: "long" });
   const kinds = items.map(markerOf);
-  const parts = [name, isToday ? "today" : null];
+  const parts = [name, isToday ? "azi" : null];
   const posts = kinds.filter((k) => k === "posted" || k === "planned").length;
-  if (posts) parts.push(`${posts} post${posts > 1 ? "s" : ""}`);
-  if (kinds.includes("deadline")) parts.push("deadline");
-  if (kinds.includes("moment")) parts.push("key moment");
-  if (kinds.includes("missed")) parts.push("missed post");
+  if (posts) parts.push(`${posts} ${posts > 1 ? "postări" : "postare"}`);
+  if (kinds.includes("deadline")) parts.push("termen");
+  if (kinds.includes("moment")) parts.push("moment important");
+  if (kinds.includes("missed")) parts.push("postare ratată");
   return parts.filter(Boolean).join(", ");
 }

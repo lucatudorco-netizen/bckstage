@@ -61,13 +61,13 @@ export class IntegrationError extends Error {
 }
 
 const PROVIDER_LABEL: Record<ProviderName, string> = {
-  zernio: "The posting service",
-  scrapecreators: "The social data service",
+  zernio: "Serviciul de postare",
+  scrapecreators: "Serviciul de date sociale",
   youtube: "YouTube",
-  apify: "The Spotify data service",
-  higgsfield: "The image service",
-  fal: "The image service",
-  webpush: "Push notifications",
+  apify: "Serviciul de date Spotify",
+  higgsfield: "Serviciul de imagini",
+  fal: "Serviciul de imagini",
+  webpush: "Serviciul de notificări",
 };
 
 function defaultUserMessage(provider: ProviderName, code: IntegrationErrorCode): string {
@@ -75,23 +75,23 @@ function defaultUserMessage(provider: ProviderName, code: IntegrationErrorCode):
   switch (code) {
     case "missing_key":
     case "unauthorized":
-      return `${who} isn't set up correctly. We've been told.`;
+      return `${who} nu e configurat bine. Am aflat și ne ocupăm.`;
     case "payment_required":
-      return `${who} needs billing set up before it can do this.`;
+      return `${who} are nevoie de plată configurată pentru asta.`;
     case "forbidden":
-      return `${who} didn't allow this. Try reconnecting the account.`;
+      return `${who} n-a permis asta. Reconectează contul.`;
     case "not_found":
-      return `${who} couldn't find that.`;
+      return `${who} n-a găsit ce căutai.`;
     case "rate_limited":
-      return `${who} is busy right now. Try again in a few minutes.`;
+      return `${who} e ocupat acum. Încearcă din nou în câteva minute.`;
     case "timeout":
-      return `${who} took too long to answer. Try again in a moment.`;
+      return `${who} a răspuns prea greu. Încearcă din nou.`;
     case "bad_request":
     case "conflict":
     case "rejected":
-      return `${who} didn't accept the request.`;
+      return `${who} n-a acceptat cererea.`;
     default:
-      return `${who} is having trouble right now. Try again in a moment.`;
+      return `${who} are probleme acum. Încearcă din nou.`;
   }
 }
 

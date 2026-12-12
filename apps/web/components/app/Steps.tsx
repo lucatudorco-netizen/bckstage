@@ -30,6 +30,6 @@ function StepIcon({ status }: { status: JobStep["status"] }) {
       </span>
     );
   if (status === "running")
-    return <span aria-label="In progress" className="size-[22px] shrink-0 animate-spin rounded-full border-2 border-line border-t-fg" />;
+    return <span aria-label="În lucru" className="size-[22px] shrink-0 animate-spin rounded-full border-2 border-line border-t-fg" />;
   return <span aria-hidden="true" className="mx-0.5 size-[18px] shrink-0 rounded-full border-2 border-line" />;
 }

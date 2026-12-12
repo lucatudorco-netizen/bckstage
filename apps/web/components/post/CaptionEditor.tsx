@@ -79,10 +79,10 @@ export function CaptionEditor({ post, locked, hasMedia }: { post: PlannedPost; l
 
   const status = patch.isPending ? (
     <span className="flex items-center gap-1.5 text-footnote text-dim">
-      <Spinner className="size-3" /> Saving
+      <Spinner className="size-3" /> Se salvează
     </span>
   ) : saved ? (
-    <span className="text-footnote text-dim">Saved</span>
+    <span className="text-footnote text-dim">Salvat</span>
   ) : null;
 
   return (
@@ -104,7 +104,7 @@ export function CaptionEditor({ post, locked, hasMedia }: { post: PlannedPost; l
           onBlur={save}
           rows={3}
           maxLength={2200}
-          placeholder={hasMedia ? "Write it yourself, or let your manager write it" : "Add your video and your manager writes this"}
+          placeholder={hasMedia ? "Scrie-l tu sau lasă-ne pe noi" : "Încarcă video și îl scriem noi"}
           className="w-full resize-none bg-transparent px-4 pt-3.5 pb-2 text-body outline-none transition-opacity placeholder:text-dim aria-busy:opacity-50"
         />
         <label className="sr-only" htmlFor="hashtags">
@@ -131,26 +131,26 @@ export function CaptionEditor({ post, locked, hasMedia }: { post: PlannedPost; l
 
       {patch.isError ? (
         <p role="alert" className="px-1 text-footnote text-bad">
-          {patch.error.message} Your text is still here; tap outside the field to try again.
+          {patch.error.message} Textul e tot aici. Atinge în afara câmpului ca să încerci din nou.
         </p>
       ) : null}
 
       {post.criticVerdict === "approve" && !writing ? (
         <p className="flex items-center gap-1.5 px-1 text-footnote text-dim">
           <Check className="size-3.5" strokeWidth={2.6} aria-hidden="true" />
-          Checked against your rider
+          Verificat cu profilul tău
         </p>
       ) : post.criticVerdict === "reject" && post.criticReason ? (
-        <p className="px-1 text-footnote text-dim">Your manager flagged this: {post.criticReason}</p>
+        <p className="px-1 text-footnote text-dim">Atenție: {post.criticReason}</p>
       ) : null}
 
       {jobId && job.data && (writing || jobStatus === "failed") ? (
         <div className="flex flex-col gap-2">
           <StepsList steps={job.data.steps} />
-          {jobStatus === "queued" ? <p className="px-1 text-footnote text-dim">Waiting for your manager. You can keep going and come back to it.</p> : null}
+          {jobStatus === "queued" ? <p className="px-1 text-footnote text-dim">La coadă. Poți continua între timp.</p> : null}
           {jobStatus === "failed" ? (
             <p role="alert" className="px-1 text-footnote text-bad">
-              {job.data.error?.message ?? "The caption didn't come through."} Try again or write it yourself.
+              {job.data.error?.message ?? "Caption-ul n-a venit."} Încearcă din nou sau scrie-l tu.
             </p>
           ) : null}
         </div>
@@ -160,9 +160,9 @@ export function CaptionEditor({ post, locked, hasMedia }: { post: PlannedPost; l
         <div className="flex flex-col gap-1.5">
           <button type="button" onClick={write} disabled={!hasMedia || writing} className={buttonClass("secondary", "md", "w-full")}>
             {writing ? <Spinner /> : <PenLine className="size-4" aria-hidden="true" />}
-            {writing ? "Writing your caption…" : post.caption ? "Rewrite my caption" : "Write my caption"}
+            {writing ? "Scriem caption-ul…" : post.caption ? "Rescrie caption-ul" : "Scrie caption-ul"}
           </button>
-          {!hasMedia ? <p className="px-1 text-footnote text-dim">Add your video first. Your manager writes the caption from it.</p> : null}
+          {!hasMedia ? <p className="px-1 text-footnote text-dim">Încarcă întâi video-ul.</p> : null}
           {caption.isError ? (
             <p role="alert" className="px-1 text-footnote text-bad">
               {caption.error.message}

@@ -10,10 +10,10 @@ export function RecommendationCard({ rec }: { rec: Recommendation }) {
         <p className="text-subhead text-muted text-pretty">{rec.body}</p>
       </div>
       <div className="flex flex-col gap-2 rounded-inner bg-raised p-3">
-        <p className="text-footnote text-dim">Why this fits you</p>
+        <p className="text-footnote text-dim">De ce ți se potrivește</p>
         <p className="text-subhead text-pretty">{rec.why}</p>
         {rec.dataRefs.length > 0 ? (
-          <ul className="flex flex-wrap gap-1.5 pt-0.5" aria-label="Based on">
+          <ul className="flex flex-wrap gap-1.5 pt-0.5" aria-label="Pe baza">
             {rec.dataRefs.map((ref) => (
               <li key={`${ref.type}:${ref.id}`} className="flex">
                 <Pill className="h-auto min-h-6 py-1 bg-line/60">{ref.label}</Pill>

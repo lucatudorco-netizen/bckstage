@@ -81,7 +81,7 @@ export class HiggsfieldGenerator implements CoverGenerator {
           provider: "higgsfield",
           code: "rejected",
           detail: `request ${status}`,
-          userMessage: status === "nsfw" ? "The image service refused this cover idea. Try different words." : "The image service couldn't paint this cover.",
+          userMessage: status === "nsfw" ? "Serviciul de imagini a refuzat ideea de copertă. Încearcă alte cuvinte." : "Serviciul de imagini n-a putut face coperta.",
         });
       }
     }

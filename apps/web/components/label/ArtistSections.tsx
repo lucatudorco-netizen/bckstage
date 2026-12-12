@@ -4,6 +4,7 @@ import { compact, full, PLATFORM_LABEL, relativeDay, shortDate, sourceLine } fro
 import { addDays, todayIso } from "./dates";
 import { consistencyRatio, goalDeadline, goalPercent, isLowConsistency, sharedSource } from "./roster";
 import { cn } from "@/lib/utils";
+import { count } from "./ui";
 
 /** Section heading used down the artist detail. */
 export function SectionTitle({ id, children, trailing }: { id: string; children: React.ReactNode; trailing?: React.ReactNode }) {
@@ -22,11 +23,11 @@ export function SectionTitle({ id, children, trailing }: { id: string; children:
 export function StatsGrid({ stats }: { stats: Stat[] }) {
   const shared = sharedSource(stats.map((s) => s.metric));
   return (
-    <section aria-label="Numbers" className="flex flex-col gap-2">
+    <section aria-label="Cifre" className="flex flex-col gap-2">
       <div className="grid grid-cols-2 gap-3">
         {stats.map((s, i) => (
           <div key={s.key} className={cn("flex flex-col gap-1", stats.length % 2 === 1 && i === stats.length - 1 && "col-span-2")}>
-            <StatTile label={s.label} metric={s.metric} missing={s.missingMessage ? "We don't have this number for them yet" : null} className="flex-1" />
+            <StatTile label={s.label} metric={s.metric} missing={s.missingMessage ? "Nu avem încă cifra asta" : null} className="flex-1" />
             {!shared && s.metric ? <SourceBadge source={s.metric.source} capturedAt={s.metric.capturedAt} className="px-1" /> : null}
           </div>
         ))}
@@ -41,9 +42,9 @@ export function StatsGrid({ stats }: { stats: Stat[] }) {
 export function GoalsSection({ goals }: { goals: Goal[] }) {
   return (
     <section aria-labelledby="goals-title" className="flex flex-col gap-3">
-      <SectionTitle id="goals-title">Goals</SectionTitle>
+      <SectionTitle id="goals-title">Obiective</SectionTitle>
       {goals.length === 0 ? (
-        <p className="rounded-card bg-card px-4 py-5 text-subhead text-muted text-pretty">No goals set yet. The artist sets them in their own app.</p>
+        <p className="rounded-card bg-card px-4 py-5 text-subhead text-muted text-pretty">Artistul nu și-a setat încă obiective.</p>
       ) : (
         goals.map((g) => <GoalCard key={g.id} goal={g} />)
       )}
@@ -64,13 +65,13 @@ function GoalCard({ goal }: { goal: Goal }) {
           <div className="flex items-baseline gap-2">
             <span className="text-title1 font-bold leading-none tracking-title tabular-nums">{Math.round(pct)}%</span>
             <span className="text-footnote text-dim tabular-nums">
-              {full(goal.current.value)} of {full(goal.target)}
+              {full(goal.current.value)} din {full(goal.target)}
             </span>
           </div>
           <ProgressBar value={pct} label={`${goal.title}: ${Math.round(pct)}%`} />
         </>
       ) : (
-        <p className="text-subhead text-muted">We don&apos;t have this number yet, so we can&apos;t show progress.</p>
+        <p className="text-subhead text-muted">Nu avem încă cifra de acum, deci nu putem arăta progresul.</p>
       )}
       <div className="flex items-center justify-between gap-3">
         <GoalState status={goal.status} />
@@ -84,16 +85,16 @@ function GoalState({ status }: { status: Goal["status"] }) {
   if (status === "achieved")
     return (
       <span className="inline-flex items-center gap-1.5 text-footnote text-muted">
-        <Dot tone="ok" /> Reached
+        <Dot tone="ok" /> Atins
       </span>
     );
   if (status === "missed")
     return (
       <span className="inline-flex items-center gap-1.5 text-footnote text-muted">
-        <Dot tone="bad" /> Missed
+        <Dot tone="bad" /> Ratat
       </span>
     );
-  return <span className="text-footnote text-muted">In progress</span>;
+  return <span className="text-footnote text-muted">În curs</span>;
 }
 
 // ---------- Consistency
@@ -127,27 +128,27 @@ export function ConsistencySection({ consistency, calendar }: { consistency: Con
 
   return (
     <section aria-labelledby="consistency-title" className="flex flex-col gap-3">
-      <SectionTitle id="consistency-title" trailing="Last 30 days">
-        Consistency
+      <SectionTitle id="consistency-title" trailing="Ultimele 30 de zile">
+        Regularitate
       </SectionTitle>
       <div className="flex flex-col gap-4 rounded-card bg-card p-4">
         <dl className="grid grid-cols-3 gap-3">
-          <Figure label="Planned" value={consistency.planned} />
-          <Figure label="Posted" value={consistency.posted} />
-          <Figure label="Missed" value={consistency.missed} flagged={consistency.missed > 0} />
+          <Figure label="Planificate" value={consistency.planned} />
+          <Figure label="Publicate" value={consistency.posted} />
+          <Figure label="Ratate" value={consistency.missed} flagged={consistency.missed > 0} />
         </dl>
         {ratio !== null ? (
           <p className="inline-flex items-center gap-1.5 text-footnote text-muted tabular-nums">
             {low ? <Dot tone="bad" /> : null}
-            Posted {Math.round(ratio * 100)}% of planned posts{low ? ", below 60%" : ""}
+            A publicat {Math.round(ratio * 100)}% din postările planificate{low ? ", sub 60%" : ""}
           </p>
         ) : (
-          <p className="text-footnote text-muted">Nothing was planned in the last 30 days.</p>
+          <p className="text-footnote text-muted">Nimic planificat în ultimele 30 de zile.</p>
         )}
         <div className="flex flex-col gap-2">
           <div
             role="img"
-            aria-label={`Last 30 days: posted on ${postedDays} days, missed ${missedDays} days`}
+            aria-label={`Ultimele 30 de zile: a postat în ${count(postedDays, "zi", "zile")}, a ratat ${count(missedDays, "zi", "zile")}`}
             className="grid items-center"
             style={{ gridTemplateColumns: `repeat(${STRIP_DAYS}, minmax(0, 1fr))` }}
           >
@@ -159,21 +160,21 @@ export function ConsistencySection({ consistency, calendar }: { consistency: Con
           </div>
           <div className="flex justify-between text-caption text-dim tabular-nums">
             <span>{shortDate(days[0]!.date)}</span>
-            <span>Today</span>
+            <span>Azi</span>
           </div>
         </div>
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-caption text-muted" aria-label="Legend">
+        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-caption text-muted" aria-label="Legendă">
           <li className="inline-flex items-center gap-1.5">
-            <StripDot state="posted" /> Posted
+            <StripDot state="posted" /> Publicat
           </li>
           <li className="inline-flex items-center gap-1.5">
-            <StripDot state="missed" /> Missed
+            <StripDot state="missed" /> Ratat
           </li>
           <li className="inline-flex items-center gap-1.5">
-            <StripDot state="planned" /> Planned
+            <StripDot state="planned" /> Planificat
           </li>
           <li className="inline-flex items-center gap-1.5">
-            <StripDot state="none" /> No post
+            <StripDot state="none" /> Fără postare
           </li>
         </ul>
       </div>
@@ -203,12 +204,12 @@ function StripDot({ state }: { state: DayState }) {
 // ---------- Upcoming posts
 
 const STATUS_LABEL: Partial<Record<PlannedPostStatus, string>> = {
-  pending_artist: "Waiting for the artist",
-  approved: "Approved",
-  media_ready: "Video ready",
-  publishing: "Publishing",
-  posted: "Posted",
-  missed: "Missed",
+  pending_artist: "Așteaptă artistul",
+  approved: "Aprobat",
+  media_ready: "Video gata",
+  publishing: "Se publică",
+  posted: "Publicat",
+  missed: "Ratat",
 };
 
 const UPCOMING_LIMIT = 6;
@@ -221,11 +222,11 @@ export function UpcomingSection({ calendar }: { calendar: CalendarItem[] }) {
 
   return (
     <section aria-labelledby="upcoming-title" className="flex flex-col gap-3">
-      <SectionTitle id="upcoming-title" trailing={upcoming.length > 0 ? `Next 30 days, ${upcoming.length}` : undefined}>
-        Coming up
+      <SectionTitle id="upcoming-title" trailing={upcoming.length > 0 ? `${upcoming.length} în 30 de zile` : undefined}>
+        Urmează
       </SectionTitle>
       {shown.length === 0 ? (
-        <p className="rounded-card bg-card px-4 py-5 text-subhead text-muted text-pretty">Nothing planned for the next 30 days.</p>
+        <p className="rounded-card bg-card px-4 py-5 text-subhead text-muted text-pretty">Nimic planificat în următoarele 30 de zile.</p>
       ) : (
         <ul className="overflow-hidden rounded-card bg-card [&>*+*]:border-t [&>*+*]:border-raised">
           {shown.map((c) => (
@@ -235,7 +236,7 @@ export function UpcomingSection({ calendar }: { calendar: CalendarItem[] }) {
                 <span className="text-footnote text-dim">
                   {relativeDay(c.date)}
                   {c.time ? `, ${c.time}` : ""}
-                  {c.kind === "deadline" ? " · Deadline" : ""}
+                  {c.kind === "deadline" ? " · Termen" : ""}
                 </span>
               </span>
               <span className="shrink-0 pt-0.5 text-footnote text-muted">{c.status ? (STATUS_LABEL[c.status] ?? "") : ""}</span>
@@ -243,7 +244,7 @@ export function UpcomingSection({ calendar }: { calendar: CalendarItem[] }) {
           ))}
         </ul>
       )}
-      {more > 0 ? <p className="px-1 text-caption text-dim tabular-nums">And {more} more in the artist&apos;s calendar.</p> : null}
+      {more > 0 ? <p className="px-1 text-caption text-dim tabular-nums">Încă {more} în calendarul artistului.</p> : null}
     </section>
   );
 }
@@ -258,19 +259,19 @@ export function RecentPostsSection({ posts }: { posts: PostSummary[] }) {
 
   return (
     <section aria-labelledby="recent-title" className="flex flex-col gap-3">
-      <SectionTitle id="recent-title">Recent posts</SectionTitle>
+      <SectionTitle id="recent-title">Postări recente</SectionTitle>
       {recent.length === 0 ? (
-        <p className="rounded-card bg-card px-4 py-5 text-subhead text-muted text-pretty">No published posts yet.</p>
+        <p className="rounded-card bg-card px-4 py-5 text-subhead text-muted text-pretty">Nicio postare publicată încă.</p>
       ) : (
         <ul className="overflow-hidden rounded-card bg-card [&>*+*]:border-t [&>*+*]:border-raised">
           {recent.map((p) => (
             <li key={p.id} className="flex items-start gap-3 px-4 py-3">
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="truncate text-subhead">{p.caption.trim() && p.caption.trim() !== "—" ? p.caption : "No caption"}</span>
+                <span className="truncate text-subhead">{p.caption.trim() && p.caption.trim() !== "—" ? p.caption : "Fără caption"}</span>
                 <span className="text-footnote text-dim tabular-nums">
                   {PLATFORM_LABEL[p.platform] ?? p.platform}, {shortDate(p.postedAt)}
-                  {p.likes !== null ? ` · ${compact(p.likes)} likes` : ""}
-                  {p.comments !== null ? ` · ${compact(p.comments)} comments` : ""}
+                  {p.likes !== null ? ` · ${compact(p.likes)} like-uri` : ""}
+                  {p.comments !== null ? ` · ${compact(p.comments)} comentarii` : ""}
                 </span>
                 {!shared ? <SourceBadge source={p.source} capturedAt={p.capturedAt} /> : null}
               </span>
@@ -278,10 +279,10 @@ export function RecentPostsSection({ posts }: { posts: PostSummary[] }) {
                 {p.views !== null ? (
                   <span className="flex flex-col">
                     <span className="text-subhead font-semibold tabular-nums">{compact(p.views)}</span>
-                    <span className="text-caption text-dim">views</span>
+                    <span className="text-caption text-dim">vizualizări</span>
                   </span>
                 ) : (
-                  <span className="text-footnote text-dim">No view count</span>
+                  <span className="text-footnote text-dim">Fără vizualizări</span>
                 )}
               </span>
             </li>

@@ -58,7 +58,7 @@ export class FalGenerator implements CoverGenerator {
 
     const result = await requestJson<Record<string, unknown>>("fal", "GET result", responseUrl, { headers: auth(), timeoutMs: 20_000 });
     if (arr(result.body?.has_nsfw_concepts)[0] === true) {
-      throw new IntegrationError({ provider: "fal", code: "rejected", detail: "nsfw", userMessage: "The image service refused this cover idea. Try different words." });
+      throw new IntegrationError({ provider: "fal", code: "rejected", detail: "nsfw", userMessage: "Serviciul de imagini a refuzat ideea de copertă. Încearcă alte cuvinte." });
     }
     const url = arr(result.body?.images).map((i) => (isObj(i) ? str(i.url) : null)).find(Boolean);
     if (!url) throw new IntegrationError({ provider: "fal", code: "bad_response", detail: "no image url" });

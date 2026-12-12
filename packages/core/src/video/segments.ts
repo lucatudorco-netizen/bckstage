@@ -44,7 +44,7 @@ function percentile(values: number[], p: number): number {
 /** Single decode pass: loudness per second + scene cuts. */
 export async function analyzeVideo(absPath: string, opts: { onProgress?: ProgressFn; signal?: AbortSignal } = {}): Promise<VideoAnalysis> {
   const info = await probe(absPath);
-  if (info.durationSec === null) throw new VideoError("invalid_input", "We couldn't read the length of this video.", { command: `no duration: ${absPath}` });
+  if (info.durationSec === null) throw new VideoError("invalid_input", "N-am putut citi durata video-ului.", { command: `no duration: ${absPath}` });
   const hasVideo = info.width !== null;
   const durationSec = Math.min(info.durationSec, MAX_ANALYSIS_SEC);
   const windows = Math.max(1, Math.ceil(durationSec));

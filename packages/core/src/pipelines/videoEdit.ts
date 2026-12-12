@@ -38,7 +38,7 @@ export async function videoEdit(job: JobRun) {
   const input = job.input<EditInput>();
   const artistId = job.row.artistId!;
   const source = await mediaFile(artistId, input.mediaId);
-  if (!source.mime.startsWith("video/")) throw new JobFailure("not_video", "This tool needs a video.");
+  if (!source.mime.startsWith("video/")) throw new JobFailure("not_video", "Unealta asta are nevoie de un video.");
   const [record] = await db
     .insert(editJobs)
     .values({ mediaId: input.mediaId, type: input.mode === "shorts" ? "auto_shorts" : "trim_crop_text", params: input, status: "running", jobId: job.id })
@@ -48,8 +48,8 @@ export async function videoEdit(job: JobRun) {
     let outputIds: string[] = [];
     if (input.mode === "shorts") {
       const segments = await job.step("prepare", () => pickShortSegments(source.abs, { min: 15, max: 30, count: 4 }));
-      if (!segments?.length) throw new JobFailure("no_segments", "This video is too short for shorts.");
-      await job.setLabel("render", `Cutting ${segments.length} vertical clips`);
+      if (!segments?.length) throw new JobFailure("no_segments", "Video-ul e prea scurt pentru Shorts.");
+      await job.setLabel("render", `Tai ${segments.length} clipuri verticale`);
       await job.step("render", async () => {
         for (const seg of segments) {
           const out = await prepareUpload(artistId, "video/mp4");

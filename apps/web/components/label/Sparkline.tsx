@@ -36,7 +36,7 @@ export function Sparkline({
   const recent = `M${coords.slice(split).join("L")}`;
   const first = points[0]!;
   const last = points[points.length - 1]!;
-  const aria = `${label}: ${compact(first.value)} on ${shortDate(first.date)}, ${compact(last.value)} on ${shortDate(last.date)}`;
+  const aria = `${label}: ${compact(first.value)} pe ${shortDate(first.date)}, ${compact(last.value)} pe ${shortDate(last.date)}`;
 
   return (
     <svg role="img" aria-label={aria} width={width} height={height} viewBox={`0 0 ${width} ${height}`} className={cn("shrink-0 overflow-visible", className)}>

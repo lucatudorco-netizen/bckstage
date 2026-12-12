@@ -3,7 +3,7 @@
  * that keeps every output honest (refs, shares, gaps, hashtags, mascot pose).
  */
 import type { DataGap, MascotPose, PersonaDraft, PersonaSheet } from "../contracts";
-import { daysBetween } from "../lib/dates";
+import { daysBetween, weekdayRo } from "../lib/dates";
 import { itemMatches, pillarKey, SPAM_HASHTAGS } from "./policy";
 import type { RefIndex } from "./refs";
 import type { AgentApi, ArtistStats } from "./types";
@@ -14,7 +14,7 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /** Gap entry for something we couldn't read. */
 export function gapFor(what: string): DataGap {
-  return { what, impact: "We can't use it in your plan until we have it", fix: "Connect the account so we can read it automatically" };
+  return { what, impact: "N-o putem folosi în plan până n-o avem", fix: "Conectează contul ca s-o citim automat" };
 }
 
 /**
@@ -36,7 +36,8 @@ export function sanitizePersona<P extends PersonaDraft | PersonaSheet>(persona: 
       return { ...p, share: f ? round2(f.share) : round2(Math.min(1, Math.max(0, p.share))), evidence: index.clean(p.evidence) };
     }),
     topPosts: postIds.size ? persona.topPosts.filter((t) => postIds.has(t.postId)) : persona.topPosts,
-    bestTimes: persona.bestTimes.map((b) => ({ ...b, evidence: index.clean(b.evidence) })),
+    // The artist reads the day: always a Romanian weekday ("sâmbătă").
+    bestTimes: persona.bestTimes.map((b) => ({ ...b, day: weekdayRo(b.day), evidence: index.clean(b.evidence) })),
     dataGaps: gaps,
   };
 }
@@ -72,25 +73,25 @@ export function growthSpike(stats: ArtistStats) {
 export const safeLink = (link: string | null | undefined) => (link && /^\/[a-z0-9/_-]*$/i.test(link) ? link : null);
 
 const NEVER_MAP: { re: RegExp; item: string }[] = [
-  { re: /danc/i, item: "Dance challenges" },
-  { re: /skit|sketch/i, item: "Skits" },
-  { re: /fit ?check|outfit|fashion/i, item: "Fit checks" },
-  { re: /prank/i, item: "Pranks" },
-  { re: /\bpov\b/i, item: "POV videos" },
-  { re: /grwm|get ready/i, item: "Get-ready-with-me videos" },
-  { re: /lip[- ]?sync/i, item: "Lip-syncs to other artists' songs" },
-  { re: /trend(ing)? (sound|audio)|trends?\b/i, item: "Trending sounds" },
-  { re: /camera|talk(ing)? to/i, item: "Talking to the camera" },
+  { re: /danc|\bdans/i, item: "Provocări de dans" },
+  { re: /skit|sketch|scenet/i, item: "Scenete" },
+  { re: /fit ?check|outfit|fashion|\bhaine|\bmod(a|ă)(?![a-zăâîșț])/i, item: "Fit check-uri" },
+  { re: /prank|\bfars/i, item: "Farse" },
+  { re: /\bpov\b/i, item: "Video-uri POV" },
+  { re: /grwm|get ready/i, item: "Video-uri „get ready with me”" },
+  { re: /lip[- ]?sync/i, item: "Lip-sync pe piesele altora" },
+  { re: /trend(ing)? (sound|audio)|trend|sunete? (de |din |la )?trend/i, item: "Sunete trend" },
+  { re: /camera|cameră|talk(ing)? to|\bvorb/i, item: "Vorbit la cameră" },
 ];
 
 /**
- * Splits the artist's "never do" answer into items:
- * "No dancing, no skits, I don't talk to the camera." → Dance challenges, Skits, Talking to the camera.
+ * Splits the artist's "never do" answer (English or Romanian) into items:
+ * "Nu dansez, fără scenete, nu vorbesc la cameră." → Provocări de dans, Scenete, Vorbit la cameră.
  */
 export function splitNeverDo(answer: string | null | undefined): string[] {
   if (!answer?.trim()) return [];
   const parts = answer
-    .split(/[.,;\n]|\band\b|\bor\b/i)
+    .split(/[.,;\n]|\band\b|\bor\b|\s(?:și|sau)\s/i)
     .map((s) => s.trim())
     .filter(Boolean);
   const items: string[] = [];
@@ -100,6 +101,7 @@ export function splitNeverDo(answer: string | null | undefined): string[] {
       known?.item ??
       part
         .replace(/^(no|never|not|do|i (don't|do not|won't|will not|never)( do)?)\s+/i, "")
+        .replace(/^(nu( mai)?|niciodată|fără)\s+((fac|vreau|o să fac|postez)\s+)?/i, "")
         .replace(/^./, (c) => c.toUpperCase());
     if (item.length > 2 && !items.includes(item)) items.push(item);
   }
@@ -110,7 +112,7 @@ export function splitNeverDo(answer: string | null | undefined): string[] {
 export function mergeNeverDo<T extends { neverDoes: { item: string; reason: string; from: "artist" | "data" | "rejections" }[] }>(sheet: T, answer: string | null | undefined): T {
   const neverDoes = [...sheet.neverDoes];
   for (const item of splitNeverDo(answer)) {
-    if (!neverDoes.some((n) => itemMatches(item, n.item) || itemMatches(n.item, item))) neverDoes.push({ item, reason: "Said so in onboarding", from: "artist" });
+    if (!neverDoes.some((n) => itemMatches(item, n.item) || itemMatches(n.item, item))) neverDoes.push({ item, reason: "Ai spus-o la început", from: "artist" });
   }
   return { ...sheet, neverDoes };
 }

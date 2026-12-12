@@ -46,3 +46,30 @@ export function zonedInstant(day: string, time: string, tz: string = DEFAULT_TZ)
   const guess = new Date(`${day}T${time}:00Z`);
   return new Date(guess.getTime() - offsetMinutes(tz, guess) * 60_000);
 }
+
+/** Romanian weekday names, 0 = Monday (what the artist reads, plan/20). */
+export const WEEKDAYS_RO = ["luni", "marți", "miercuri", "joi", "vineri", "sâmbătă", "duminică"];
+const WEEKDAYS_EN = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+const WEEKDAYS_RO_PLAIN = ["luni", "marti", "miercuri", "joi", "vineri", "sambata", "duminica"];
+
+/** 0 = Monday … 6 = Sunday for an English or Romanian day name (full or short, any case); -1 when unknown. */
+export function weekdayIndex(name: string): number {
+  const n = name
+    .trim()
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/\.$/, "");
+  if (!n) return -1;
+  for (const list of [WEEKDAYS_EN, WEEKDAYS_RO_PLAIN]) {
+    const i = list.findIndex((d) => d === n || (n.length >= 3 && d.startsWith(n)));
+    if (i >= 0) return i;
+  }
+  return -1;
+}
+
+/** "Saturday" / "sâmbătă" / "Sat" → "sâmbătă". Unknown names are returned as-is. */
+export function weekdayRo(name: string): string {
+  const i = weekdayIndex(name);
+  return i >= 0 ? WEEKDAYS_RO[i]! : name;
+}

@@ -13,13 +13,13 @@ export function CutIdeasLink({ posts, className }: { posts: PlannedPost[]; class
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className={cn("flex min-h-11 items-center justify-center text-subhead text-dim active:opacity-60", className)}>
-        {plural(posts.length, "idea")} cut,&nbsp;<span className="font-semibold text-fg underline decoration-line underline-offset-4">see why</span>
+        {plural(posts.length, "idee tăiată", "idei tăiate")},&nbsp;<span className="font-semibold text-fg underline decoration-line underline-offset-4">vezi de ce</span>
       </button>
-      <Sheet open={open} onClose={() => setOpen(false)} title="Ideas your manager cut">
-        <p className="-mt-2 text-subhead text-muted">These didn&apos;t fit how you post, so they never made your plan.</p>
+      <Sheet open={open} onClose={() => setOpen(false)} title="Idei tăiate">
+        <p className="-mt-2 text-subhead text-muted">Nu se potriveau cu ce postezi tu.</p>
         <CutIdeasList posts={posts} />
         <Button variant="secondary" onClick={() => setOpen(false)} className="mb-2">
-          Got it
+          Am înțeles
         </Button>
       </Sheet>
     </>
@@ -47,7 +47,7 @@ export function CutIdeasList({ posts }: { posts: PlannedPost[] }) {
  * lower-case platform names get their capitals, and a missing reason gets a human default.
  */
 export function plainReason(reason: string | null, format: string): string {
-  const fallback = `${formatLabel(format)} isn't something you post, so it wouldn't sound like you.`;
+  const fallback = `${formatLabel(format)} nu e ceva ce postezi, n-ar suna a tine.`;
   if (!reason?.trim()) return fallback;
   let s = reason
     .trim()

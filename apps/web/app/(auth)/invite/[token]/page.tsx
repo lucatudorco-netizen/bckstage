@@ -41,7 +41,7 @@ export default function InvitePage() {
       <div className="flex flex-1 flex-col items-center justify-center gap-8 pb-8 text-center">
         <Mascot size={120} pose={dead ? "off" : "idle"} className="animate-in fade-in zoom-in-95 duration-700 motion-reduce:animate-none" />
         {info.isPending ? (
-          <div aria-busy="true" aria-label="Loading invite" className="flex w-full flex-col items-center gap-3">
+          <div aria-busy="true" aria-label="Se încarcă invitația" className="flex w-full flex-col items-center gap-3">
             <Skeleton className="h-8 w-60 rounded-xl" />
             <Skeleton className="h-5 w-72 rounded-full" />
             <Skeleton className="h-5 w-56 rounded-full" />

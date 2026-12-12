@@ -9,11 +9,11 @@ export function ConsistencyCard({ consistency }: { consistency: Consistency }) {
   return (
     <Card className="flex flex-col gap-4 p-5">
       <p className="text-body font-medium text-pretty">
-        {posted} of {planned} planned {planned === 1 ? "post is" : "posts are"} up{missed > 0 ? `, ${missed} missed` : ""}.
+        {posted} din {planned} postări planificate sunt publicate{missed > 0 ? `, ${missed} ratate` : ""}.
       </p>
       <div
         role="img"
-        aria-label={`${posted} posted, ${missed} missed, ${upcoming} still to come, out of ${planned} planned`}
+        aria-label={`${posted} publicate, ${missed} ratate, ${upcoming} urmează, din ${planned} planificate`}
         className="flex h-2 gap-0.5 overflow-hidden rounded-full"
       >
         {posted > 0 ? <span className="h-full rounded-full bg-fg" style={{ width: share(posted) }} /> : null}
@@ -21,11 +21,11 @@ export function ConsistencyCard({ consistency }: { consistency: Consistency }) {
         {upcoming > 0 ? <span className="h-full rounded-full bg-line" style={{ width: share(upcoming) }} /> : null}
       </div>
       <dl className="grid grid-cols-3 gap-3">
-        <Figure label="Posted" value={posted} dot={<span aria-hidden="true" className="inline-block size-2 rounded-full bg-fg" />} />
-        <Figure label="Missed" value={missed} dot={<Dot tone="bad" />} />
-        <Figure label="To come" value={upcoming} dot={<span aria-hidden="true" className="inline-block size-2 rounded-full bg-line" />} />
+        <Figure label="Publicate" value={posted} dot={<span aria-hidden="true" className="inline-block size-2 rounded-full bg-fg" />} />
+        <Figure label="Ratate" value={missed} dot={<Dot tone="bad" />} />
+        <Figure label="Urmează" value={upcoming} dot={<span aria-hidden="true" className="inline-block size-2 rounded-full bg-line" />} />
       </dl>
-      <p className="text-caption text-dim">From your Backstage calendar</p>
+      <p className="text-caption text-dim">Din calendarul tău Backstage</p>
     </Card>
   );
 }

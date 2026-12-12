@@ -66,7 +66,7 @@ function Analyzing() {
         {phase === "loading" ? (
           <Skeleton className="h-[268px]" />
         ) : phase === "unreachable" ? (
-          <ErrorState message={job.error?.message ?? "We couldn't check the analysis."} onRetry={() => job.refetch()} />
+          <ErrorState message={job.error?.message ?? "Nu putem verifica analiza."} onRetry={() => job.refetch()} />
         ) : job.data ? (
           <StepsList steps={job.data.steps} />
         ) : null}

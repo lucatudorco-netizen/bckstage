@@ -17,18 +17,18 @@ function markerFor(day: WeekDay): Marker {
 }
 
 const MARKER_LABEL: Record<Exclude<Marker, null>, string> = {
-  posted: "posted",
-  planned: "post planned",
-  missed: "missed post",
-  event: "deadline or key moment",
+  posted: "publicat",
+  planned: "postare planificată",
+  missed: "postare ratată",
+  event: "termen sau moment important",
 };
 
 /** This week, Monday to Sunday. Each day opens in the calendar. */
 export function WeekStrip({ week }: { week: WeekDay[] }) {
   return (
-    <section aria-label="This week" className="flex flex-col gap-2 rounded-card bg-card px-2 pt-3 pb-2">
+    <section aria-label="Săptămâna asta" className="flex flex-col gap-2 rounded-card bg-card px-2 pt-3 pb-2">
       <Link href="/calendar" className="mx-2 flex min-h-8 items-center justify-between">
-        <h2 className="text-subhead font-semibold">This week</h2>
+        <h2 className="text-subhead font-semibold">Săptămâna asta</h2>
         <span className="flex items-center gap-0.5 text-footnote text-dim">
           Calendar
           <ChevronRight aria-hidden="true" className="size-3.5" strokeWidth={2.4} />
@@ -37,12 +37,12 @@ export function WeekStrip({ week }: { week: WeekDay[] }) {
       <ol className="grid grid-cols-7">
         {week.map((day) => {
           const marker = markerFor(day);
-          const name = fromIso(day.date).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+          const name = fromIso(day.date).toLocaleDateString("ro-RO", { weekday: "long", day: "numeric", month: "long" });
           return (
             <li key={day.date}>
               <Link
                 href={`/calendar?date=${day.date}`}
-                aria-label={`${name}${day.isToday ? ", today" : ""}${marker ? `, ${MARKER_LABEL[marker]}` : ""}`}
+                aria-label={`${name}${day.isToday ? ", azi" : ""}${marker ? `, ${MARKER_LABEL[marker]}` : ""}`}
                 aria-current={day.isToday ? "date" : undefined}
                 className={cn(
                   "mx-auto flex h-[68px] w-11 flex-col items-center justify-center gap-1 rounded-full transition-transform active:scale-[0.96]",

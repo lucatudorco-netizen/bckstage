@@ -13,7 +13,7 @@ Backstage is an AI marketing manager for music artists. Artists get a persona sh
 - `plan/06-lucru-in-paralel.md`: how the two tracks work in parallel. Flows connect only through DB state, contracts and media ids. Every endpoint and job exists from P0 as a stub or simulation. Dev scenarios live at `/dev`.
 - `plan/tasks/`: task cards (`p0-fundatie.md`, `track-a.md`, `track-b.md`)
 
-The plan docs are in Romanian; code, comments, commit messages and the UI are in **English**.
+The plan docs are in Romanian; code, comments and commit messages are in **English**. The UI and every user-facing text (including server and AI output) are in **Romanian**: follow `plan/20-limba-romana.md` (tone, glossary, words kept in English).
 
 ## Non-negotiables
 

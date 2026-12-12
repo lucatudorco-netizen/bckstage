@@ -15,9 +15,9 @@ export async function captionGenerate(job: JobRun) {
   const { plannedPostId, mediaId } = job.input<{ plannedPostId: string; mediaId: string }>();
   const artistId = job.row.artistId!;
   const [post] = await db.select().from(plannedPosts).where(eq(plannedPosts.id, plannedPostId));
-  if (!post) throw new JobFailure("no_post", "We couldn't find this post.");
+  if (!post) throw new JobFailure("no_post", "N-am găsit postarea.");
   const persona = await latestPersonaRow(artistId);
-  if (!persona) throw new JobFailure("no_persona", "Finish your rider first.");
+  if (!persona) throw new JobFailure("no_persona", "Termină întâi profilul de artist.");
   const ctx = { artistId, timelineId: post.timelineId };
   const tmp = await mkdtemp(path.join(os.tmpdir(), "bck-frames-"));
   try {
@@ -32,7 +32,7 @@ export async function captionGenerate(job: JobRun) {
       framePaths: frames ?? [],
     };
     let caption = await job.step("caption", () => agents.caption(ctx, input));
-    if (!caption) throw new JobFailure("no_caption", "We couldn't write a caption. Try again.");
+    if (!caption) throw new JobFailure("no_caption", "N-am putut scrie caption-ul. Încearcă din nou.");
     await job.step("critic", async () => {
       const verdict = (await agents.critiqueCaption(ctx, { persona: persona.sheet, caption: caption! })).verdicts[0];
       if (verdict?.verdict === "reject") {

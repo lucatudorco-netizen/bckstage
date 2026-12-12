@@ -4,9 +4,9 @@ import { compact, shortDate } from "@/lib/format";
 export type SortKey = "momentum" | "consistency" | "name";
 
 export const SORT_OPTIONS: { value: SortKey; label: string }[] = [
-  { value: "momentum", label: "Momentum" },
-  { value: "consistency", label: "Consistency" },
-  { value: "name", label: "Name" },
+  { value: "momentum", label: "Creștere" },
+  { value: "consistency", label: "Regularitate" },
+  { value: "name", label: "Nume" },
 ];
 
 /** Below this share of planned posts actually posted, the roster flags the artist. */
@@ -23,8 +23,8 @@ export function isLowConsistency(c: Consistency): boolean {
 }
 
 export function consistencyLine(c: Consistency): string {
-  if (c.planned === 0) return "Nothing planned in the last 30 days";
-  return `Posted ${c.posted} of ${c.planned} planned`;
+  if (c.planned === 0) return "Nimic planificat în 30 de zile";
+  return `A postat ${c.posted} din ${c.planned} (30 de zile)`;
 }
 
 /** The number each roster row leads with: the first stat (monthly listeners). */
@@ -59,20 +59,20 @@ export function goalPercent(goal: Goal): number | null {
 
 /** Short goal status for a roster row. */
 export function goalStatus(goal: Goal | null): string {
-  if (!goal) return "No goal set";
-  if (goal.status === "achieved") return "Goal reached";
-  if (goal.status === "missed") return "Goal missed";
+  if (!goal) return "Fără obiectiv";
+  if (goal.status === "achieved") return "Obiectiv atins";
+  if (goal.status === "missed") return "Obiectiv ratat";
   const pct = goalPercent(goal);
-  if (pct === null) return `Goal of ${compact(goal.target)}, no data yet`;
-  return `Goal ${Math.round(pct)}% of ${compact(goal.target)}`;
+  if (pct === null) return `Obiectiv ${compact(goal.target)}, fără date încă`;
+  return `Obiectiv: ${Math.round(pct)}% din ${compact(goal.target)}`;
 }
 
-export const goalDeadline = (goal: Goal) => `by ${shortDate(goal.deadline)}`;
+export const goalDeadline = (goal: Goal) => `până pe ${shortDate(goal.deadline)}`;
 
-/** "3.07" (7-day slope over 30-day slope) → "3.1×". */
+/** "3.07" (7-day slope over 30-day slope) → "3,1×". */
 export function accelerationLabel(acceleration: number): string {
   const rounded = Math.round(acceleration * 10) / 10;
-  return `${rounded.toFixed(rounded >= 10 ? 0 : 1)}×`;
+  return `${rounded.toFixed(rounded >= 10 ? 0 : 1).replace(".", ",")}×`;
 }
 
 /** Same source and date for every metric? Then one footer line is enough. */

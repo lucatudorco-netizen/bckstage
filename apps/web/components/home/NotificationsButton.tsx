@@ -13,7 +13,7 @@ export function NotificationsButton() {
   const [open, setOpen] = useState(false);
   const { data } = useNotifications();
   const unread = data?.filter((n) => !n.readAt).length ?? 0;
-  const label = unread > 0 ? `Notifications, ${unread} new` : "Notifications";
+  const label = unread > 0 ? `Notificări, ${unread} noi` : "Notificări";
 
   return (
     <>
@@ -26,7 +26,7 @@ export function NotificationsButton() {
         <Bell className="size-5" strokeWidth={1.8} aria-hidden="true" />
         {unread > 0 ? <span aria-hidden="true" className="absolute top-2.5 right-[11px] size-2.5 rounded-full border-2 border-card bg-fg" /> : null}
       </button>
-      <Sheet open={open} onClose={() => setOpen(false)} title="Notifications">
+      <Sheet open={open} onClose={() => setOpen(false)} title="Notificări">
         <Inbox onOpen={() => setOpen(false)} />
       </Sheet>
     </>
@@ -40,7 +40,7 @@ function Inbox({ onOpen }: { onOpen: () => void }) {
 
   if (isPending)
     return (
-      <div className="flex flex-col gap-2 pb-4" aria-busy="true" aria-label="Loading">
+      <div className="flex flex-col gap-2 pb-4" aria-busy="true" aria-label="Se încarcă">
         <Skeleton className="h-16 bg-card" />
         <Skeleton className="h-16 bg-card" />
       </div>
@@ -48,13 +48,13 @@ function Inbox({ onOpen }: { onOpen: () => void }) {
   if (isError)
     return (
       <div className="flex flex-col items-start gap-3 pb-4">
-        <p className="text-subhead text-muted">Your notifications didn&apos;t load. Check your connection and try again.</p>
+        <p className="text-subhead text-muted">Notificările nu s-au încărcat. Verifică internetul.</p>
         <button type="button" onClick={() => refetch()} className="h-10 rounded-full bg-card px-5 text-subhead font-semibold active:scale-[0.96]">
-          Try again
+          Încearcă din nou
         </button>
       </div>
     );
-  if (data.length === 0) return <p className="pb-6 text-subhead text-muted">Nothing new. Post-day reminders and milestones land here.</p>;
+  if (data.length === 0) return <p className="pb-6 text-subhead text-muted">Nimic nou.</p>;
 
   const open = (n: Notification) => {
     if (!n.readAt) markRead.mutate(n.id);
@@ -75,7 +75,7 @@ function Inbox({ onOpen }: { onOpen: () => void }) {
               </span>
               <span className="text-subhead text-muted text-pretty">{n.body}</span>
             </span>
-            {!n.readAt ? <span className="sr-only">Unread</span> : null}
+            {!n.readAt ? <span className="sr-only">Necitită</span> : null}
           </button>
         </li>
       ))}
@@ -83,9 +83,9 @@ function Inbox({ onOpen }: { onOpen: () => void }) {
   );
 }
 
-/** "08:00" today, otherwise "Yesterday" / "Thu 10 Dec". */
+/** "08:00" today, otherwise "Ieri" / "joi 10 dec.". */
 function timeLabel(iso: string): string {
   const d = new Date(iso);
-  if (d.toDateString() === new Date().toDateString()) return d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  if (d.toDateString() === new Date().toDateString()) return d.toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" });
   return relativeDay(iso);
 }

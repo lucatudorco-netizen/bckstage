@@ -1,7 +1,7 @@
 import type { PlannedPost } from "@bckstage/core/contracts";
 
 const IMAGE_FORMAT = /(image|photo|carousel|still|artwork|poster|graphic|release_promo|cover_art)/i;
-const IMAGE_SCRIPT = /\b(single image|image post|photo post|still image|static image|carousel|photo dump|cover art|artwork post|poster)\b/i;
+const IMAGE_SCRIPT = /(?<![\p{L}])(single image|image post|photo post|still image|static image|carousel|photo dump|cover art|artwork post|poster|imagine statică|o singură imagine|postare cu (o )?(imagine|poză|fotografie)|carusel|copert[aă]|afiș)(?![\p{L}])/iu;
 const VIDEO_SCRIPT = /\b(\d+\s?s\b|seconds?|video|clip|film|reel|take)\b/i;
 
 /**

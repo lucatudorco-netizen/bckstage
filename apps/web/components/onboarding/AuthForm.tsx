@@ -115,7 +115,7 @@ export function AuthForm({ mode, invite, next }: { mode: Mode; invite?: string |
       <p className="pt-2 text-center text-subhead text-muted">
         {isSignup ? authCopy.haveAccount : authCopy.noAccount}{" "}
         <Link href={`${isSignup ? "/login" : "/signup"}${query}`} className="inline-flex min-h-11 items-center font-semibold text-fg">
-          {isSignup ? "Log in" : "Create an account"}
+          {isSignup ? "Intră" : "Fă-ți cont"}
         </Link>
       </p>
 
@@ -168,16 +168,16 @@ async function joinLabel(invite: string): Promise<{ kind: "ok"; redirectTo: stri
 function friendlyAuthError(json: { message?: string; code?: string } | null): string {
   switch (json?.code) {
     case "INVALID_EMAIL_OR_PASSWORD":
-      return "That email and password don't match. Check both and try again.";
+      return "Emailul și parola nu se potrivesc. Verifică-le și încearcă din nou.";
     case "USER_ALREADY_EXISTS":
     case "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL":
-      return "There's already an account with this email. Log in instead.";
+      return "Există deja un cont cu acest email. Intră în cont.";
     case "PASSWORD_TOO_SHORT":
-      return "Use at least 8 characters for your password.";
+      return "Parola trebuie să aibă minim 8 caractere.";
     case "INVALID_EMAIL":
-      return "That email doesn't look right. Check it and try again.";
+      return "Emailul nu pare corect. Verifică-l.";
     default:
-      return json?.message?.replace(/^\[[^\]]+\]\s*/, "") ?? "That didn't work. Try again.";
+      return json?.message?.replace(/^\[[^\]]+\]\s*/, "") ?? "N-a mers. Încearcă din nou.";
   }
 }
 

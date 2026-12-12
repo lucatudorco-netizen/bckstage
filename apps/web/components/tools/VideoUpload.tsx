@@ -56,10 +56,10 @@ export function VideoUpload({ label, hint, onUploaded, asButton = false, archive
             </span>
             <div className="flex min-w-0 flex-col">
               <span className="truncate text-body font-medium">{file.name}</span>
-              <span className="text-footnote text-dim tabular-nums">Uploading {fileSize(file.size)}</span>
+              <span className="text-footnote text-dim tabular-nums">Se încarcă {fileSize(file.size)}</span>
             </div>
           </div>
-          <div role="progressbar" aria-label={`Uploading ${file.name}`} className="h-1 overflow-hidden rounded-full bg-line">
+          <div role="progressbar" aria-label={`Se încarcă ${file.name}`} className="h-1 overflow-hidden rounded-full bg-line">
             <div className="h-full w-full animate-pulse rounded-full bg-fg/70" />
           </div>
         </div>
@@ -89,7 +89,7 @@ export function VideoUpload({ label, hint, onUploaded, asButton = false, archive
           <p className="text-footnote text-bad">{upload.error.message}</p>
           {file ? (
             <button type="button" onClick={() => start(file)} className="h-11 shrink-0 px-2 text-subhead font-semibold">
-              Try again
+              Încearcă din nou
             </button>
           ) : null}
         </div>

@@ -122,9 +122,9 @@ export function run(cmd: string, args: string[], opts: RunOptions = {}): Promise
 
     child.on("error", (e: NodeJS.ErrnoException) => {
       if (e.code === "ENOENT") {
-        finish(new VideoError("binary_missing", "Video tools are not installed on the server.", { command, cause: e }));
+        finish(new VideoError("binary_missing", "Uneltele video nu sunt instalate pe server.", { command, cause: e }));
       } else {
-        finish(new VideoError("failed", "We couldn't process this video.", { command, cause: e }));
+        finish(new VideoError("failed", "N-am putut procesa video-ul.", { command, cause: e }));
       }
     });
 
@@ -132,11 +132,11 @@ export function run(cmd: string, args: string[], opts: RunOptions = {}): Promise
       outLines.flush();
       errLines.flush();
       if (timedOut) {
-        finish(new VideoError("timeout", "Processing took too long. Try a shorter clip.", { command, stderrTail, exitCode: code }));
+        finish(new VideoError("timeout", "A durat prea mult. Încearcă un clip mai scurt.", { command, stderrTail, exitCode: code }));
       } else if (aborted) {
-        finish(new VideoError("aborted", "Processing was cancelled.", { command, stderrTail, exitCode: code }));
+        finish(new VideoError("aborted", "Procesarea a fost oprită.", { command, stderrTail, exitCode: code }));
       } else if (code !== 0) {
-        finish(new VideoError("failed", "We couldn't process this video.", { command, stderrTail, exitCode: code }));
+        finish(new VideoError("failed", "N-am putut procesa video-ul.", { command, stderrTail, exitCode: code }));
       } else {
         finish(null);
       }

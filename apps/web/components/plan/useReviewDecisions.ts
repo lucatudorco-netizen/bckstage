@@ -46,7 +46,7 @@ export function useReviewDecisions(timelineId: string) {
       if (failed.length) {
         forget(failed.map((f) => f.id));
         const first = results.find((r): r is PromiseRejectedResult => r.status === "rejected");
-        toast({ text: first?.reason instanceof Error ? first.reason.message : "That didn't save. Try again." });
+        toast({ text: first?.reason instanceof Error ? first.reason.message : "Nu s-a salvat. Încearcă din nou." });
       }
       await Promise.all([keys.timeline(timelineId), keys.home, keys.profile, ["calendar"]].map((queryKey) => qc.invalidateQueries({ queryKey })));
     },

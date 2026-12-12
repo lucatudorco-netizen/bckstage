@@ -53,6 +53,7 @@ import type {
 export const ZERNIO_V1 = "https://zernio.com/api/v1";
 export const ZERNIO_V2 = "https://api.zernio.com/v2";
 
+const PLATFORM_RO: Record<string, string> = { tiktok: "TikTok", instagram: "Instagram", youtube: "YouTube", facebook: "Facebook", spotify: "Spotify" };
 const PUBLISH_PLATFORMS: PublishPlatform[] = ["tiktok", "instagram", "youtube", "facebook"];
 const PLATFORMS: Platform[] = ["tiktok", "instagram", "youtube", "spotify", "facebook"];
 const asPublishPlatform = (v: unknown): PublishPlatform | null => (PUBLISH_PLATFORMS as unknown[]).includes(v) ? (v as PublishPlatform) : null;
@@ -82,15 +83,15 @@ function zernioUserMessage(err: IntegrationError): string {
     case "PAYMENT_REQUIRED":
     case "free_tier_exceeded":
     case "card_verification_required":
-      return "Posting needs billing set up on the posting service.";
+      return "Pentru postare trebuie configurată plata la serviciul de postare.";
     case "account_disconnected":
     case "reconnect_required":
-      return "This account got disconnected. Reconnect it and try again.";
+      return "Contul s-a deconectat. Reconectează-l și încearcă din nou.";
     case "duplicate_content":
-      return "This exact post already went out in the last 24 hours.";
+      return "Exact postarea asta a ieșit deja în ultimele 24 de ore.";
   }
-  if (err.status === 402) return "Posting needs billing set up on the posting service.";
-  if (err.status === 429) return "The platform's posting limit was reached. Try again later.";
+  if (err.status === 402) return "Pentru postare trebuie configurată plata la serviciul de postare.";
+  if (err.status === 429) return "Ai atins limita de postări a platformei. Încearcă mai târziu.";
   return err.userMessage;
 }
 
@@ -124,7 +125,7 @@ function legsToStates(post: unknown): PlatformPublishState[] {
       status,
       externalPostId: str(leg.platformPostId),
       url: str(leg.platformPostUrl),
-      error: status === "failed" ? (legError(leg) ?? "The platform rejected the post.") : null,
+      error: status === "failed" ? (legError(leg) ?? "Platforma a respins postarea.") : null,
     });
   }
   return out;
@@ -152,7 +153,7 @@ function putFile(uploadUrl: string, path: string, size: number, contentType: str
                 status,
                 retryable: status >= 500,
                 detail: "media PUT",
-                userMessage: "We couldn't upload the video. Try again.",
+                userMessage: "N-am putut încărca video-ul. Încearcă din nou.",
               }),
             );
         });
@@ -161,7 +162,7 @@ function putFile(uploadUrl: string, path: string, size: number, contentType: str
     // Inactivity timeout, not a total one: a 500 MB upload can take minutes.
     req.setTimeout(60_000, () => req.destroy(new Error("upload stalled")));
     req.on("error", () =>
-      reject(new IntegrationError({ provider: "zernio", code: "network", retryable: true, detail: "media PUT", userMessage: "We couldn't upload the video. Try again." })),
+      reject(new IntegrationError({ provider: "zernio", code: "network", retryable: true, detail: "media PUT", userMessage: "N-am putut încărca video-ul. Încearcă din nou." })),
     );
     const file = createReadStream(path);
     file.on("error", () => req.destroy(new Error("read failed")));
@@ -180,9 +181,9 @@ function withHashtags(caption: string, hashtags: string[]): string {
 type TikTokFailure = "consent" | "limit" | "privacy";
 
 const TIKTOK_FAILURE_MESSAGE: Record<TikTokFailure, string> = {
-  consent: "Confirm the TikTok checkbox before publishing.",
-  limit: "TikTok says this account can't post more right now. Try again later.",
-  privacy: "TikTok doesn't allow that privacy setting for this account.",
+  consent: "Bifează căsuța TikTok înainte să publici.",
+  limit: "TikTok spune că acest cont nu mai poate posta acum. Încearcă mai târziu.",
+  privacy: "TikTok nu permite setarea asta de confidențialitate pentru cont.",
 };
 
 const failedState = (platform: PublishPlatform, reason: TikTokFailure): PlatformPublishState => ({
@@ -359,7 +360,7 @@ export class ZernioProvider implements PostingProvider {
     if (!req.platforms.length) throw new IntegrationError({ provider: "zernio", code: "bad_request", detail: "no platforms" });
     for (const p of req.platforms) {
       if (!p.accountId)
-        throw new IntegrationError({ provider: "zernio", code: "bad_request", detail: `no account for ${p.platform}`, userMessage: `Connect your ${p.platform} account first.` });
+        throw new IntegrationError({ provider: "zernio", code: "bad_request", detail: `no account for ${p.platform}`, userMessage: `Conectează întâi contul de ${PLATFORM_RO[p.platform as string] ?? p.platform}.` });
     }
 
     // Platform options first: a TikTok refusal must not cost an upload.
@@ -417,7 +418,7 @@ export class ZernioProvider implements PostingProvider {
       const details = isObj(res.body?.error) && isObj(res.body.error.details) ? res.body.error.details : isObj(res.body?.details) ? res.body.details : {};
       const existingId = str(details.existingPostId);
       if (existingId) return { providerPostId: encodePostId(existingId, preFailed), states: [...(await this.getPublishState(existingId)), ...failedStates] };
-      throw new IntegrationError({ provider: "zernio", code: "conflict", status: 409, detail: "create post", userMessage: "This post is already being published." });
+      throw new IntegrationError({ provider: "zernio", code: "conflict", status: 409, detail: "create post", userMessage: "Postarea se publică deja." });
     }
 
     const id = postId(res.body);

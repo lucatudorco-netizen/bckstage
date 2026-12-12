@@ -8,22 +8,22 @@ import { api } from "@/lib/api-client";
 import { ListGroup, ListRow, NavBar, Screen } from "@/components/app";
 
 const PERSONAS: { id: DemoPersona; label: string; sub: string }[] = [
-  { id: "trap", label: "Trap artist", sub: "Underground, release in 3 weeks" },
-  { id: "pop", label: "Pop artist", sub: "Single out 10 days ago, still growing" },
-  { id: "folk", label: "Folk artist", sub: "Concert in Cluj in 2 weeks" },
-  { id: "label", label: "Record label", sub: "Roster of 8, Breakout Radar" },
+  { id: "trap", label: "Artist trap", sub: "Underground, lansare în 3 săptămâni" },
+  { id: "pop", label: "Artistă pop", sub: "Single lansat acum 10 zile, încă crește" },
+  { id: "folk", label: "Artist folk", sub: "Concert la Cluj în 2 săptămâni" },
+  { id: "label", label: "Casă de discuri", sub: "8 artiști, Breakout radar" },
 ];
 
 const SCENARIOS: { id: DevScenario; label: string; sub: string }[] = [
-  { id: "fresh", label: "Fresh (trap)", sub: "New account, no rider or accounts" },
-  { id: "onboarded", label: "Onboarded (trap)", sub: "Rider ready, no plan yet" },
-  { id: "needs-input", label: "Needs input (trap)", sub: "Plan stopped with a question" },
-  { id: "review", label: "Review (trap)", sub: "8 posts to review + 3 cut by the critic" },
-  { id: "today", label: "Today (pop)", sub: "Approved post today, no video" },
-  { id: "media-ready", label: "Media ready (pop)", sub: "Post with edited video and caption" },
-  { id: "posted", label: "Posted (pop)", sub: "12 published posts with stats" },
-  { id: "missed", label: "Missed (folk)", sub: "Missed day + reminder" },
-  { id: "label", label: "Label", sub: "Label with 8 artists and the radar" },
+  { id: "fresh", label: "Cont nou (trap)", sub: "Fără profil de artist, fără conturi" },
+  { id: "onboarded", label: "Cu profil (trap)", sub: "Profil gata, fără plan" },
+  { id: "needs-input", label: "Are o întrebare (trap)", sub: "Planul s-a oprit cu o întrebare" },
+  { id: "review", label: "De verificat (trap)", sub: "8 postări de verificat + 3 tăiate de critic" },
+  { id: "today", label: "Azi (pop)", sub: "Postare aprobată azi, fără video" },
+  { id: "media-ready", label: "Video gata (pop)", sub: "Postare cu video editat și caption" },
+  { id: "posted", label: "Publicate (pop)", sub: "12 postări publicate, cu cifre" },
+  { id: "missed", label: "Ratat (folk)", sub: "Zi ratată + reamintire" },
+  { id: "label", label: "Casă de discuri", sub: "8 artiști și radarul" },
 ];
 
 /**
@@ -46,7 +46,7 @@ function DevInner() {
       qc.clear();
       router.replace(next || res.redirectTo);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "That didn't work.");
+      setError(e instanceof Error ? e.message : "N-a mers.");
       setBusy(null);
     }
   }
@@ -66,16 +66,16 @@ function DevInner() {
 
   return (
     <Screen>
-      <NavBar back="/" title="Dev shortcuts" />
+      <NavBar back="/" title="Scurtături demo" />
       {error ? <p role="alert" className="rounded-card bg-card p-4 text-subhead text-bad">{error}</p> : null}
-      <ListGroup header="Log in as">
+      <ListGroup header="Intră ca">
         {PERSONAS.map((p) => (
-          <ListRow key={p.id} title={p.label} subtitle={busy === p.id ? "Opening…" : p.sub} onClick={() => run(() => api.demo(p.id), p.id)} chevron />
+          <ListRow key={p.id} title={p.label} subtitle={busy === p.id ? "Se deschide…" : p.sub} onClick={() => run(() => api.demo(p.id), p.id)} chevron />
         ))}
       </ListGroup>
-      <ListGroup header="Jump to a scenario" footer="Resets that demo artist into the state and signs you in as them.">
+      <ListGroup header="Sari la un scenariu">
         {SCENARIOS.map((s) => (
-          <ListRow key={s.id} title={s.label} subtitle={busy === s.id ? "Opening…" : s.sub} onClick={() => run(() => api.devScenario(s.id), s.id)} chevron />
+          <ListRow key={s.id} title={s.label} subtitle={busy === s.id ? "Se deschide…" : s.sub} onClick={() => run(() => api.devScenario(s.id), s.id)} chevron />
         ))}
       </ListGroup>
     </Screen>

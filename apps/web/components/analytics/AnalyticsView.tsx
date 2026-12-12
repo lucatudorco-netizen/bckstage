@@ -15,11 +15,11 @@ export function AnalyticsView({ data }: { data: Analytics }) {
   if (isEmpty(data)) {
     return (
       <>
-        <LargeTitle title="Analytics" />
+        <LargeTitle title="Statistici" />
         <EmptyState
-          title="Your numbers arrive tomorrow"
-          body="Analytics update every morning at 06:00. Connect your accounts so there's something to count."
-          action={<ButtonLink href="/onboarding/connect" size="md">Connect accounts</ButtonLink>}
+          title="Cifrele vin mâine"
+          body="Se actualizează în fiecare dimineață la 06:00. Conectează-ți conturile."
+          action={<ButtonLink href="/onboarding/connect" size="md">Conectează conturi</ButtonLink>}
           className="flex-1 justify-center"
         />
       </>
@@ -31,73 +31,73 @@ export function AnalyticsView({ data }: { data: Analytics }) {
   return (
     <>
       <div className="flex flex-col gap-1">
-        <LargeTitle title="Analytics" />
+        <LargeTitle title="Statistici" />
         <p className="text-footnote text-dim">{updatedLine(data)}</p>
       </div>
 
-      <Section title="Best songs">
+      <Section title="Cele mai ascultate piese">
         {data.topSongs?.length ? (
           <TopSongs songs={data.topSongs} />
         ) : (
-          <SectionEmpty>We don&apos;t have per-song numbers yet. They show up once Spotify or YouTube reports streams for your tracks.</SectionEmpty>
+          <SectionEmpty>Nu avem încă stream-uri pe piese de la Spotify sau YouTube.</SectionEmpty>
         )}
       </Section>
 
-      <Section title="Growth">
+      <Section title="Creștere">
         {data.growth.length > 0 ? (
           <GrowthCard series={data.growth} preferredKey={goalKey} />
         ) : (
-          <SectionEmpty action={<ButtonLink href="/onboarding/connect" variant="secondary" size="sm">Connect accounts</ButtonLink>}>
-            We don&apos;t have follower or listener numbers yet. Connect an account and the first line shows up after the next morning update.
+          <SectionEmpty action={<ButtonLink href="/onboarding/connect" variant="secondary" size="sm">Conectează conturi</ButtonLink>}>
+            Nu avem încă urmăritori sau ascultători. Conectează un cont.
           </SectionEmpty>
         )}
       </Section>
 
-      <Section title="Goal">
+      <Section title="Obiectiv">
         {data.goalProgress ? (
           <GoalProgressCard goal={data.goalProgress} />
         ) : (
-          <SectionEmpty action={<ButtonLink href="/timeline/new" variant="secondary" size="sm">Plan a campaign</ButtonLink>}>
-            No goal set yet. You pick one when you plan your next campaign.
+          <SectionEmpty action={<ButtonLink href="/timeline/new" variant="secondary" size="sm">Fă un plan</ButtonLink>}>
+            Nu ai încă un obiectiv. Îl alegi când faci un plan.
           </SectionEmpty>
         )}
       </Section>
 
-      <Section title="What worked" caption="Compared with your median views">
+      <Section title="Ce a mers" caption="Față de vizualizările tale obișnuite">
         {data.whatWorked.length > 0 ? (
           <WhatWorkedList items={data.whatWorked} />
         ) : (
-          <SectionEmpty>We don&apos;t have view counts for your posts yet, so we can&apos;t tell what worked.</SectionEmpty>
+          <SectionEmpty>Nu avem încă vizualizările postărilor tale.</SectionEmpty>
         )}
       </Section>
 
-      <Section title="Consistency" caption="Planned vs posted">
+      <Section title="Regularitate">
         {data.consistency.planned > 0 ? (
           <ConsistencyCard consistency={data.consistency} />
         ) : (
-          <SectionEmpty action={<ButtonLink href="/timeline/new" variant="secondary" size="sm">Plan posts</ButtonLink>}>
-            Nothing is planned yet, so there&apos;s nothing to compare.
+          <SectionEmpty action={<ButtonLink href="/timeline/new" variant="secondary" size="sm">Fă un plan</ButtonLink>}>
+            Nu ai încă postări planificate.
           </SectionEmpty>
         )}
       </Section>
 
-      <Section title="Breaking out in your scene">
+      <Section title="Cine urcă în genul tău">
         {data.breakouts.length > 0 ? (
           <BreakoutsList items={data.breakouts} />
         ) : (
-          <SectionEmpty>Nobody in your scene is breaking out in today&apos;s snapshot.</SectionEmpty>
+          <SectionEmpty>Azi nu urcă nimeni în genul tău.</SectionEmpty>
         )}
       </Section>
 
-      <Section title="Trends that fit you" caption="Filtered through your rider">
+      <Section title="Trenduri pentru tine">
         {data.trends.length > 0 ? (
           <TrendsList items={data.trends} />
         ) : (
-          <SectionEmpty>No trends fit you today. We leave out the ones that don&apos;t match what you already post.</SectionEmpty>
+          <SectionEmpty>Azi niciun trend nu se potrivește cu ce postezi deja.</SectionEmpty>
         )}
       </Section>
 
-      <Section title="Recommendations">
+      <Section title="Recomandări">
         {data.recommendations.length > 0 ? (
           <div className="flex flex-col gap-3">
             {data.recommendations.map((rec) => (
@@ -105,7 +105,7 @@ export function AnalyticsView({ data }: { data: Analytics }) {
             ))}
           </div>
         ) : (
-          <SectionEmpty>No recommendations today. The next ones come with tomorrow&apos;s 06:00 update.</SectionEmpty>
+          <SectionEmpty>Azi nu avem recomandări. Revino mâine după 06:00.</SectionEmpty>
         )}
       </Section>
     </>
@@ -125,12 +125,12 @@ function isEmpty(d: Analytics) {
   );
 }
 
-/** "Updated today at 06:00. Simulated data." / "Updated 3 Dec. From TikTok, Spotify." */
+/** "Actualizat azi la 06:00. Date simulate." / "Actualizat 3 dec. Din TikTok, Spotify." */
 function updatedLine(d: Analytics) {
   const at = new Date(d.updatedAt);
   const sameDay = at.toDateString() === new Date().toDateString();
-  const time = at.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-  const when = sameDay ? `today at ${time}` : at.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  const time = at.toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" });
+  const when = sameDay ? `azi la ${time}` : at.toLocaleDateString("ro-RO", { day: "numeric", month: "short" });
 
   const sources = new Set<Source>([
     ...d.growth.map((s) => s.source),
@@ -141,6 +141,6 @@ function updatedLine(d: Analytics) {
     ...(d.topSongs ?? []).map((s) => s.source),
   ]);
   const real = [...new Set([...sources].filter((s) => s !== "demo").map(sourceLabel))];
-  const from = real.length === 0 ? "Simulated data." : `From ${real.join(", ")}${sources.has("demo") ? ", plus simulated data" : ""}.`;
-  return `Updated ${when}. ${from}`;
+  const from = real.length === 0 ? "Date simulate." : `Din ${real.join(", ")}${sources.has("demo") ? ", plus date simulate" : ""}.`;
+  return `Actualizat ${when}. ${from}`;
 }

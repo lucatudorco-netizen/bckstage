@@ -5,7 +5,8 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Backstage",
     short_name: "Backstage",
-    description: "Your AI marketing manager, in your pocket.",
+    description: "Managerul tău de marketing AI, în buzunar.",
+    lang: "ro",
     start_url: "/home",
     display: "standalone",
     background_color: "#000000",

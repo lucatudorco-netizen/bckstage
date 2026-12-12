@@ -12,14 +12,28 @@ export class ServiceError extends Error {
   }
 }
 
+/** Romanian phrase for the nouns services pass to notFound (shown to the user). */
+const NOT_FOUND_RO: Record<string, string> = {
+  artist: "N-am găsit artistul.",
+  file: "N-am găsit fișierul.",
+  job: "N-am găsit acțiunea asta.",
+  label: "N-am găsit casa de discuri.",
+  notification: "N-am găsit notificarea.",
+  plan: "N-am găsit planul.",
+  post: "N-am găsit postarea.",
+  release: "N-am găsit lansarea.",
+  show: "N-am găsit concertul.",
+};
+
 /**
- * 404 with a readable message. Pass a noun ("artist" → "We couldn't find that artist.")
- * or a full sentence, which is used as-is ("This invite link doesn't exist.").
+ * 404 with a readable message. Pass a noun ("artist" → "N-am găsit artistul.")
+ * or a full sentence, which is used as-is ("Linkul ăsta nu există.").
  */
 export const notFound = (what: string) => {
   const t = what.trim();
-  const sentence = /[.!?]$/.test(t) || /^[A-Z]/.test(t) || t.split(/\s+/).length > 3;
-  const message = sentence ? (/[.!?]$/.test(t) ? t : `${t}.`) : `We couldn't find that ${t}.`;
+  const known = NOT_FOUND_RO[t.toLowerCase()];
+  const sentence = /[.!?]$/.test(t) || /^\p{Lu}/u.test(t) || t.split(/\s+/).length > 3;
+  const message = known ?? (sentence ? (/[.!?]$/.test(t) ? t : `${t}.`) : "N-am găsit ce cauți.");
   return new ServiceError(404, "not_found", message);
 };
 export const conflict = (code: string, message: string) => new ServiceError(409, code, message);

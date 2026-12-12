@@ -3,7 +3,7 @@
  * artist won't do, and say why the rest fits. Plain code, no LLM.
  */
 import type { PersonaSheet } from "../contracts";
-import { bannedFormatsIn, pillarAllows } from "../agents/policy";
+import { bannedFormatsIn, pillarAllows, pillarKey } from "../agents/policy";
 
 type TrendLike = { kind: string; name: string; genre: string | null };
 type Pref = { kind: string; value: string };
@@ -18,7 +18,7 @@ const mentions = (trendName: string, pillar: string) => {
   const flat = trendName.toLowerCase().replace(/[^a-z0-9ăâîșțşţ]/gi, "");
   return overlaps(trendName, pillar) || words(pillar).some((w) => w.length > 4 && flat.includes(w));
 };
-const rejectsTrendSounds = (texts: string[]) => texts.some((t) => /trend(ing)?\s*(sound|audio)s?|viral (sound|audio)/i.test(t));
+const rejectsTrendSounds = (texts: string[]) => texts.some((t) => /trend(ing)?\s*(sound|audio)s?|viral (sound|audio)|sunet\S*\s+(de |din |la )?trend|sunet\S* viral/i.test(t));
 
 /** null = drop it; otherwise the "fits because" line. */
 export function trendFit(trend: TrendLike, persona: Pick<PersonaSheet, "contentPillars" | "neverDoes" | "genre"> | null, prefs: Pref[], artistGenre: string): string | null {
@@ -30,14 +30,15 @@ export function trendFit(trend: TrendLike, persona: Pick<PersonaSheet, "contentP
   }
   if (limits.some((l) => overlaps(trend.name, l))) return null;
 
-  const pillar = persona?.contentPillars.find((p) => mentions(trend.name, p.name));
+  // By name or by format key (Romanian pillar names still match "#acousticversion" through "acoustic").
+  const pillar = persona?.contentPillars.find((p) => mentions(trend.name, p.name) || mentions(trend.name, pillarKey(p).replace(/[_-]+/g, " ")));
   if (trend.kind === "breakout_artist") {
-    return `Breaking out in ${trend.genre ?? artistGenre} right now. Worth a look for collabs or what their fans respond to.`;
+    return `Crește rapid în ${trend.genre ?? artistGenre} acum. Merită văzut pentru colaborări sau ce le place fanilor.`;
   }
-  if (pillar) return `Matches your “${pillar.name}” posts. Use it with your own track on top.`;
+  if (pillar) return `Se potrivește cu postările tale „${pillar.name}”. Folosește-l cu piesa ta.`;
   const genre = trend.genre ?? persona?.genre ?? null;
   if (genre && genre.toLowerCase() === artistGenre.toLowerCase()) {
-    return `Growing in ${genre} this week. Only worth it with your own track on top.`;
+    return `Crește în ${genre} săptămâna asta. Merită doar cu piesa ta peste.`;
   }
-  return "Growing across genres this week. Only worth it if it fits a format you already do.";
+  return "Crește în mai multe genuri săptămâna asta. Merită doar dacă se potrivește cu ce faci deja.";
 }

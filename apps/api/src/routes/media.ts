@@ -46,9 +46,9 @@ function receiveUpload(c: Context<AppEnv>, artistId: string) {
         if (failure) return reject(failure);
         if (tooBig && saved) {
           await unlink((saved as { abs: string }).abs).catch(() => {});
-          return reject(new svc.ServiceError(400, "too_big", "That file is over 500 MB."));
+          return reject(new svc.ServiceError(400, "too_big", "Fișierul are peste 500 MB."));
         }
-        if (!saved) return reject(svc.badRequest("no_file", "Choose a file to upload."));
+        if (!saved) return reject(svc.badRequest("no_file", "Alege un fișier."));
         resolve({ ...(saved as { id: string; rel: string; abs: string; mime: string }), fields });
       } catch (err) {
         reject(err);
@@ -65,7 +65,7 @@ export const media = new Hono<AppEnv>()
   .post("/media", async (c) => {
     const declared = Number(c.req.header("content-length") ?? 0);
     if (declared > svc.MAX_UPLOAD_BYTES + 1024 ** 2) {
-      return c.json({ error: { code: "too_big", message: "That file is over 500 MB." } }, 413);
+      return c.json({ error: { code: "too_big", message: "Fișierul are peste 500 MB." } }, 413);
     }
     const artistId = artistOf(c);
     const up = await receiveUpload(c, artistId);

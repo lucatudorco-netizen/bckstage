@@ -13,7 +13,7 @@ export const ARCHIVE_SOURCE_LABEL: Record<ArchiveSource, string> = {
   youtube: "YouTube",
   tiktok: "TikTok",
   instagram: "Instagram",
-  upload: "Your upload",
+  upload: "Încărcat de tine",
 };
 
 type Props = {
@@ -40,7 +40,7 @@ export function ArchiveList({ items, selected, onToggle }: Props) {
 
 function ArchiveRow({ item, checked, onToggle, showSource }: { item: ArchiveItem; checked: boolean; onToggle: () => void; showSource: boolean }) {
   const ready = item.status === "ready";
-  const meta = [ARCHIVE_SOURCE_LABEL[item.source], item.durationSec ? duration(item.durationSec) : null, item.views ? `${compact(item.views.value)} views` : null]
+  const meta = [ARCHIVE_SOURCE_LABEL[item.source], item.durationSec ? duration(item.durationSec) : null, item.views ? `${compact(item.views.value)} vizualizări` : null]
     .filter(Boolean)
     .join(" · ");
   const body = (
@@ -74,11 +74,11 @@ function StatusLine({ status }: { status: ArchiveItem["status"] }) {
     return (
       <span className="flex items-center gap-1.5 text-footnote text-bad">
         <Dot tone="bad" />
-        Couldn&apos;t save this one
+        Nu l-am putut salva
       </span>
     );
   }
-  return <span className="text-footnote text-muted">{status === "downloading" ? "Saving to your archive…" : "Listed, not saved yet"}</span>;
+  return <span className="text-footnote text-muted">{status === "downloading" ? "Se salvează în arhivă…" : "Încă nesalvat"}</span>;
 }
 
 function Checkmark({ checked }: { checked: boolean }) {

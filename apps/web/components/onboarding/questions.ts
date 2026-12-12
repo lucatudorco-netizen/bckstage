@@ -1,29 +1,38 @@
 import type { OnboardingAnswers } from "@bckstage/core/contracts";
 
-/** The onboarding questions (plan/01-flow.md, Flow 1). Order is the order on screen. */
+/**
+ * The onboarding questions (plan/01-flow.md, Flow 1). Order is the order on screen.
+ * `value` is what the API stores and the server rules match (English); `label` is what the artist reads.
+ */
 export const goalOptions = [
-  { value: "Grow a new release", hint: "A single or album you're putting out" },
-  { value: "Grow my audience", hint: "More followers and listeners overall" },
-  { value: "Fill my next shows", hint: "Get people to the concerts" },
-  { value: "Get noticed by labels", hint: "Show steady, real growth" },
+  { value: "Grow a new release", label: "Să crească o lansare", hint: "Un single sau un album" },
+  { value: "Grow my audience", label: "Mai mulți fani", hint: "Urmăritori și ascultători" },
+  { value: "Fill my next shows", label: "Lume la concerte", hint: "Săli pline" },
+  { value: "Get noticed by labels", label: "Să mă observe casele de discuri", hint: "Creștere constantă, reală" },
 ] as const;
 
 /** `years` is the lower bound of the range, which is what the contract's integer stores. */
 export const yearsOptions = [
-  { label: "Less than a year", years: 0 },
-  { label: "1 to 2 years", years: 1 },
-  { label: "3 to 5 years", years: 3 },
-  { label: "More than 5 years", years: 6 },
+  { label: "Sub un an", years: 0 },
+  { label: "1–2 ani", years: 1 },
+  { label: "3–5 ani", years: 3 },
+  { label: "Peste 5 ani", years: 6 },
 ] as const;
 
-export const neverOptions = ["Skits", "Dance challenges", "Fit checks", "Talking to camera", "POV videos"] as const;
+export const neverOptions = [
+  { value: "Skits", label: "Scenete" },
+  { value: "Dance challenges", label: "Dansuri pe trend" },
+  { value: "Fit checks", label: "Ținute" },
+  { value: "Talking to camera", label: "Vorbit la cameră" },
+  { value: "POV videos", label: "Clipuri POV" },
+] as const;
 
 export const questionTitles = [
-  "What should the next three months bring?",
-  "How long have you been making music?",
-  "Do you have a release coming up?",
-  "Describe your music and image in three words",
-  "What would you never do on social media?",
+  "Ce vrei în următoarele 3 luni?",
+  "De cât timp faci muzică?",
+  "Ai o lansare în curând?",
+  "Muzica ta în trei cuvinte",
+  "Ce n-ai posta niciodată?",
 ] as const;
 
 export const QUESTION_COUNT = questionTitles.length;

@@ -29,7 +29,7 @@ export const uploadRoot = () => path.resolve(REPO_ROOT, config.uploadDir);
 
 /** Reserves an id and a path for an upload; the API streams the bytes there. */
 export async function prepareUpload(artistId: string, mime: string) {
-  if (!ALLOWED.test(mime)) throw badRequest("bad_type", "Upload a video (MP4, MOV, WebM) or an image (JPG, PNG, WebP).");
+  if (!ALLOWED.test(mime)) throw badRequest("bad_type", "Încarcă un video (MP4, MOV, WebM) sau o imagine (JPG, PNG, WebP).");
   const id = randomUUID();
   const rel = path.join(artistId, `${id}.${EXT[mime]}`);
   await mkdir(path.join(uploadRoot(), artistId), { recursive: true });
@@ -38,7 +38,7 @@ export async function prepareUpload(artistId: string, mime: string) {
 
 /** Saves the media row once the file is on disk; an approved post with media becomes media_ready. */
 export async function finishUpload(args: { artistId: string; id: string; rel: string; mime: string; plannedPostId?: string; kind?: MediaKind; title?: string }) {
-  if (args.kind === "archive" && !args.mime.startsWith("video/")) throw badRequest("not_video", "Archive clips must be videos (MP4, MOV, WebM).");
+  if (args.kind === "archive" && !args.mime.startsWith("video/")) throw badRequest("not_video", "În arhivă intră doar video-uri (MP4, MOV, WebM).");
   if (args.plannedPostId) await getPlannedPostRow(args.artistId, args.plannedPostId);
   // Duration and size from ffprobe (best effort: an unreadable file still uploads).
   let meta: { durationSec: number | null; width: number | null; height: number | null } = { durationSec: null, width: null, height: null };
@@ -73,7 +73,7 @@ export async function finishUpload(args: { artistId: string; id: string; rel: st
     await db.insert(archiveItems).values({
       artistId: args.artistId,
       source: "upload",
-      title: args.title?.trim() || "Live clip",
+      title: args.title?.trim() || "Clip live",
       durationSec: meta.durationSec,
       status: "ready",
       mediaId: row!.id,

@@ -27,7 +27,7 @@ export function TikTokConsent({ checked, onChange, disabled }: { checked: boolea
         {checked ? <Check className="size-3.5 text-bg" strokeWidth={3} /> : null}
       </span>
       <span className="text-footnote text-muted text-pretty">
-        I&apos;ve watched the video and agree to TikTok&apos;s Music Usage Confirmation.
+        Am văzut video-ul și accept Music Usage Confirmation de la TikTok.
       </span>
     </button>
   );

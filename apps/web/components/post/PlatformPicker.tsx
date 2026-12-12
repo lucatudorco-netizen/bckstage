@@ -17,7 +17,7 @@ export function PlatformPicker({ post, locked }: { post: PlannedPost; locked: bo
 
   const toggle = (p: PlannedPost["platforms"][number]) => {
     const next = selected.includes(p) ? selected.filter((x) => x !== p) : [...selected, p];
-    if (!next.length) return toast({ text: "Keep at least one platform." });
+    if (!next.length) return toast({ text: "Păstrează cel puțin o platformă." });
     setOptimistic(next);
     patch.mutate(
       { platforms: next },
@@ -30,8 +30,8 @@ export function PlatformPicker({ post, locked }: { post: PlannedPost; locked: bo
 
   if (locked) return null;
   return (
-    <Section title="Post to">
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Platforms">
+    <Section title="Unde postezi">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Platforme">
         {PublishPlatform.options.map((p) => {
           const on = selected.includes(p);
           return (

@@ -70,11 +70,13 @@ export type FixtureContext = {
   pillarRefs: (pillarKey: string, n?: number) => DataRef[];
   metricRef: (metric: string, label: string, subject?: string) => DataRef;
   releaseRef: (label: string) => DataRef;
-  /** "2.1×" */
+  /** "2,1×" */
   x: (value: number) => string;
+  /** "de 2,1 ori mai multe vizualizări ca de obicei" for a pillar. */
+  vs: (pillarKey: string) => string;
   /** Latest value and change vs 7 days ago, computed from the fixture's own series. */
   growth: (metric: string, subject?: string) => { today: number; weekAgo: number | null; change: number | null };
-  /** "+18%" / "−4%" */
+  /** "+18%" / "−4%" (Romanian text around it is the fixture's job) */
   pct: (change: number | null) => string;
   /** "52.4K" */
   short: (n: number) => string;

@@ -61,22 +61,35 @@ const PLATFORM_NAME: Record<Platform, string> = {
 };
 export const platformName = (p: Platform) => PLATFORM_NAME[p];
 
-const METRIC_NAME: Record<string, string> = {
-  followers: "followers",
-  subscribers: "subscribers",
-  monthly_listeners: "monthly listeners",
-  views_7d: "views, last 7 days",
-  streams: "streams",
+/** Romanian metric names (plan/20 glossary): label + the "we don't have your …" phrase. */
+const METRIC_NAME: Record<string, { name: string; yours: string }> = {
+  followers: { name: "urmăritori", yours: "urmăritorii tăi" },
+  subscribers: { name: "abonați", yours: "abonații tăi" },
+  monthly_listeners: { name: "ascultători lunari", yours: "ascultătorii tăi lunari" },
+  views_7d: { name: "vizualizări în 7 zile", yours: "vizualizările tale din ultimele 7 zile" },
+  streams: { name: "stream-uri", yours: "stream-urile" },
+  song_streams: { name: "stream-uri", yours: "stream-urile" },
 };
+/** "urmăritori", "stream-uri"… (lowercase noun). */
+export const metricNoun = (metric: string) => METRIC_NAME[metric]?.name ?? metric.replace(/_/g, " ");
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function metricLabel(platform: Platform, metric: string, subject?: string | null) {
-  if (subject) return `${subject} ${METRIC_NAME[metric] ?? metric}`;
-  if (metric === "monthly_listeners") return "Monthly listeners";
-  const name = METRIC_NAME[metric] ?? metric;
-  return `${platformName(platform)} ${name}`;
+  const name = METRIC_NAME[metric]?.name ?? metric.replace(/_/g, " ");
+  if (subject) return `${cap(name)} ${subject}`;
+  if (metric === "monthly_listeners") return "Ascultători lunari";
+  return `${cap(name)} ${platformName(platform)}`;
 }
 
-/** A Stat, honest when missing: "We don't have your TikTok views, last 7 days". */
+/** "Nu avem încă vizualizările tale din ultimele 7 zile de pe TikTok." */
+function missingText(platform: Platform, metric: string, subject?: string | null) {
+  const yours = METRIC_NAME[metric]?.yours ?? metric.replace(/_/g, " ");
+  if (subject) return `Nu avem încă ${yours} pentru ${subject}.`;
+  if (metric === "monthly_listeners") return `Nu avem încă ${yours}.`;
+  return `Nu avem încă ${yours} de pe ${platformName(platform)}.`;
+}
+
+/** A Stat, honest when missing: "Nu avem încă urmăritorii tăi de pe TikTok." */
 export async function stat(k: Key): Promise<Stat> {
   const metric = await latestMetric(k);
   const label = metricLabel(k.platform, k.metric, k.subject);
@@ -84,6 +97,6 @@ export async function stat(k: Key): Promise<Stat> {
     key: [k.platform, k.metric, k.subject].filter(Boolean).join(":"),
     label,
     metric,
-    missingMessage: metric ? null : `We don't have your ${label.startsWith("Monthly") ? label.toLowerCase() : label} yet.`,
+    missingMessage: metric ? null : missingText(k.platform, k.metric, k.subject),
   };
 }

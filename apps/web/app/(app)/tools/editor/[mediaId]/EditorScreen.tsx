@@ -18,8 +18,8 @@ import { keys, useEdit, useJob, useMedia } from "@/lib/queries";
 
 type Mode = "trim" | "crop" | "text";
 const MODES: { value: Mode; label: string }[] = [
-  { value: "trim", label: "Trim" },
-  { value: "crop", label: "Crop" },
+  { value: "trim", label: "Taie" },
+  { value: "crop", label: "Încadrează" },
   { value: "text", label: "Text" },
 ];
 
@@ -34,8 +34,8 @@ export function EditorScreen() {
   if (media.isPending) {
     return (
       <Screen>
-        <NavBar back={back} title="Edit video" />
-        <div className="flex flex-col gap-4" aria-busy="true" aria-label="Loading">
+        <NavBar back={back} title="Editează video" />
+        <div className="flex flex-col gap-4" aria-busy="true" aria-label="Se încarcă">
           <Skeleton className="h-11 rounded-[12px]" />
           <Skeleton className="mx-auto aspect-[9/16] h-[min(44dvh,420px)]" />
           <Skeleton className="h-14 rounded-inner" />
@@ -46,19 +46,19 @@ export function EditorScreen() {
   if (media.error) {
     return (
       <Screen>
-        <NavBar back={back} title="Edit video" />
+        <NavBar back={back} title="Editează video" />
         <ErrorState message={media.error.message} onRetry={() => void media.refetch()} />
       </Screen>
     );
   }
   if (!item || !isVideo(item)) {
     return (
-      <Screen bottom={<ButtonLink href="/tools">Back to Tools</ButtonLink>}>
-        <NavBar back={back} title="Edit video" />
+      <Screen bottom={<ButtonLink href="/tools">Înapoi la Unelte</ButtonLink>}>
+        <NavBar back={back} title="Editează video" />
         <EmptyState
           pose="off"
-          title={item ? "Only videos can be edited" : "We can't find this video"}
-          body={item ? "Covers and photos open in your library instead." : "It may have been removed from your library. Pick another one from Tools."}
+          title={item ? "Doar video-urile se pot edita" : "Nu găsim video-ul"}
+          body={item ? "Coperțile și pozele se deschid în bibliotecă." : "Poate a fost șters. Alege altul din Unelte."}
         />
       </Screen>
     );
@@ -118,12 +118,12 @@ function Editor({ item, back }: { item: Media; back: string }) {
   };
 
   if (jobId) {
-    const leaveTo = returnTo ? { href: returnTo, label: "Back to your post" } : { href: "/tools", label: "Back to Tools" };
+    const leaveTo = returnTo ? { href: returnTo, label: "Înapoi la postare" } : { href: "/tools", label: "Înapoi la Unelte" };
     const bottom =
       status === "failed" || status === "needs_input" ? (
-        <Button onClick={() => router.replace(withParams(params, { job: null }), { scroll: false })}>Back to the editor</Button>
+        <Button onClick={() => router.replace(withParams(params, { job: null }), { scroll: false })}>Înapoi la editor</Button>
       ) : status === "done" && !returnTo ? (
-        <ButtonLink href="/tools">Done, it&apos;s in your library</ButtonLink>
+        <ButtonLink href="/tools">Gata, e în bibliotecă</ButtonLink>
       ) : (
         <ButtonLink href={leaveTo.href} variant="secondary">{leaveTo.label}</ButtonLink>
       );
@@ -132,8 +132,8 @@ function Editor({ item, back }: { item: Media; back: string }) {
         <NavBar back={back} title="Export" />
         <JobPanel
           jobId={jobId}
-          what="your video"
-          leaveNote={returnTo ? "You can leave, the video goes straight to your post." : "You can leave, the video lands in your library."}
+          what="video-ul"
+          leaveNote={returnTo ? "Poți ieși, video-ul ajunge direct în postare." : "Poți ieși, video-ul ajunge în bibliotecă."}
         >
           {(done) => <ExportResult ids={resultMediaIds(done)} returning={Boolean(returnTo)} />}
         </JobPanel>
@@ -145,13 +145,13 @@ function Editor({ item, back }: { item: Media; back: string }) {
     <Screen
       bottom={
         <>
-          <Button onClick={exportVideo} disabled={!range || edit.isPending}>{edit.isPending ? "Starting export…" : "Export"}</Button>
+          <Button onClick={exportVideo} disabled={!range || edit.isPending}>{edit.isPending ? "Pornim exportul…" : "Exportă"}</Button>
           {edit.error ? <p role="alert" className="pt-1 text-center text-footnote text-bad">{edit.error.message}</p> : null}
         </>
       }
     >
-      <NavBar back={back} title="Edit video" />
-      <Segmented label="Editing tool" value={mode} options={MODES} onChange={setMode} />
+      <NavBar back={back} title="Editează video" />
+      <Segmented label="Unealtă" value={mode} options={MODES} onChange={setMode} />
 
       <EditorStage
         src={api.mediaUrl(item.id)}
@@ -164,7 +164,7 @@ function Editor({ item, back }: { item: Media; back: string }) {
       />
 
       <div className="flex items-center gap-3">
-        <button type="button" onClick={player.toggle} aria-label={player.playing ? "Pause" : "Play"} className="flex size-11 shrink-0 items-center justify-center rounded-full bg-raised active:scale-[0.95]">
+        <button type="button" onClick={player.toggle} aria-label={player.playing ? "Pauză" : "Redă"} className="flex size-11 shrink-0 items-center justify-center rounded-full bg-raised active:scale-[0.95]">
           {player.playing ? <Pause className="size-5 fill-fg" strokeWidth={0} aria-hidden="true" /> : <Play className="ml-0.5 size-5 fill-fg" strokeWidth={0} aria-hidden="true" />}
         </button>
         <span className="text-subhead text-muted tabular-nums">
@@ -196,25 +196,25 @@ function Editor({ item, back }: { item: Media; back: string }) {
 }
 
 const CROP_PRESETS = [
-  { x: 0, label: "Left" },
-  { x: 0.5, label: "Center" },
-  { x: 1, label: "Right" },
+  { x: 0, label: "Stânga" },
+  { x: 0.5, label: "Centru" },
+  { x: 1, label: "Dreapta" },
 ];
 
 function CropPanel({ needsCrop, known, cropX, onCropX }: { needsCrop: boolean; known: boolean; cropX: number; onCropX: (x: number) => void }) {
-  if (!known) return <p className="text-subhead text-muted">Reading the video size…</p>;
+  if (!known) return <p className="text-subhead text-muted">Citim dimensiunea video-ului…</p>;
   if (!needsCrop) {
     return (
       <div className="rounded-card bg-card p-4">
-        <p className="text-body font-medium">Full frame</p>
-        <p className="text-subhead text-muted">This video is already vertical, so it keeps the whole frame.</p>
+        <p className="text-body font-medium">Cadru întreg</p>
+        <p className="text-subhead text-muted">Video-ul e deja vertical, rămâne întreg.</p>
       </div>
     );
   }
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-subhead text-muted">Drag the frame to choose what stays in the vertical cut.</p>
-      <div role="group" aria-label="Crop position" className="flex gap-2">
+      <p className="text-subhead text-muted">Trage cadrul ca să alegi ce rămâne.</p>
+      <div role="group" aria-label="Poziția cadrului" className="flex gap-2">
         {CROP_PRESETS.map((p) => (
           <Chip key={p.label} selected={Math.abs(cropX - p.x) < 0.01} onClick={() => onCropX(p.x)} className="h-11">
             {p.label}
@@ -227,17 +227,14 @@ function CropPanel({ needsCrop, known, cropX, onCropX }: { needsCrop: boolean; k
 
 function ExportResult({ ids, returning }: { ids: string[]; returning: boolean }) {
   const id = ids[0];
-  if (returning) return <p className="text-subhead text-muted">Done. Taking you back to your post…</p>;
-  if (!id) return <EmptyState pose="off" title="The export came back empty" body="Go back to the editor and export again." />;
+  if (returning) return <p className="text-subhead text-muted">Gata. Te ducem înapoi la postare…</p>;
+  if (!id) return <EmptyState pose="off" title="Exportul a ieșit gol" body="Întoarce-te la editor și exportă din nou." />;
   return (
     <section className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-title3 font-semibold tracking-sub">Your video is ready</h2>
-        <p className="text-subhead text-muted">It&apos;s saved in your library.</p>
-      </div>
-      <video src={api.mediaUrl(id)} playsInline controls preload="metadata" aria-label="Exported video" className="mx-auto aspect-[9/16] h-[min(52dvh,480px)] rounded-card bg-card object-cover" />
+      <h2 className="text-title3 font-semibold tracking-sub">Video-ul e gata</h2>
+      <video src={api.mediaUrl(id)} playsInline controls preload="metadata" aria-label="Video exportat" className="mx-auto aspect-[9/16] h-[min(52dvh,480px)] rounded-card bg-card object-cover" />
       <a href={api.mediaUrl(id)} download className={buttonClass("secondary", "md")}>
-        Download
+        Descarcă
       </a>
     </section>
   );

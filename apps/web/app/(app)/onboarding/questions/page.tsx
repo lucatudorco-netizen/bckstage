@@ -53,19 +53,14 @@ function Questions() {
         <div className="flex flex-col gap-2">
           {save.isError ? <FormMessage>{save.error.message}</FormMessage> : null}
           <Button type="submit" form={FORM_ID} disabled={!canContinue || save.isPending} aria-busy={save.isPending}>
-            {isLast ? "Save answers" : "Continue"}
+            {isLast ? "Salvează" : "Continuă"}
           </Button>
         </div>
       }
     >
       <NavBar back={index === 0 ? analyzingHref : true} fixedBack progress={{ step: index + 1, of: QUESTION_COUNT }} />
       <form id={FORM_ID} onSubmit={next} className="flex flex-col gap-7 pt-5">
-        <div className="flex flex-col gap-2.5">
-          <p className="text-subhead text-dim">
-            Question {index + 1} of {QUESTION_COUNT}
-          </p>
-          <h1 className="text-title1 font-bold text-balance tracking-title">{questionTitles[index]}</h1>
-        </div>
+        <h1 className="text-title1 font-bold text-balance tracking-title">{questionTitles[index]}</h1>
         {ready ? (
           <div key={index} className="animate-in fade-in slide-in-from-right-4 duration-300 motion-reduce:animate-none">
             <QuestionBody index={index} draft={draft} update={update} />
@@ -87,15 +82,15 @@ function QuestionBody({ index, draft, update }: { index: number; draft: Draft; u
   switch (index) {
     case 0:
       return (
-        <div role="radiogroup" aria-label="Your goal" className="flex flex-col gap-2.5">
+        <div role="radiogroup" aria-label="Obiectivul tău" className="flex flex-col gap-2.5">
           {goalOptions.map((o) => (
-            <OptionRow key={o.value} label={o.value} hint={o.hint} selected={draft.goal === o.value} onSelect={() => update({ goal: o.value })} />
+            <OptionRow key={o.value} label={o.label} hint={o.hint} selected={draft.goal === o.value} onSelect={() => update({ goal: o.value })} />
           ))}
         </div>
       );
     case 1:
       return (
-        <div role="radiogroup" aria-label="Years making music" className="flex flex-col gap-2.5">
+        <div role="radiogroup" aria-label="Ani în muzică" className="flex flex-col gap-2.5">
           {yearsOptions.map((o) => (
             <OptionRow key={o.label} label={o.label} selected={draft.years === o.years} onSelect={() => update({ years: o.years })} />
           ))}
@@ -104,26 +99,26 @@ function QuestionBody({ index, draft, update }: { index: number; draft: Draft; u
     case 2:
       return (
         <div className="flex flex-col gap-5">
-          <div role="radiogroup" aria-label="Release planned" className="flex flex-col gap-2.5">
-            <OptionRow label="Yes, it has a date" hint="We plan the campaign back from release day" selected={draft.hasRelease === true} onSelect={() => update({ hasRelease: true })} />
-            <OptionRow label="Not yet" hint="We'll keep you posting in the meantime" selected={draft.hasRelease === false} onSelect={() => update({ hasRelease: false })} />
+          <div role="radiogroup" aria-label="Lansare planificată" className="flex flex-col gap-2.5">
+            <OptionRow label="Da, are dată" selected={draft.hasRelease === true} onSelect={() => update({ hasRelease: true })} />
+            <OptionRow label="Nu încă" selected={draft.hasRelease === false} onSelect={() => update({ hasRelease: false })} />
           </div>
           {draft.hasRelease ? (
             <FieldGroup className="animate-in fade-in slide-in-from-top-1 duration-200 motion-reduce:animate-none">
-              <Field label="Title" placeholder="Track or album name" autoComplete="off" enterKeyHint="next" value={draft.releaseTitle} onChange={(e) => update({ releaseTitle: e.target.value })} />
-              <Field label="Release date" type="date" min={today()} value={draft.releaseDate} onChange={(e) => update({ releaseDate: e.target.value })} />
+              <Field label="Titlu" placeholder="Piesa sau albumul" autoComplete="off" enterKeyHint="next" value={draft.releaseTitle} onChange={(e) => update({ releaseTitle: e.target.value })} />
+              <Field label="Data lansării" type="date" min={today()} value={draft.releaseDate} onChange={(e) => update({ releaseDate: e.target.value })} />
             </FieldGroup>
           ) : null}
         </div>
       );
     case 3:
       return (
-        <FieldGroup footer="One word each. The planner writes in this voice.">
-          {(["First word", "Second word", "Third word"] as const).map((label, i) => (
+        <FieldGroup footer="Câte un cuvânt.">
+          {(["Primul cuvânt", "Al doilea cuvânt", "Al treilea cuvânt"] as const).map((label, i) => (
             <Field
               key={label}
               label={label}
-              placeholder={["dark", "minimal", "late-night"][i]}
+              placeholder={["întunecat", "minimal", "nocturn"][i]}
               autoCapitalize="none"
               autoComplete="off"
               enterKeyHint={i < 2 ? "next" : "done"}
@@ -140,23 +135,23 @@ function QuestionBody({ index, draft, update }: { index: number; draft: Draft; u
     default:
       return (
         <div className="flex flex-col gap-4">
-          <p className="-mt-3 text-subhead text-muted">Pick any. We&apos;ll never suggest them, and the critic rejects plans that include them.</p>
-          <div role="group" aria-label="Never on social media" className="flex flex-wrap gap-2">
-            {neverOptions.map((item) => {
+          <p className="-mt-3 text-subhead text-muted">Alege oricâte. Nu le propunem niciodată.</p>
+          <div role="group" aria-label="Niciodată pe social media" className="flex flex-wrap gap-2">
+            {neverOptions.map(({ value: item, label }) => {
               const on = draft.never.includes(item);
               return (
                 <Chip key={item} selected={on} onClick={() => update({ never: on ? draft.never.filter((x) => x !== item) : [...draft.never, item] })} className="h-11 px-4">
-                  {item}
+                  {label}
                 </Chip>
               );
             })}
             <Chip selected={draft.otherOn} onClick={() => update({ otherOn: !draft.otherOn })} className="h-11 px-4">
-              Other
+              Altceva
             </Chip>
           </div>
           {draft.otherOn ? (
             <FieldGroup className="animate-in fade-in slide-in-from-top-1 duration-200 motion-reduce:animate-none">
-              <Field label="What else?" placeholder="e.g. Reaction videos" autoFocus enterKeyHint="done" value={draft.neverOther} onChange={(e) => update({ neverOther: e.target.value })} />
+              <Field label="Ce anume?" placeholder="ex. Clipuri de reacție" autoFocus enterKeyHint="done" value={draft.neverOther} onChange={(e) => update({ neverOther: e.target.value })} />
             </FieldGroup>
           ) : null}
         </div>

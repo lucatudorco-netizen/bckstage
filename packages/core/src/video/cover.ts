@@ -175,7 +175,7 @@ function coverTextStyle(title: string, palette: Palette): TextStyle {
 export async function renderDemoCover(output: string, opts: { title: string; seed: number; mood: string[] }): Promise<void> {
   const ext = path.extname(output).toLowerCase();
   const codec = ext === ".png" ? ["-c:v", "png", "-pix_fmt", "rgb24"] : ext === ".jpg" || ext === ".jpeg" ? ["-c:v", "mjpeg", "-q:v", "2", "-pix_fmt", "yuvj444p"] : null;
-  if (!codec) throw new VideoError("invalid_input", "Covers can be saved as PNG or JPG.", { command: `unsupported cover extension: ${ext}` });
+  if (!codec) throw new VideoError("invalid_input", "Copertele se pot salva ca PNG sau JPG.", { command: `unsupported cover extension: ${ext}` });
 
   await withTempDir(async (tmp) => {
     const { ppm, palette } = paintCover(opts.seed, opts.mood ?? []);

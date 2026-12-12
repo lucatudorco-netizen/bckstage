@@ -21,14 +21,14 @@ export default function SeatsPage() {
       bottom={
         org ? (
           <Button type="submit" form={INVITE_FORM_ID} disabled={creating || full}>
-            {creating ? "Creating link…" : full ? "No free seats" : "Create invite link"}
+            {creating ? "Se creează linkul…" : full ? "Nu mai ai locuri libere" : "Creează link de invitație"}
           </Button>
         ) : undefined
       }
     >
       <div className="flex flex-col gap-1">
         <NavBar back="/label" />
-        <h1 className="px-1 pt-1 text-title1 font-bold tracking-title">Seats and invites</h1>
+        <h1 className="px-1 pt-1 text-title1 font-bold tracking-title">Locuri și invitații</h1>
       </div>
 
       {roster.isError && invites.isError ? (
@@ -45,7 +45,7 @@ export default function SeatsPage() {
           <Skeleton className="h-[260px]" />
         </>
       ) : roster.isError ? (
-        <ErrorState message={`Your seat count didn't load. ${loadErrorMessage(roster.error)}`} onRetry={() => roster.refetch()} />
+        <ErrorState message={`Locurile nu s-au încărcat. ${loadErrorMessage(roster.error)}`} onRetry={() => roster.refetch()} />
       ) : (
         <>
           <SeatsSummary org={roster.data.org} />
@@ -56,7 +56,7 @@ export default function SeatsPage() {
       {invites.isPending ? (
         <InviteListSkeleton />
       ) : invites.isError ? (
-        roster.isError ? null : <ErrorState message={`Your invites didn't load. ${loadErrorMessage(invites.error)}`} onRetry={() => invites.refetch()} />
+        roster.isError ? null : <ErrorState message={`Invitațiile nu s-au încărcat. ${loadErrorMessage(invites.error)}`} onRetry={() => invites.refetch()} />
       ) : (
         <InviteList invites={invites.data} />
       )}

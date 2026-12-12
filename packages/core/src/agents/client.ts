@@ -88,11 +88,11 @@ export class AgentError extends Error {
 }
 
 const USER_MESSAGE: Record<AgentErrorCode, string> = {
-  refusal: "Your manager couldn't work on this one. Try rewording it or changing the inputs.",
-  no_output: "Your manager got lost halfway. Try again in a minute.",
-  truncated: "That was too much to plan in one go. Try fewer posts or a shorter period.",
-  api_error: "Your manager is offline for a moment. Try again in a minute.",
-  invalid_input: "Something in the request was off. Check it and try again.",
+  refusal: "Managerul tău n-a putut lucra la asta. Schimbă puțin cererea.",
+  no_output: "Managerul tău s-a pierdut pe drum. Încearcă din nou peste un minut.",
+  truncated: "E prea mult pentru o singură dată. Încearcă mai puține postări sau o perioadă mai scurtă.",
+  api_error: "Managerul tău e indisponibil acum. Încearcă din nou peste un minut.",
+  invalid_input: "Ceva din cerere nu e în regulă. Verifică și încearcă din nou.",
 };
 
 // ---------- Cost ----------

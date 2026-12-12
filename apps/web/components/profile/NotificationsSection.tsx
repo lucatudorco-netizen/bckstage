@@ -7,16 +7,16 @@ import { SwitchRow } from "./Switch";
 import { usePwaEnv, type PushPermission } from "./usePwaEnv";
 
 /** One switch can cover several server types (published + failed are one choice for the artist). */
-const TYPE_ROWS: { types: NotificationType[]; title: string; detail: string }[] = [
-  { types: ["post_day"], title: "Post days", detail: "A few hours before your best time to post" },
-  { types: ["deadline_tomorrow"], title: "Deadlines", detail: "The day before, at 10:00" },
-  { types: ["missed_post"], title: "Missed posts", detail: "The morning after, with a new date" },
-  { types: ["quiet_streak"], title: "Quiet streaks", detail: "When you've gone a while without posting" },
-  { types: ["milestone"], title: "Milestones", detail: "When one of your numbers passes a mark" },
-  { types: ["plan_ready"], title: "Plan ready", detail: "When a new plan is ready to review" },
-  { types: ["needs_input"], title: "Questions from your plan", detail: "When planning stops to ask you something" },
-  { types: ["published", "publish_failed"], title: "Publishing results", detail: "When a post goes live, or doesn't" },
-  { types: ["daily_brief"], title: "Daily brief", detail: "Your numbers at 09:30" },
+const TYPE_ROWS: { types: NotificationType[]; title: string; detail?: string }[] = [
+  { types: ["post_day"], title: "Zile de postare", detail: "Cu câteva ore înainte" },
+  { types: ["deadline_tomorrow"], title: "Termene", detail: "Cu o zi înainte, la 10:00" },
+  { types: ["missed_post"], title: "Postări ratate", detail: "A doua zi, cu o dată nouă" },
+  { types: ["quiet_streak"], title: "Pauze lungi", detail: "Când n-ai mai postat de ceva vreme" },
+  { types: ["milestone"], title: "Praguri atinse", detail: "Când o cifră de-a ta trece de un prag" },
+  { types: ["plan_ready"], title: "Plan gata" },
+  { types: ["needs_input"], title: "Întrebări despre plan" },
+  { types: ["published", "publish_failed"], title: "Rezultatul publicării" },
+  { types: ["daily_brief"], title: "Rezumatul zilei", detail: "Cifrele tale la 09:30" },
 ];
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -35,7 +35,7 @@ export function NotificationsSection() {
         <ErrorState message={error.message} onRetry={() => void refetch()} />
       ) : (
         <>
-          <ListGroup header="Send me" footer="At most 2 pushes a day. Everything else waits in your inbox on Today.">
+          <ListGroup header="Ce primești" footer="Cel mult 2 pe zi. Restul le găsești în Azi.">
             {TYPE_ROWS.map((row) => {
               const on = row.types.every((t) => !data.disabledTypes.includes(t));
               return (
@@ -52,9 +52,9 @@ export function NotificationsSection() {
               );
             })}
           </ListGroup>
-          <ListGroup header="Quiet hours" footer="No pushes between these times. They arrive when quiet hours end.">
-            <TimeRow label="From" value={data.quietHours.start} onChange={(start) => save({ quietHours: { ...data.quietHours, start } })} />
-            <TimeRow label="To" value={data.quietHours.end} onChange={(end) => save({ quietHours: { ...data.quietHours, end } })} />
+          <ListGroup header="Ore de liniște">
+            <TimeRow label="De la" value={data.quietHours.start} onChange={(start) => save({ quietHours: { ...data.quietHours, start } })} />
+            <TimeRow label="Până la" value={data.quietHours.end} onChange={(end) => save({ quietHours: { ...data.quietHours, end } })} />
           </ListGroup>
         </>
       )}
@@ -73,14 +73,14 @@ function useSaveSettings() {
     patch.mutate(change, {
       onError: () => {
         if (prev) qc.setQueryData(keys.notificationSettings, prev);
-        toast({ text: "That change didn't save. Check your connection and try again." });
+        toast({ text: "Nu s-a salvat. Verifică internetul și încearcă din nou." });
       },
     });
   };
 }
 
 function TimeRow({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
-  const id = `quiet-${label.toLowerCase()}`;
+  const id = `quiet-${label.toLowerCase().replace(/\s+/g, "-")}`;
   return (
     <div className="flex min-h-[52px] items-center justify-between gap-3 px-4 py-2">
       <label htmlFor={id} className="text-body">{label}</label>
@@ -103,12 +103,12 @@ function PermissionGroup() {
 
   const needsInstall = env.ios && !env.standalone;
   return (
-    <ListGroup header="Notifications" footer={permissionFooter(env.permission, needsInstall)}>
+    <ListGroup header="Notificări" footer={permissionFooter(env.permission, needsInstall)}>
       {needsInstall ? (
-        <ListRow title="Install Backstage first" subtitle="On iPhone, notifications only work from the Home Screen app (iOS 16.4 or later)." href="/install" />
+        <ListRow title="Instalează întâi Backstage" subtitle="Pe iPhone, notificările merg doar din aplicația instalată (iOS 16.4+)." href="/install" />
       ) : (
         <ListRow
-          title="Push notifications"
+          title="Notificări pe telefon"
           trailing={<PermissionState permission={env.permission} />}
           {...(env.permission === "default" || env.permission === "unavailable" ? { onClick: () => void requestPermission() } : {})}
         />
@@ -118,18 +118,17 @@ function PermissionGroup() {
 }
 
 function PermissionState({ permission }: { permission: PushPermission }) {
-  if (permission === "granted") return <span>On</span>;
-  if (permission === "denied") return <span>Blocked</span>;
-  if (permission === "unsupported") return <span>Not supported</span>;
-  if (permission === "unavailable") return <span className="font-semibold text-fg">Try again</span>;
-  return <span className="font-semibold text-fg">Turn on</span>;
+  if (permission === "granted") return <span>Pornite</span>;
+  if (permission === "denied") return <span>Blocate</span>;
+  if (permission === "unsupported") return <span>Indisponibile</span>;
+  if (permission === "unavailable") return <span className="font-semibold text-fg">Reîncearcă</span>;
+  return <span className="font-semibold text-fg">Pornește</span>;
 }
 
-function permissionFooter(permission: PushPermission, needsInstall: boolean) {
-  if (needsInstall) return "Open Backstage from its Home Screen icon, then turn notifications on here.";
-  if (permission === "denied") return "Notifications are blocked for Backstage. Allow them in your phone's Settings, or in this browser's site settings.";
-  if (permission === "unsupported") return "This browser can't show notifications. Your inbox on Today still gets everything.";
-  if (permission === "granted") return "Choose below which ones reach your lock screen.";
-  if (permission === "unavailable") return "Couldn't turn notifications on for this device. Your inbox on Today still gets everything.";
-  return "I only nudge you about things that need you: post days, deadlines and finished plans.";
+function permissionFooter(permission: PushPermission, needsInstall: boolean): string | undefined {
+  if (needsInstall || permission === "granted") return undefined;
+  if (permission === "denied") return "Sunt blocate. Le poți permite din Setările telefonului.";
+  if (permission === "unsupported") return "Browserul ăsta nu arată notificări. Le găsești oricum în Azi.";
+  if (permission === "unavailable") return "Nu le-am putut porni pe acest telefon. Le găsești oricum în Azi.";
+  return "Te anunț doar când e nevoie de tine.";
 }

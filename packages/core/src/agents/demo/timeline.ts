@@ -3,42 +3,42 @@
  * the persona, the stats and the calendar; every post cites real ids.
  */
 import type { DataRef, IdeaPool, PersonaSheet, PlannedPostDraft, TimelineBrief } from "../../contracts";
-import { addDays, daysBetween, weekdayOf } from "../../lib/dates";
+import { addDays, daysBetween, weekdayIndex, weekdayOf, weekdayRo } from "../../lib/dates";
 import { demoId } from "../../lib/demo-id";
 import { humanDate, humanizeQuestions } from "../../rules/humanQuestions";
 import { releaseDeadlines } from "../../rules/releaseDeadlines";
 import { BANNED_FORMATS, CAPTION_RANGE, matchPillar, pillarAllows, pillarKey, ruleVerdict } from "../policy";
-import { formatName, formatRefId, refIndexFor, times } from "../refs";
+import { formatName, formatRefId, platformLabel, refIndexFor, vsUsual } from "../refs";
 import type { AgentApi, AgentCtx, ArtistStats } from "../types";
 import { captionFor, hashtagsFor, ideaTitles, kindOf, scriptFor, type Moment } from "./copy";
 
 const PUBLISHABLE = new Set(["tiktok", "instagram", "youtube", "facebook"]);
-const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 // ---------- Brief ----------
 
 export const brief: AgentApi["brief"] = async (_ctx, { persona, timeline, answers, preferences }) => {
   const constraints: string[] = [];
   for (const n of persona.neverDoes) {
-    const why = n.from === "artist" ? "you said so in onboarding" : n.from === "rejections" ? "you rejected it before" : "not in your posts";
-    constraints.push(`No ${n.item.toLowerCase()} (${why})`);
+    const why = n.from === "artist" ? "ai spus-o la început" : n.from === "rejections" ? "ai respins-o înainte" : "nu apare în postările tale";
+    constraints.push(`Fără „${n.item}” (${why})`);
   }
   for (const p of preferences) {
     if (p.kind === "rejected_format" && !persona.neverDoes.some((n) => n.item.toLowerCase() === p.value.toLowerCase())) {
-      constraints.push(`No ${p.value.toLowerCase()} (rejected ${p.learnedFrom === 1 ? "once" : `${p.learnedFrom} times`})`);
+      constraints.push(`Fără „${p.value}” (respins ${p.learnedFrom === 1 ? "o dată" : `de ${p.learnedFrom} ori`})`);
     }
-    if (p.kind === "liked_format") constraints.push(`More ${p.value.toLowerCase()} (you liked it)`);
+    if (p.kind === "liked_format") constraints.push(`Mai mult „${p.value}” (ți-a plăcut)`);
     if (p.kind === "note") constraints.push(p.value);
   }
   const v = persona.voice;
-  constraints.push(`Captions: ${CAPTION_RANGE[v.captionLength].text}, ${v.language}, ${v.emoji === "none" ? "no emoji" : `${v.emoji} emoji`}`);
-  constraints.push(`Formats: only ${persona.contentPillars.map((p) => p.name.toLowerCase()).join(", ")}`);
+  const emoji = v.emoji === "none" ? "fără emoji" : v.emoji === "rare" ? "emoji rar" : "emoji des";
+  constraints.push(`Caption-uri: ${CAPTION_RANGE[v.captionLength].text}, ${v.language}, ${emoji}`);
+  constraints.push(`Formate: doar ${persona.contentPillars.map((p) => p.name.toLowerCase()).join(", ")}`);
   for (const [q, a] of Object.entries(answers)) constraints.push(`${q} → ${a}`);
 
   const openQuestions: string[] = [];
   const answered = Object.keys(answers).join(" ").toLowerCase();
   if (timeline.release && daysBetween(timeline.periodStart, timeline.release.date) >= 0 && !answered.includes("video")) {
-    openQuestions.push("Is the music video ready before the release?");
+    openQuestions.push("Videoclipul e gata înainte de lansare?");
   }
   return {
     goal: timeline.goal,
@@ -55,8 +55,8 @@ export const brief: AgentApi["brief"] = async (_ctx, { persona, timeline, answer
         ? []
         : humanizeQuestions(
             timeline.release && timeline.release.date >= timeline.periodStart
-              ? [{ question: `Is the music video for "${timeline.release.title}" ready before ${humanDate(timeline.release.date)}?`, options: ["Yes", "No, after the release"] }]
-              : [{ question: "Do you have a show or event in this period we should build around?", options: ["Yes", "No"] }],
+              ? [{ question: `Videoclipul pentru „${timeline.release.title}” e gata înainte de ${humanDate(timeline.release.date)}?`, options: ["Da", "Nu, după lansare"] }]
+              : [{ question: "Ai un concert sau un eveniment în perioada asta?", options: ["Da", "Nu"] }],
             { releaseTitle: timeline.release?.title },
           ),
   } satisfies TimelineBrief & { questions: unknown };
@@ -99,9 +99,9 @@ export const ideaPool: AgentApi["ideaPool"] = async (_ctx, { persona, brief, sta
         format: key,
         platform: platformOf(key, stats, persona),
         rationale: stat
-          ? `${formatName(key)} does ${times(stat.medianMultiple)} your median views across ${stat.posts} posts.`
-          : `${p.name} is ${(p.share * 100).toFixed(0)}% of what you post.`,
-        fitsPersonaBecause: `It's one of your pillars: ${(p.share * 100).toFixed(0)}% of your posts are ${p.name.toLowerCase()}.`,
+          ? `${formatName(key)}: ${vsUsual(stat.medianMultiple)}, din ${stat.posts} postări.`
+          : `${p.name}: ${(p.share * 100).toFixed(0)}% din ce postezi.`,
+        fitsPersonaBecause: `E unul din tipurile tale de conținut: ${(p.share * 100).toFixed(0)}% din postări.`,
         evidence,
         source: "artist_history",
       });
@@ -114,7 +114,7 @@ export const ideaPool: AgentApi["ideaPool"] = async (_ctx, { persona, brief, sta
   if (similar && lead) {
     ideas.push({
       ...lead,
-      title: `${lead.title.split(":")[0]}, the way ${similar.name} does it`,
+      title: `${lead.title.split(":")[0]}, ca ${similar.name}`,
       rationale: `${similar.name}: ${similar.why}. ${lead.rationale}`,
       source: "similar_artist",
     });
@@ -124,27 +124,27 @@ export const ideaPool: AgentApi["ideaPool"] = async (_ctx, { persona, brief, sta
   const genre = persona.genre.toLowerCase();
   const avoidsTrends = [...persona.neverDoes.map((n) => n.item), ...preferences.filter((p) => p.kind === "rejected_format").map((p) => p.value)].some(
     // "Trend sounds that aren't his tracks" still allows the style on his own beat; "Trending sounds" doesn't.
-    (s) => /trend/i.test(s) && !/aren't|isn't|not (his|her|their|your|my)/i.test(s),
+    (s) => /trend/i.test(s) && !/aren't|isn't|not (his|her|their|your|my)|nu sunt|care nu|\bnu e\b/i.test(s),
   );
   const studio = pillars.find(({ key, p }) => kindOf(key, p.name) === "studio") ?? pillars[0];
   for (const t of trends) {
     const fits = t.genre != null && t.genre.toLowerCase() === genre;
     if (!fits) {
-      excludedTrends.push({ title: `${t.name} (${t.platform} ${t.kind})`, reason: t.genre ? `${t.genre} trend, not your scene` : "Not tied to your genre or pillars" });
+      excludedTrends.push({ title: `${t.name} (${platformLabel(t.platform)})`, reason: t.genre ? `Trend de ${t.genre}, nu e scena ta` : "Nu ține de genul sau formatele tale" });
       continue;
     }
     if (t.kind === "sound" && avoidsTrends) {
-      excludedTrends.push({ title: `${t.name} (${t.platform} sound)`, reason: "You don't use trend sounds: you said so" });
+      excludedTrends.push({ title: `${t.name} (sunet ${platformLabel(t.platform)})`, reason: "Nu folosești sunete trend: ai spus-o" });
       continue;
     }
     if (t.kind === "sound" && studio) {
       const trendRef = index.get(t.id);
       ideas.push({
-        title: `${formatName(studio.key)} with a ${t.name.replace(/\s*\(.*\)\s*/, "").replace(/\s+intro$/i, "")} intro on your own beat`,
+        title: `${formatName(studio.key)} cu intro „${t.name.replace(/\s*\(.*\)\s*/, "").replace(/\s+intro$/i, "")}” pe beat-ul tău`,
         format: studio.key,
         platform: t.platform,
-        rationale: `“${t.name}” is growing ${t.growth != null ? `+${(t.growth * 100).toFixed(0)}% this week ` : ""}in ${t.genre}; you play the style on your own track, never someone else's audio.`,
-        fitsPersonaBecause: `Same format as your ${studio.p.name.toLowerCase()}, with your own music.`,
+        rationale: `„${t.name}” crește ${t.growth != null ? `cu +${(t.growth * 100).toFixed(0)}% săptămâna asta ` : ""}în ${t.genre}; stilul pe piesa ta, nu pe audio-ul altcuiva.`,
+        fitsPersonaBecause: `Același format ca ${studio.p.name.toLowerCase()}, cu muzica ta.`,
         evidence: [...(trendRef ? [trendRef] : []), ...index.clean(studio.p.evidence)],
         source: "trend",
       });
@@ -159,8 +159,8 @@ export const ideaPool: AgentApi["ideaPool"] = async (_ctx, { persona, brief, sta
     if (!["dance_challenge", "skit", "fit_check", "grwm", "lip_sync"].includes(b.key)) continue;
     const said = b.pattern.test(neverText);
     excluded.push({
-      title: `${b.label.replace(/s$/, "")}${song ? ` on “${song}”` : ""}`,
-      reason: said ? `${b.label} aren't something you do: you said so` : `${b.label} aren't in your posts`,
+      title: `${b.label}${song ? ` pe „${song}”` : ""}`,
+      reason: said ? "Nu e pentru tine: ai spus-o" : "Nu apare în postările tale",
     });
   }
   return { ideas, excluded: [...excluded, ...excludedTrends] };
@@ -181,12 +181,14 @@ const MOMENT_OF: Record<string, Moment | undefined> = {
   "sustain-7": "sustain",
 };
 const MOMENT_PRIORITY = ["release", "announce", "teaser", "countdown", "sustain-3", "sustain-7"];
+/** "o zi", "7 zile", "21 de zile". */
+const zile = (n: number) => (n === 1 ? "o zi" : n % 100 >= 20 || (n > 0 && n % 100 === 0) ? `${n} de zile` : `${n} zile`);
 const MOMENT_WHY: Record<Moment, (song: string, d: number) => string> = {
-  announce: (s, d) => `R−${d}: announce “${s}”, the date and the pre-save.`,
-  teaser: (s, d) => `R−${d}: second taste of “${s}” before release week.`,
-  countdown: (s) => `R−1: the countdown post for “${s}”.`,
-  release: (s) => `Release day for “${s}”: the post that sends people to the link.`,
-  sustain: (s, d) => `R+${-d}: keep “${s}” going while it's fresh.`,
+  announce: (s, d) => `Cu ${zile(d)} înainte: anunți „${s}”, data și pre-save-ul.`,
+  teaser: (s, d) => `Cu ${zile(d)} înainte: încă o bucată din „${s}”.`,
+  countdown: (s) => `Cu o zi înainte: numărătoarea pentru „${s}”.`,
+  release: (s) => `Ziua lansării „${s}”: postarea care trimite lumea la link.`,
+  sustain: (s, d) => `La ${zile(-d)} după lansare: ții „${s}” vie cât e proaspătă.`,
 };
 
 function evenly<T>(list: T[], k: number): T[] {
@@ -216,37 +218,37 @@ function buildPost({ idea, date, time, slot, moment, persona, brief, n, videoAns
   const m = moment?.moment ?? null;
   const title =
     m === "announce"
-      ? `${idea.title.split(":")[0]}: announce “${song}”`
+      ? `${idea.title.split(":")[0]}: anunți „${song}”`
       : m === "release"
-        ? `“${song}” is out: ${idea.title.split(":")[0]?.toLowerCase()}`
+        ? `„${song}” a ieșit: ${idea.title.split(":")[0]?.toLowerCase()}`
         : m === "countdown"
-          ? `Countdown: “${song}” tomorrow`
+          ? `Numărătoare: „${song}” iese mâine`
           : m === "sustain"
-            ? `Keep “${song}” going: ${idea.title.split(":")[0]?.toLowerCase()}`
+            ? `Ține „${song}” vie: ${idea.title.split(":")[0]?.toLowerCase()}`
             : idea.title;
   let script = scriptFor(kind, song, m, pillar?.name ?? formatName(idea.format));
   const why: string[] = [idea.rationale];
   if (m && song && days != null) why.push(MOMENT_WHY[m](song, Math.abs(days)));
-  if (slot) why.push(`${slot.day} ${slot.hour} is your best ${slot.platform} slot.`);
+  if (slot) why.push(`${capitalize(weekdayRo(slot.day))} la ${slot.hour} e ora ta cea mai bună pe ${platformLabel(slot.platform)}.`);
   if (m === "release" && videoAnswer) {
-    if (/^yes/i.test(videoAnswer)) {
-      script += " Close on 5 seconds of the music video.";
-      why.push("The video is ready, so release day ends on it.");
+    if (/^(yes|da)\b/i.test(videoAnswer)) {
+      script += " Închei cu 5 secunde din videoclip.";
+      why.push("Videoclipul e gata, așa că ziua lansării se încheie cu el.");
     } else {
-      why.push("The video comes later, so release day stays on your strongest format.");
+      why.push("Videoclipul vine mai târziu, deci ziua lansării rămâne pe formatul tău cel mai bun.");
     }
   }
   const platforms = [...new Set([idea.platform, slot?.platform].filter((p): p is string => !!p && PUBLISHABLE.has(p)))];
   const purpose =
     m === "announce"
-      ? "starts the countdown and collects pre-saves"
+      ? "pornește numărătoarea și strânge pre-save-uri"
       : m === "teaser" || m === "countdown"
-        ? "builds release-week demand"
+        ? "crește interesul înainte de lansare"
         : m === "release"
-          ? "sends people to the release on day one"
+          ? "trimite lumea la lansare din prima zi"
           : m === "sustain"
-            ? "keeps first-week momentum"
-            : "keeps you in feeds with your strongest format between the key dates";
+            ? "ține ritmul din prima săptămână"
+            : "te ține în feed cu formatul tău cel mai bun între datele importante";
   return {
     date,
     time,
@@ -264,9 +266,11 @@ function buildPost({ idea, date, time, slot, moment, persona, brief, n, videoAns
   };
 }
 
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 function slotFor(date: string, persona: PersonaSheet, platform: string): { time: string; slot: Slot | null } {
-  const day = DAYS[weekdayOf(date)]!;
-  const exact = persona.bestTimes.find((b) => b.day === day);
+  // bestTimes days may be English or Romanian ("Saturday" / "sâmbătă").
+  const exact = persona.bestTimes.find((b) => weekdayIndex(b.day) === weekdayOf(date));
   if (exact) return { time: exact.hour, slot: exact };
   const samePlatform = persona.bestTimes.find((b) => b.platform === platform) ?? persona.bestTimes[0];
   return { time: samePlatform?.hour ?? "19:00", slot: null };
@@ -281,7 +285,7 @@ export const plan: AgentApi["plan"] = async (ctx, { persona, brief, ideas, calen
   if (feedback?.length) {
     const posts = feedback.map((f, i) => {
       const same = pool.find((x) => x.format === f.post.format);
-      const voiceOnly = f.reason && /caption|why doesn't point|emoji/i.test(f.reason);
+      const voiceOnly = f.reason && /caption|why doesn't point|emoji|motivul nu/i.test(f.reason);
       // Prefer the pillar the critic's fix names; rotate by day so replacements don't all repeat one idea.
       const others = pool.filter((x) => x.format !== f.post.format && x.source === "artist_history");
       const named = others.filter((x) => f.fix && matchPillar(x.format, persona) && f.fix.toLowerCase().includes(matchPillar(x.format, persona)!.name.toLowerCase()));
@@ -289,7 +293,7 @@ export const plan: AgentApi["plan"] = async (ctx, { persona, brief, ideas, calen
       const candidates = [...(voiceOnly && same ? [same] : []), ...rot(named), ...others];
       for (const idea of candidates) {
         const post = buildPost({ idea, date: f.post.date, time: f.post.time, slot: null, moment: null, persona, brief, n: i + 3, videoAnswer });
-        if (ruleVerdict(persona, [], post).verdict === "approve") return { ...post, why: `${post.why} Replaces “${f.post.title}”: ${f.reason}` };
+        if (ruleVerdict(persona, [], post).verdict === "approve") return { ...post, why: `${post.why} Înlocuiește „${f.post.title}”: ${f.reason}` };
       }
       return { ...f.post, dataRefs: f.post.dataRefs.length ? f.post.dataRefs : (pool[0]?.evidence ?? []) };
     });
@@ -326,9 +330,9 @@ export const plan: AgentApi["plan"] = async (ctx, { persona, brief, ideas, calen
   }
 
   // 2. Fill the rest on the artist's best weekdays, spread over the period.
-  const bestDays = new Set(persona.bestTimes.map((b) => b.day));
+  const bestDays = new Set(persona.bestTimes.map((b) => weekdayIndex(b.day)));
   const nearUsed = (d: string) => used.has(d) || used.has(addDays(d, 1)) || used.has(addDays(d, -1));
-  const preferred = free.filter((d) => bestDays.has(DAYS[weekdayOf(d)]!) && !nearUsed(d));
+  const preferred = free.filter((d) => bestDays.has(weekdayOf(d)) && !nearUsed(d));
   let picks = evenly(preferred, count - posts.length);
   if (picks.length < count - posts.length) {
     const rest = free.filter((d) => !used.has(d) && !picks.includes(d));
@@ -345,18 +349,18 @@ export const plan: AgentApi["plan"] = async (ctx, { persona, brief, ideas, calen
 
   // The trap demo always gets one influencer idea, so the critic visibly rejects it (plan/03).
   if (isTrapDemo(ctx) && posts.length >= 3) {
-    const i = posts.findLastIndex((p) => !/announce|is out|countdown/i.test(p.title));
+    const i = posts.findLastIndex((p) => !/announce|is out|countdown|anunți|a ieșit|numărătoare/i.test(p.title));
     const target = posts[i];
     if (target) {
       posts[i] = {
         ...target,
         platforms: ["tiktok"],
         format: "Dance challenge",
-        title: `Dance challenge on the ${brief.release?.title ?? "new"} chorus`,
-        script: "15s, the crew in the street doing one simple move on the chorus. First 2 seconds: the drop, everyone moves at once. Ask fans to stitch it.",
+        title: `Provocare de dans pe refrenul ${brief.release?.title ? `„${brief.release.title}”` : "nou"}`,
+        script: "15s, crew-ul pe stradă face o mișcare simplă pe refren. Primele 2 secunde: drop-ul, toți se mișcă odată. Cere-le fanilor să facă stitch.",
         caption: "fă și tu",
         hashtags: [`#${(brief.release?.title ?? "new").toLowerCase()}challenge`],
-        why: "Dance challenges spread songs fast on TikTok.",
+        why: "Provocările de dans răspândesc piesele repede pe TikTok.",
       };
     }
   }
@@ -365,8 +369,8 @@ export const plan: AgentApi["plan"] = async (ctx, { persona, brief, ideas, calen
   if (Object.keys(answers).length === 0 && !noMoreQuestions) {
     questions.push(
       brief.release && brief.release.date >= start
-        ? { question: "Is the music video ready before the release?", options: ["Yes", "No, after"] }
-        : { question: "Do you have a show or event in this period we should build around?", options: ["Yes", "No"] },
+        ? { question: "Videoclipul e gata înainte de lansare?", options: ["Da", "Nu, după"] }
+        : { question: "Ai un concert sau un eveniment în perioada asta?", options: ["Da", "Nu"] },
     );
   }
   return { posts, questions };

@@ -8,7 +8,7 @@ import { useJob } from "@/lib/queries";
 
 type Props = {
   jobId: string;
-  /** What the job is making, for the headline: "your shorts". */
+  /** What the job is making, for the headline: "clipurile tale". */
   what: string;
   /** Where the output lands if the artist leaves. */
   leaveNote: string;
@@ -29,7 +29,7 @@ export function JobPanel({ jobId, what, leaveNote, children }: Props) {
 
   if (job.isPending) {
     return (
-      <div className="flex flex-col gap-3" aria-busy="true" aria-label="Loading">
+      <div className="flex flex-col gap-3" aria-busy="true" aria-label="Se încarcă">
         <Skeleton className="h-6 w-48 rounded-full" />
         <Skeleton className="h-40" />
       </div>
@@ -46,7 +46,7 @@ export function JobPanel({ jobId, what, leaveNote, children }: Props) {
         <h2 className="text-title3 font-semibold tracking-sub">{headline(data, what)}</h2>
         <p className="text-subhead text-muted">{detail(data, leaveNote)}</p>
       </div>
-      {data.status === "running" ? <ProgressBar value={data.progress} label={`Making ${what}`} /> : null}
+      {data.status === "running" ? <ProgressBar value={data.progress} label={`Pregătim ${what}`} /> : null}
       <StepsList steps={data.steps} />
     </section>
   );
@@ -55,20 +55,20 @@ export function JobPanel({ jobId, what, leaveNote, children }: Props) {
 function headline(job: Job, what: string) {
   switch (job.status) {
     case "queued":
-      return `Waiting to start ${what}`;
+      return `Începem ${what} imediat`;
     case "running":
-      return `Making ${what}`;
+      return `Pregătim ${what}`;
     case "needs_input":
-      return "This job stopped with a question";
+      return "S-a oprit cu o întrebare";
     case "failed":
-      return "This didn't finish";
+      return "Nu s-a terminat";
     default:
       return "";
   }
 }
 
 function detail(job: Job, leaveNote: string) {
-  if (job.status === "failed") return job.error?.message ?? "The server stopped before the end. Try again.";
-  if (job.status === "needs_input") return "Tools jobs can't take answers yet. Start it again from this screen.";
+  if (job.status === "failed") return job.error?.message ?? "Serverul s-a oprit înainte de final. Încearcă din nou.";
+  if (job.status === "needs_input") return "Aici nu putem primi încă răspunsuri. Pornește din nou de pe ecranul ăsta.";
   return leaveNote;
 }

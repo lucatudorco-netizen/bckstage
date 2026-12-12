@@ -43,15 +43,15 @@ export async function downloadVideo(url: string, out: string) {
       { timeoutMs: 6 * 60_000, collectStdout: false },
     );
   } catch (err) {
-    if (err instanceof VideoError && err.code === "binary_missing") throw new Error("Downloading isn't set up on the server yet. Upload the file instead.");
-    if (err instanceof VideoError && err.code === "timeout") throw new Error("The download took too long. Upload the file instead.");
+    if (err instanceof VideoError && err.code === "binary_missing") throw new Error("Descărcarea nu merge încă pe server. Încarcă fișierul.");
+    if (err instanceof VideoError && err.code === "timeout") throw new Error("Descărcarea a durat prea mult. Încarcă fișierul.");
     const tail = err instanceof VideoError ? err.stderrTail : "";
-    if (/login|sign in|private|cookies/i.test(tail)) throw new Error("This platform needs a login to download it. Upload the file instead.");
-    throw new Error("We couldn't download this video. Upload the file instead.");
+    if (/login|sign in|private|cookies/i.test(tail)) throw new Error("Platforma cere login ca să-l descarc. Încarcă fișierul.");
+    throw new Error("N-am putut descărca video-ul. Încarcă fișierul.");
   }
   // yt-dlp can exit 0 without the merged file (e.g. a merge problem): check it's really there.
   const info = await stat(out).catch(() => null);
-  if (!info || info.size < 10_000) throw new Error("We couldn't download this video. Upload the file instead.");
+  if (!info || info.size < 10_000) throw new Error("N-am putut descărca video-ul. Încarcă fișierul.");
 }
 
 const VIDEO_PLATFORMS = ["youtube", "tiktok", "instagram"] as const;
@@ -80,9 +80,9 @@ async function renderPlaceholder(out: string, i: number) {
 
 export async function archiveImport(job: JobRun) {
   const artistId = job.input<{ artistId?: string }>().artistId ?? job.row.artistId;
-  if (!artistId) throw new JobFailure("no_artist", "No artist for this job.");
+  if (!artistId) throw new JobFailure("no_artist", "Lipsește artistul pentru acțiunea asta.");
   const [artist] = await db.select().from(artists).where(eq(artists.id, artistId));
-  if (!artist) throw new JobFailure("no_artist", "We couldn't find this artist.");
+  if (!artist) throw new JobFailure("no_artist", "N-am găsit artistul.");
 
   // 1. List: the artist's most viewed videos we already have (from connected accounts / demo data).
   const listed = await job.step("list", async () => {
@@ -99,7 +99,7 @@ export async function archiveImport(job: JobRun) {
           artistId,
           source: p.platform as (typeof VIDEO_PLATFORMS)[number],
           externalId: p.externalId,
-          title: firstLine(p.caption, `${p.platform} video`),
+          title: firstLine(p.caption, `Video ${p.platform}`),
           url: p.url,
           thumbUrl: p.coverUrl,
           views: p.views,
@@ -114,7 +114,7 @@ export async function archiveImport(job: JobRun) {
     }
     return rows.length;
   });
-  await job.setLabel("list", listed ? `Found ${listed} videos on your accounts` : "No videos found on your accounts yet");
+  await job.setLabel("list", listed ? `Am găsit ${listed} video-uri pe conturile tale` : "Încă n-am găsit video-uri pe conturile tale");
 
   // 2. Local copies.
   const pending = await db
@@ -133,10 +133,10 @@ export async function archiveImport(job: JobRun) {
     // Items we won't copy this run never stay "listed" forever: say why.
     for (const item of skipped) {
       const reason = isDemo
-        ? "Simulated archive: only the top clips get a copy. Upload the file to use this one."
+        ? "Arhivă simulată: doar clipurile de top au o copie. Încarcă fișierul ca să-l folosești."
         : item.url
-          ? "Only your top videos are copied automatically. Upload the file to use this one."
-          : "No link to download this video from. Upload the file instead.";
+          ? "Doar video-urile tale de top se copiază automat. Încarcă fișierul ca să-l folosești."
+          : "N-am link de unde să descarc video-ul. Încarcă fișierul.";
       await db.update(archiveItems).set({ status: "failed", failureReason: reason }).where(eq(archiveItems.id, item.id));
     }
     for (const [i, item] of targets.entries()) {
@@ -151,12 +151,12 @@ export async function archiveImport(job: JobRun) {
         ready++;
       } catch (err) {
         console.warn(`[archive.import] ${item.id}: ${(err as Error).message}`);
-        const reason = err instanceof Error && !(err instanceof VideoError) ? err.message : "We couldn't save a copy of this video. Upload the file instead.";
+        const reason = err instanceof Error && !(err instanceof VideoError) ? err.message : "N-am putut salva o copie a video-ului. Încarcă fișierul.";
         await db.update(archiveItems).set({ status: "failed", failureReason: reason }).where(eq(archiveItems.id, item.id));
       }
     }
   });
-  if (targets.length) await job.setLabel("download", `Saved ${ready} of ${targets.length} videos to your archive`);
+  if (targets.length) await job.setLabel("download", `Am salvat ${ready} din ${targets.length} video-uri în arhivă`);
   await job.step("done", async () => undefined);
   await job.done({ listed, ready });
 }

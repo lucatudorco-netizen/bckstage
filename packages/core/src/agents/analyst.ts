@@ -61,15 +61,15 @@ export function guardIdeas(pool: IdeaPool, input: Pick<Parameters<AgentApi["idea
     const pref = input.preferences.find((p) => p.kind === "rejected_format" && itemMatches(p.value, text));
     const banned = bannedFormatsIn(text).find((b) => !pillarAllows(b, input.persona));
     const reason = never
-      ? `On the never-do list: ${never.item}`
+      ? `„${never.item}” nu e pentru tine`
       : pref
-        ? `Rejected before: ${pref.value}`
+        ? `Respins înainte: ${pref.value}`
         : banned
-          ? `${banned.label} aren't part of what the artist posts`
+          ? `${banned.label}: nu e stilul tău`
           : evidence.length === 0
-            ? "No data from the artist's own posts behind it"
+            ? "Nu are în spate date din postările tale"
             : idea.source === "trend" && !matchPillar(idea.format, input.persona)
-              ? "The trend doesn't connect to an existing content pillar"
+              ? "Trendul nu se leagă de ce postezi deja"
               : null;
     if (reason) excluded.push({ title: idea.title, reason });
     else ideas.push({ ...idea, evidence });

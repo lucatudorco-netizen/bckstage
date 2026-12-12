@@ -69,9 +69,9 @@ export function CalendarView({ initialDate }: { initialDate: string | null }) {
               tabIndex={showToday ? 0 : -1}
               className={`flex h-11 items-center px-2 text-body font-medium text-muted active:opacity-60 ${showToday ? "" : "invisible"}`}
             >
-              Today
+              Azi
             </button>
-            <Link href="/timeline/new" aria-label="New plan" className="flex size-11 items-center justify-center rounded-full active:bg-card">
+            <Link href="/timeline/new" aria-label="Plan nou" className="flex size-11 items-center justify-center rounded-full active:bg-card">
               <Plus className="size-7" strokeWidth={2} aria-hidden="true" />
             </Link>
           </div>
@@ -84,10 +84,10 @@ export function CalendarView({ initialDate }: { initialDate: string | null }) {
             {monthTitle(month)}
           </h2>
           <div className="flex">
-            <button type="button" aria-label="Previous month" onClick={() => changeMonth(-1)} className="flex size-11 items-center justify-center rounded-full active:bg-raised">
+            <button type="button" aria-label="Luna trecută" onClick={() => changeMonth(-1)} className="flex size-11 items-center justify-center rounded-full active:bg-raised">
               <ChevronLeft className="size-6" strokeWidth={2.2} aria-hidden="true" />
             </button>
-            <button type="button" aria-label="Next month" onClick={() => changeMonth(1)} className="flex size-11 items-center justify-center rounded-full active:bg-raised">
+            <button type="button" aria-label="Luna viitoare" onClick={() => changeMonth(1)} className="flex size-11 items-center justify-center rounded-full active:bg-raised">
               <ChevronRight className="size-6" strokeWidth={2.2} aria-hidden="true" />
             </button>
           </div>
@@ -97,19 +97,19 @@ export function CalendarView({ initialDate }: { initialDate: string | null }) {
       </section>
 
       {isPending ? (
-        <div className="flex flex-col gap-3" aria-busy="true" aria-label="Loading">
+        <div className="flex flex-col gap-3" aria-busy="true" aria-label="Se încarcă">
           <Skeleton className="h-5 w-40 rounded-full" />
           <Skeleton className="h-[148px]" />
         </div>
       ) : isError ? (
-        <ErrorState message={`${withoutRetryHint(error.message)} Your posts are still scheduled.`} onRetry={() => refetch()} />
+        <ErrorState message={`${withoutRetryHint(error.message)} Postările tale rămân programate.`} onRetry={() => refetch()} />
       ) : data.items.length === 0 ? (
         <EmptyState
-          title={`Nothing planned in ${monthTitle(month).split(" ")[0]}`}
-          body="Make a plan and your posts, release deadlines and key moments land here."
+          title={`Nimic planificat în ${monthTitle(month).split(" ")[0].toLowerCase()}`}
+          body="Fă un plan și îl vezi aici."
           action={
             <ButtonLink href="/timeline/new" size="md" className="px-6">
-              Make a plan
+              Fă un plan
             </ButtonLink>
           }
         />
@@ -134,7 +134,7 @@ function SelectedDay({
   onMove: (plannedPostId: string) => void;
 }) {
   const rel = relativeDay(date);
-  const heading = rel === "Today" || rel === "Tomorrow" || rel === "Yesterday" ? `${rel}, ${shortDate(date)}` : longDate(date);
+  const heading = rel === "Azi" || rel === "Mâine" || rel === "Ieri" ? `${rel}, ${shortDate(date)}` : longDate(date);
   const next = sortItems(allItems.filter((i) => i.date > date)).sort((a, b) => a.date.localeCompare(b.date))[0];
 
   return (
@@ -144,10 +144,10 @@ function SelectedDay({
         <DayAgenda items={items} onMove={onMove} />
       ) : (
         <div className="flex flex-col gap-1 rounded-card bg-card px-4 py-4">
-          <p className="text-subhead text-muted">Nothing on this day</p>
+          <p className="text-subhead text-muted">Nimic în ziua asta</p>
           {next ? (
             <button type="button" onClick={() => onSelect(next.date)} className="-mx-1 flex min-h-11 items-center gap-1 self-start px-1 text-left text-subhead font-semibold active:opacity-60">
-              Next: {next.title}, {relativeDay(next.date)}
+              Urmează: {next.title}, {relativeDay(next.date)}
               <ChevronRight aria-hidden="true" className="size-4 shrink-0" strokeWidth={2.4} />
             </button>
           ) : null}

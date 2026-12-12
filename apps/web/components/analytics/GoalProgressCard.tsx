@@ -16,7 +16,7 @@ export function GoalProgressCard({ goal }: { goal: Goal }) {
           <div className="flex items-baseline gap-2">
             <span className="text-large-title font-bold leading-[1.05] tracking-title tabular-nums">{Math.min(pct, 999)}%</span>
             <span className="text-footnote text-dim tabular-nums">
-              {full(goal.current.value)} of {full(goal.target)}
+              {full(goal.current.value)} din {full(goal.target)}
             </span>
           </div>
           <ProgressBar value={pct} label={`${goal.title}: ${pct}%`} />
@@ -24,7 +24,7 @@ export function GoalProgressCard({ goal }: { goal: Goal }) {
         </>
       ) : (
         <p className="text-subhead text-muted">
-          We don&apos;t have the current number for this goal yet, so we can&apos;t show progress. Target: {full(goal.target)}.
+          Nu avem încă cifra de acum, deci nu putem arăta progresul. Ținta: {full(goal.target)}.
         </p>
       )}
     </Card>
@@ -33,8 +33,8 @@ export function GoalProgressCard({ goal }: { goal: Goal }) {
 
 function GoalStatus({ goal }: { goal: Goal }) {
   if (goal.status === "achieved")
-    return <span className="flex shrink-0 items-center gap-1.5 text-footnote text-muted"><Dot tone="ok" />Reached</span>;
+    return <span className="flex shrink-0 items-center gap-1.5 text-footnote text-muted"><Dot tone="ok" />Atins</span>;
   if (goal.status === "missed")
-    return <span className="flex shrink-0 items-center gap-1.5 text-footnote text-muted"><Dot tone="bad" />Missed</span>;
-  return <span className="shrink-0 text-footnote text-dim">by {shortDate(goal.deadline)}</span>;
+    return <span className="flex shrink-0 items-center gap-1.5 text-footnote text-muted"><Dot tone="bad" />Ratat</span>;
+  return <span className="shrink-0 text-footnote text-dim">până pe {shortDate(goal.deadline)}</span>;
 }

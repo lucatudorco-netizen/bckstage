@@ -14,7 +14,8 @@ import { demoId } from "../lib/demo-id";
 import type { JobRun } from "../jobs/run";
 import { crossedThreshold, formatCount, releaseAnniversaries } from "../rules/keyMoments";
 import { getAnalytics } from "../services/analytics";
-import { metricLabel, platformName } from "../services/metrics";
+import { metricLabel, metricNoun, platformName } from "../services/metrics";
+import { formatName, vsUsual } from "../agents/refs";
 import { notify } from "../services/notify";
 import { buildArtistStats } from "./artistStats";
 import { latestPersonaRow, trendsFor } from "./common";
@@ -33,16 +34,20 @@ async function detectKeyMoments(artistId: string, today: string) {
     const crossed = crossedThreshold(rows.map((r) => ({ date: todayIn(undefined, r.capturedAt), value: r.value })));
     if (!crossed) continue;
     const r = rows[0]!;
-    const label = metricLabel(r.platform, r.metric, r.subject);
-    const title = r.subject ? `${r.subject} passed ${formatCount(crossed.threshold)} ${r.metric}` : `Passed ${formatCount(crossed.threshold)} ${label.replace(platformName(r.platform), "").trim()} on ${platformName(r.platform)}`;
+    const noun = metricNoun(r.metric);
+    const title = r.subject
+      ? `${r.subject} a trecut de ${formatCount(crossed.threshold)} ${noun}`
+      : r.metric === "monthly_listeners"
+        ? `Ai trecut de ${formatCount(crossed.threshold)} ${noun}`
+        : `Ai trecut de ${formatCount(crossed.threshold)} ${noun} pe ${platformName(r.platform)}`;
     const id = demoId(`moment/${artistId}/${key}/${crossed.threshold}`);
     const inserted = await db
       .insert(plannedPosts)
-      .values({ id, artistId, date: crossed.date, title, why: "A good moment to thank the people who got you here.", kind: "key_moment", status: "approved" })
+      .values({ id, artistId, date: crossed.date, title, why: "Bun moment să le mulțumești celor care te-au adus aici.", kind: "key_moment", status: "approved" })
       .onConflictDoNothing()
       .returning({ id: plannedPosts.id });
     if (inserted.length) {
-      await notify({ artistId, type: "milestone", title, body: "Thank the fans while it's hot.", deepLink: "/analytics", dedupeKey: `milestone:${id}` });
+      await notify({ artistId, type: "milestone", title, body: "Mulțumește-le fanilor cât e proaspăt.", deepLink: "/analytics", dedupeKey: `milestone:${id}` });
     }
   }
   const rel = await db.select().from(releases).where(eq(releases.artistId, artistId));
@@ -53,8 +58,8 @@ async function detectKeyMoments(artistId: string, today: string) {
         id: demoId(`anniversary/${artistId}/${a.title}/${a.years}`),
         artistId,
         date: a.date,
-        title: `“${a.title}” turns ${a.years}`,
-        why: "A release anniversary is a natural reason to play it again.",
+        title: `„${a.title}” împlinește ${a.years === 1 ? "un an" : `${a.years} ani`}`,
+        why: "Aniversarea lansării e un motiv bun s-o cânți din nou.",
         kind: "key_moment",
         status: "approved",
       })
@@ -85,8 +90,8 @@ export async function insightsFor(artistId: string, today: string) {
   const [goalPlatform, goalMetric] = (goal?.metric ?? ":").split(":");
   const goalCurrent = goal ? stats.metrics.find((m) => m.platform === goalPlatform && m.metric === goalMetric && (m.subject ?? null) === (goal.subject ?? null)) : undefined;
   const refs: DataRef[] = [
-    ...stats.formats.slice(0, 2).map((f) => ({ type: "metric" as const, id: `${artistId}:format:${f.format}`, label: `${f.format.replace(/_/g, " ")}: ${f.medianMultiple.toFixed(1)}× your median views` })),
-    ...stats.metrics.slice(0, 3).map((m) => ({ type: "metric" as const, id: `${artistId}:${m.metric}${m.subject ? `:${m.subject}` : ""}`, label: `${metricLabel(m.platform as never, m.metric, m.subject)}: ${Math.round(m.value).toLocaleString("en-US")}` })),
+    ...stats.formats.slice(0, 2).map((f) => ({ type: "metric" as const, id: `${artistId}:format:${f.format}`, label: `${formatName(f.format)}: ${vsUsual(f.medianMultiple)}` })),
+    ...stats.metrics.slice(0, 3).map((m) => ({ type: "metric" as const, id: `${artistId}:${m.metric}${m.subject ? `:${m.subject}` : ""}`, label: `${metricLabel(m.platform as never, m.metric, m.subject)}: ${Math.round(m.value).toLocaleString("ro-RO")}` })),
   ];
   const t = todayRows[0];
   const missed = missedRows[0];

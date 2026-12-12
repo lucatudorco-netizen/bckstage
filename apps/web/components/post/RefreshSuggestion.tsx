@@ -21,28 +21,28 @@ export function RefreshSuggestion({ post }: { post: PlannedPost }) {
   const use = () =>
     attach.mutate(
       { postId: post.id, mediaId },
-      { onSuccess: () => toast({ text: "Clip added. Write the caption, then publish." }), onError: (e) => toast({ text: e.message }) },
+      { onSuccess: () => toast({ text: "Clip adăugat. Scrie caption-ul, apoi publică." }), onError: (e) => toast({ text: e.message }) },
     );
 
   return (
-    <section aria-label="A clip from your archive" className="flex gap-3 rounded-card bg-card p-3">
+    <section aria-label="Un clip din arhiva ta" className="flex gap-3 rounded-card bg-card p-3">
       <video
         src={`${api.mediaUrl(mediaId)}#t=0.1`}
         playsInline
         controls
         preload="metadata"
-        aria-label="Suggested clip"
+        aria-label="Clip propus"
         className="aspect-[9/16] w-24 shrink-0 rounded-inner bg-raised object-cover"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 py-1">
-        <p className="text-subhead font-semibold text-pretty">No time to film? I cut a clip from your archive.</p>
+        <p className="text-subhead font-semibold text-pretty">N-ai timp să filmezi? Ți-am tăiat un clip din arhivă.</p>
         {clip?.description ? <p className="line-clamp-3 text-footnote text-muted">{clip.description}</p> : null}
         <div className="mt-auto flex items-center gap-2 pt-1">
           <Button size="sm" variant="secondary" onClick={use} disabled={attach.isPending}>
-            {attach.isPending ? "Adding…" : "Use it"}
+            {attach.isPending ? "Se adaugă…" : "Folosește-l"}
           </Button>
           <Link href={`/tools/refresh?post=${post.id}`} className="flex h-11 items-center px-2 text-footnote text-muted">
-            More options
+            Alte opțiuni
           </Link>
         </div>
       </div>

@@ -19,17 +19,17 @@ export default function ToolsPage() {
 
   return (
     <Screen tabs>
-      <LargeTitle title="Tools" />
+      <LargeTitle title="Unelte" />
 
       <div className="flex flex-col gap-2">
         <ToolCard
           href="/tools/cover"
           icon={ImageIcon}
-          title="Album cover"
-          body={covers ? `Make a cover with AI. ${covers} in your library.` : "Make a cover for your release with AI."}
+          title="Copertă"
+          body={covers ? `Fă o copertă cu AI. Ai ${covers} în bibliotecă.` : "Fă o copertă pentru lansare cu AI."}
         />
-        <ToolCard onClick={() => setPicking(true)} icon={Scissors} title="Edit a clip" body="Trim, crop to 9:16 and add text." />
-        <ToolCard href="/tools/refresh" icon={Clapperboard} title="Clips from your videos" body="New clips cut from your old videos." />
+        <ToolCard onClick={() => setPicking(true)} icon={Scissors} title="Editează un clip" body="Taie, încadrează 9:16, pune text." />
+        <ToolCard href="/tools/refresh" icon={Clapperboard} title="Clipuri din video-urile tale" body="Clipuri noi din video-urile vechi." />
       </div>
 
       <Library onCover={setCover} onUpload={() => setPicking(true)} />
@@ -66,10 +66,10 @@ function ToolCard({ icon: Icon, title, body, href, onClick }: ToolCardProps) {
 
 type Filter = "all" | "videos" | "archive" | "covers";
 const FILTERS: { value: Filter; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: "videos", label: "Your clips" },
-  { value: "archive", label: "Your videos" },
-  { value: "covers", label: "Covers" },
+  { value: "all", label: "Toate" },
+  { value: "videos", label: "Clipuri" },
+  { value: "archive", label: "Video-uri" },
+  { value: "covers", label: "Coperți" },
 ];
 
 const matches = (m: Media, f: Filter) =>
@@ -85,8 +85,8 @@ function Library({ onCover, onUpload }: { onCover: (m: Media) => void; onUpload:
   return (
     <section aria-labelledby="library" className="flex flex-col gap-3 pt-4">
       <div className="flex items-baseline justify-between">
-        <h2 id="library" className="text-title3 font-semibold tracking-sub">Your library</h2>
-        {all.length ? <span className="text-footnote text-dim tabular-nums">{all.length} {all.length === 1 ? "file" : "files"}</span> : null}
+        <h2 id="library" className="text-title3 font-semibold tracking-sub">Biblioteca ta</h2>
+        {all.length ? <span className="text-footnote text-dim tabular-nums">{all.length} {all.length === 1 ? "fișier" : all.length % 100 > 0 && all.length % 100 < 20 ? "fișiere" : "de fișiere"}</span> : null}
       </div>
 
       {present.length > 2 ? (
@@ -100,7 +100,7 @@ function Library({ onCover, onUpload }: { onCover: (m: Media) => void; onUpload:
       ) : null}
 
       {media.isPending ? (
-        <div className="grid grid-cols-3 gap-2" aria-busy="true" aria-label="Loading your library">
+        <div className="grid grid-cols-3 gap-2" aria-busy="true" aria-label="Se încarcă biblioteca">
           {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="aspect-square rounded-inner" />)}
         </div>
       ) : media.error ? (
@@ -108,11 +108,11 @@ function Library({ onCover, onUpload }: { onCover: (m: Media) => void; onUpload:
       ) : all.length === 0 ? (
         <EmptyState
           className="py-6"
-          title="Nothing here yet"
-          body="Your videos, clips and covers show up here."
+          title="Nimic aici încă"
+          body="Aici apar video-urile, clipurile și coperțile tale."
           action={
             <button type="button" onClick={onUpload} className="h-11 rounded-full bg-raised px-5 text-subhead font-semibold active:scale-[0.97]">
-              Upload a video
+              Încarcă un video
             </button>
           }
         />

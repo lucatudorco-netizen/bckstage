@@ -284,7 +284,7 @@ export type Consistency = z.infer<typeof Consistency>;
 /** One-step login for the demo: signs in, or creates the account if the email is new (additive). */
 export const LoginRequest = z.object({
   email: z.email().max(200),
-  password: z.string().min(8, "Use at least 8 characters.").max(128),
+  password: z.string().min(8, "Folosește cel puțin 8 caractere.").max(128),
 });
 export type LoginRequest = z.infer<typeof LoginRequest>;
 export const LoginResponse = z.object({ created: z.boolean(), redirectTo: z.string() });

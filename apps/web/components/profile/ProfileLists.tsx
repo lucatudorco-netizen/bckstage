@@ -12,7 +12,7 @@ export function AccountsGroup({ accounts }: { accounts: SocialAccount[] }) {
   const [editing, setEditing] = useState<Platform | null>(null);
   return (
     <>
-    <ListGroup header="Connected accounts" footer="Connect an account to publish in one tap.">
+    <ListGroup header="Conturi conectate">
       {PLATFORM_ORDER.map((platform) => {
         const account = accounts.find((a) => a.platform === platform) ?? null;
         return (
@@ -33,31 +33,31 @@ export function AccountsGroup({ accounts }: { accounts: SocialAccount[] }) {
 }
 
 function AccountStatus({ account, spotify }: { account: SocialAccount | null; spotify: boolean }) {
-  if (!account) return <span>{spotify ? "Add link" : "Not added"}</span>;
-  if (spotify && account.handle) return <span className="flex items-center gap-1.5"><Dot tone="ok" />Linked</span>;
-  if (account.status === "error") return <span className="flex items-center gap-1.5"><Dot tone="bad" />Needs attention</span>;
-  if (account.status === "pending") return <span>Connecting</span>;
-  if (account.status === "disconnected") return <span>Disconnected</span>;
-  if (account.connection === "manual") return <span>Handle only</span>;
-  return <span className="flex items-center gap-1.5"><Dot tone="ok" />Connected</span>;
+  if (!account) return <span>{spotify ? "Adaugă link" : "Neadăugat"}</span>;
+  if (spotify && account.handle) return <span className="flex items-center gap-1.5"><Dot tone="ok" />Adăugat</span>;
+  if (account.status === "error") return <span className="flex items-center gap-1.5"><Dot tone="bad" />Verifică</span>;
+  if (account.status === "pending") return <span>Se conectează</span>;
+  if (account.status === "disconnected") return <span>Deconectat</span>;
+  if (account.connection === "manual") return <span>Doar public</span>;
+  return <span className="flex items-center gap-1.5"><Dot tone="ok" />Conectat</span>;
 }
 
 const formatHandle = (platform: Platform, handle: string) =>
-  platform === "spotify" ? (/^(https?:|spotify:)/.test(handle) ? "Artist profile" : handle) : handle.startsWith("@") ? handle : `@${handle}`;
+  platform === "spotify" ? (/^(https?:|spotify:)/.test(handle) ? "Profil de artist" : handle) : handle.startsWith("@") ? handle : `@${handle}`;
 
 /** What we can't see yet, why it matters and how to fix it. */
 export function DataGapsGroup({ gaps, accounts }: { gaps: DataGap[]; accounts: SocialAccount[] }) {
   const [editing, setEditing] = useState<Platform | null>(null);
   if (gaps.length === 0) {
     return (
-      <ListGroup header="Missing data">
-        <ListRow title="Nothing missing" subtitle="We have what we need for your plan and numbers." />
+      <ListGroup header="Date lipsă">
+        <ListRow title="Nu lipsește nimic" />
       </ListGroup>
     );
   }
   return (
     <>
-    <ListGroup header="Missing data">
+    <ListGroup header="Date lipsă">
       {gaps.map((gap) => (
         <ListRow
           key={gap.what}
@@ -87,11 +87,11 @@ function platformIn(text: string): Platform | null {
 export function LearnedGroup({ preferences }: { preferences: Preference[] }) {
   return (
     <ListGroup
-      header="What I've learned about you"
-      footer={preferences.length === 0 ? "When you turn down a post idea, I note why and stop suggesting it." : "I won't suggest these again."}
+      header="Ce am învățat despre tine"
+      footer={preferences.length === 0 ? undefined : "Nu ți le mai propun."}
     >
       {preferences.length === 0 ? (
-        <ListRow title="Nothing yet" subtitle="Your rejections teach me what isn't you." />
+        <ListRow title="Nimic încă" subtitle="Când refuzi o idee, rețin de ce și n-o mai propun." />
       ) : (
         preferences.map((p) => <ListRow key={p.id} title={preferenceTitle(p)} subtitle={learnedFrom(p)} />)
       )}
@@ -100,15 +100,17 @@ export function LearnedGroup({ preferences }: { preferences: Preference[] }) {
 }
 
 function preferenceTitle(p: Preference) {
-  if (p.kind === "rejected_format") return `You don't do: ${lowerFirst(p.value)}`;
-  if (p.kind === "liked_format") return `You like: ${lowerFirst(p.value)}`;
+  if (p.kind === "rejected_format") return `Nu faci: ${lowerFirst(p.value)}`;
+  if (p.kind === "liked_format") return `Îți place: ${lowerFirst(p.value)}`;
   return p.value;
 }
 
 function learnedFrom(p: Preference) {
-  if (p.learnedFrom <= 0) return "From your answers";
+  if (p.learnedFrom <= 0) return "Din răspunsurile tale";
   const n = p.learnedFrom;
-  return p.kind === "rejected_format" ? `Learned from ${n} ${n === 1 ? "rejection" : "rejections"}` : `Learned from ${n} ${n === 1 ? "decision" : "decisions"}`;
+  // Romanian puts "de" before plural nouns from 20 up: "20 de refuzuri".
+  const de = n % 100 >= 20 || (n >= 100 && n % 100 === 0) ? "de " : "";
+  return p.kind === "rejected_format" ? `Din ${n} ${n === 1 ? "refuz" : `${de}refuzuri`}` : `Din ${n} ${n === 1 ? "decizie" : `${de}decizii`}`;
 }
 
 const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);

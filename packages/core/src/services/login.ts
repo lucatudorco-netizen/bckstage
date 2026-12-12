@@ -29,6 +29,16 @@ async function nextScreen(userId: string) {
   return "/onboarding/connect";
 }
 
+/** Better Auth's signup errors are English: the user reads a Romanian one. */
+function signupMessage(raw: string | undefined): string {
+  const m = raw ?? "";
+  if (/password.*short/i.test(m)) return "Parola e prea scurtă.";
+  if (/password.*long/i.test(m)) return "Parola e prea lungă.";
+  if (/exist/i.test(m)) return "Există deja un cont cu emailul ăsta.";
+  if (/email/i.test(m)) return "Emailul nu pare corect.";
+  return "N-am putut face contul.";
+}
+
 export async function emailLogin(body: LoginRequest): Promise<{ headers: Headers; response: LoginResponse }> {
   const email = body.email.trim().toLowerCase();
   const [existing] = await db.select({ id: user.id }).from(user).where(eq(user.email, email));
@@ -44,8 +54,8 @@ export async function emailLogin(body: LoginRequest): Promise<{ headers: Headers
     return { headers, response: { created: true, redirectTo: await nextScreen(response.user.id) } };
   } catch (err) {
     if (err instanceof APIError) {
-      if (existing) throw new ServiceError(401, "wrong_password", "That password doesn't match this email.");
-      throw new ServiceError(400, "signup_failed", err.message || "We couldn't create the account.");
+      if (existing) throw new ServiceError(401, "wrong_password", "Parola nu se potrivește cu emailul.");
+      throw new ServiceError(400, "signup_failed", signupMessage(err.message));
     }
     throw err;
   }

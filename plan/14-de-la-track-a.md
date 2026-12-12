@@ -83,3 +83,13 @@ Cont live pe bck.atlas-scales.ro, artist `6fb4bdab-1931-46ba-b4ce-e5a316ceb639`.
 Măsurat live, pe un cont nou cu handle-urile lui 6teenmolly: onboarding **5 s** (din cache), întrebările planului la **6 s**, plan gata la **~40 s** după răspunsuri (înainte ~4 min); sfatul zilei apare la câteva secunde după onboarding; Best songs: 5 piese.
 
 **De reparat, important pentru review-ul din demo:** când criticul respinge o postare pentru o greșeală de fapt (dată, cifră) și planner-ul o corectează păstrând **același titlu și slot**, ambele rânduri ajung în timeline: vechea versiune ca `rejected_by_critic` și cea corectată ca `pending_artist`. În UI apare aceeași idee și în plan, și la „Ideas your manager cut”. Exemplu: timeline `<vezi ultimul plan al contului jury-test>`, cu „Second verse snippet”, „Hook snippet as the countdown” și „OUT NOW on release day”. Propunere: în `timelineGenerate.ts` (pasul critic), o respingere care primește un înlocuitor cu același titlu sau slot nu se mai salvează ca `rejected_by_critic` (e o corectură, nu o idee tăiată). La „cut” rămân doar ideile chiar scoase, ideal cele care încalcă formatele artistului.
+
+## De la Dennis către Track A (12 dec, noaptea): aplicația e acum în română
+
+Tot ce vede utilizatorul e în română: ecranele, textele de la server, notificările, datele demo (fixtures) și răspunsurile AI-ului (regula 8 din `agents/prompts.ts`). Am scurtat textele și acolo unde erau prea lungi. **Ghidul e în `plan/20-limba-romana.md`**: ton, glosar, ce rămâne în engleză. `CLAUDE.md` spune acum că UI-ul e în română.
+
+**Ce înseamnă pentru demo:**
+- Ecranele comune pe care le folosește modul demo (review, postare, Azi etc.) apar acum în română. Fișierele tale din `apps/web/app/demo/**` și `apps/web/components/demo/**` **nu le-am atins**: textele noi de acolo scrie-le tot în română, după glosar.
+- Datele demo din baza ta locală rămân în engleză până le regenerezi: `/dev?scenario=label` resetează toți artiștii demo din fixtures.
+- Răspunsurile din onboarding (obiective, „nu fac niciodată”) se trimit încă la server cu valori în engleză și se afișează în română, ca să meargă filtrele criticului.
+- Câteva denumiri noi: tab-urile sunt Azi / Calendar / Unelte / Statistici / Profil, „Your rider” e „Profilul tău de artist”, aprobarea e „Aprobă” / „Nu”.

@@ -32,8 +32,8 @@ export function MediaPreview({ media, className, onDuration }: { media: Media; c
 export function MediaTile({ media, href, onClick, className }: { media: Media; href?: string; onClick?: () => void; className?: string }) {
   const [probed, setProbed] = useState<number | null>(null);
   const sec = media.durationSec ?? probed;
-  const kind = media.kind === "cover" || media.aiGenerated ? "AI cover" : KIND_LABEL[media.kind];
-  const label = `${kind}${media.aiGenerated || media.kind === "cover" ? ", AI-generated" : ""}${sec ? `, ${duration(sec)}` : ""}`;
+  const kind = media.kind === "cover" || media.aiGenerated ? "Copertă AI" : KIND_LABEL[media.kind];
+  const label = `${kind}${media.aiGenerated || media.kind === "cover" ? ", făcută cu AI" : ""}${sec ? `, ${duration(sec)}` : ""}`;
   const inner = (
     <>
       <MediaPreview media={media} onDuration={(d) => Number.isFinite(d) && setProbed(d)} />
@@ -44,9 +44,9 @@ export function MediaTile({ media, href, onClick, className }: { media: Media; h
     </>
   );
   const cls = cn("relative block aspect-square overflow-hidden rounded-inner bg-card transition-transform active:scale-[0.97]", className);
-  if (href) return <Link href={href} aria-label={`Edit ${label}`} className={cls}>{inner}</Link>;
+  if (href) return <Link href={href} aria-label={`Editează: ${label}`} className={cls}>{inner}</Link>;
   return (
-    <button type="button" aria-label={`View ${label}`} onClick={onClick} className={cls}>
+    <button type="button" aria-label={`Vezi: ${label}`} onClick={onClick} className={cls}>
       {inner}
     </button>
   );

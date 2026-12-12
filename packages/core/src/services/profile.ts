@@ -16,8 +16,8 @@ import { toArtistSummary, toSocialAccount } from "./mappers";
 /** A new account has everything missing: say so instead of "nothing missing". */
 function gapsBeforeRider(hasAccounts: boolean): Profile["dataGaps"] {
   const gaps: Profile["dataGaps"] = [];
-  if (!hasAccounts) gaps.push({ what: "Your social accounts", impact: "We can't read what you post yet", fix: "Connect TikTok, Instagram or YouTube" });
-  gaps.push({ what: "Your rider", impact: "We haven't read your posts yet, so we can't plan for you", fix: "Finish onboarding and we'll write it from your posts" });
+  if (!hasAccounts) gaps.push({ what: "Conturile tale", impact: "Încă nu putem citi ce postezi", fix: "Conectează TikTok, Instagram sau YouTube" });
+  gaps.push({ what: "Profilul tău de artist", impact: "Încă nu ți-am citit postările, deci nu putem face planul", fix: "Termină pașii de început și îl scriem din postările tale" });
   return gaps;
 }
 
@@ -41,7 +41,7 @@ export async function getProfile(artistId: string): Promise<Profile> {
 /** The artist edits the rider: saved as a new persona version (history kept). */
 export async function patchProfile(artistId: string, patch: ProfilePatch): Promise<Profile> {
   const current = await latestPersona(artistId);
-  if (!current) throw conflict("no_persona", "Your rider isn't ready yet. Finish the analysis first.");
+  if (!current) throw conflict("no_persona", "Profilul tău de artist nu e gata. Termină întâi analiza.");
   const sheet: PersonaSheet = { ...current.sheet, ...patch.persona };
   await db.insert(personas).values({ artistId, version: current.version + 1, sheet, dataGaps: sheet.dataGaps });
   return getProfile(artistId);

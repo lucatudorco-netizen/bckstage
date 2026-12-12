@@ -30,7 +30,7 @@ function AgendaRow({ item, onMove }: { item: CalendarItem; onMove?: (plannedPost
   const body = (
     <>
       <span className="flex w-12 shrink-0 flex-col items-start gap-1.5 pt-0.5">
-        <span className="text-footnote font-semibold tabular-nums">{item.time ?? "All day"}</span>
+        <span className="text-footnote font-semibold tabular-nums">{item.time ?? "Toată ziua"}</span>
         <Marker kind={kind} className="scale-150 ml-0.5" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
@@ -59,7 +59,7 @@ function AgendaRow({ item, onMove }: { item: CalendarItem; onMove?: (plannedPost
             onClick={() => onMove(plannedPostId)}
             className="h-11 rounded-full bg-raised px-4 text-subhead font-semibold transition-transform active:scale-[0.96]"
           >
-            Move to tomorrow
+            Mută pe mâine
           </button>
         </div>
       ) : null}
@@ -82,17 +82,17 @@ function PostPlatforms({ id }: { id: string }) {
 }
 
 const STATUS_WORD: Partial<Record<NonNullable<CalendarItem["status"]>, string>> = {
-  posted: "Posted",
-  publishing: "Publishing",
-  media_ready: "Ready to publish",
-  approved: "Planned",
-  pending_artist: "Needs your approval",
-  proposed: "Idea",
-  missed: "Missed",
+  posted: "Publicat",
+  publishing: "Se publică",
+  media_ready: "Gata de publicat",
+  approved: "Planificat",
+  pending_artist: "Așteaptă aprobarea ta",
+  proposed: "Idee",
+  missed: "Ratat",
 };
 
 function KindLabel({ item }: { item: CalendarItem }) {
-  if (item.kind === "deadline") return <Pill className="mt-0.5 border border-line bg-transparent text-fg">Deadline</Pill>;
+  if (item.kind === "deadline") return <Pill className="mt-0.5 border border-line bg-transparent text-fg">Termen</Pill>;
   if (item.kind === "key_moment") return <Pill className="mt-0.5 border border-line bg-transparent text-fg">Moment</Pill>;
   const word = item.status ? STATUS_WORD[item.status] : null;
   if (!word) return null;

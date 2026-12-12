@@ -11,7 +11,7 @@ import { toCalendarItem } from "./mappers";
 const ON_CALENDAR = ["approved", "media_ready", "publishing", "posted", "missed"] as const;
 
 export async function getCalendar(artistId: string, from: string, to: string): Promise<CalendarItem[]> {
-  if (from > to) throw badRequest("bad_range", "The start date must be before the end date.");
+  if (from > to) throw badRequest("bad_range", "Data de început trebuie să fie înainte de final.");
   const artist = await getArtist(artistId);
   const today = todayIn(artist.timezone);
   const rows = await db
@@ -26,12 +26,12 @@ export async function getCalendar(artistId: string, from: string, to: string): P
 export async function reschedule(artistId: string, id: string, date: string): Promise<PlannedPost> {
   const row = await getPlannedPostRow(artistId, id);
   const artist = await getArtist(artistId);
-  if (row.kind !== "content") throw conflict("not_movable", "Only posts can be moved.");
-  if (["posted", "publishing"].includes(row.status)) throw conflict("already_posted", "This post already went out.");
+  if (row.kind !== "content") throw conflict("not_movable", "Doar postările se pot muta.");
+  if (["posted", "publishing"].includes(row.status)) throw conflict("already_posted", "Postarea a fost deja publicată.");
   const today = todayIn(artist.timezone);
   // Undo: moving back to the day it had before the last move is allowed even if that day has passed.
   const isUndo = row.rescheduledFrom !== null && date === row.rescheduledFrom;
-  if (date < today && !isUndo) throw badRequest("past_date", "Pick today or a later day.");
+  if (date < today && !isUndo) throw badRequest("past_date", "Alege azi sau o zi de după.");
   const movable = row.status === "missed" || row.status === "approved";
   const status = movable ? (date < today ? "missed" : "approved") : row.status;
   await db

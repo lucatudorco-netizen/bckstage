@@ -16,13 +16,13 @@ export async function coverGenerate(job: JobRun) {
   const { releaseId, mood } = job.input<{ releaseId: string; mood: string[] }>();
   const artistId = job.row.artistId!;
   const [release] = await db.select().from(releases).where(and(eq(releases.id, releaseId), eq(releases.artistId, artistId)));
-  if (!release) throw new JobFailure("no_release", "We couldn't find this release.");
+  if (!release) throw new JobFailure("no_release", "N-am găsit lansarea.");
   const persona = await latestPersonaRow(artistId);
 
   const prompts = await job.step("brief", async () =>
     (await agents.coverPrompts({ artistId }, { persona: persona?.sheet ?? null, release: { title: release.title }, mood })).prompts.slice(0, 4),
   );
-  if (!prompts?.length) throw new JobFailure("no_prompts", "We couldn't turn your mood into a brief.");
+  if (!prompts?.length) throw new JobFailure("no_prompts", "N-am putut transforma starea ta într-un brief.");
 
   const ids: string[] = [];
   await job.step("render", async () => {
@@ -47,7 +47,7 @@ export async function coverGenerate(job: JobRun) {
       if (!saved) console.warn(`[cover.generate] no generator produced cover ${i + 1}`);
     }
   });
-  if (!ids.length) throw new JobFailure("no_covers", "We couldn't paint the covers. Try again in a moment.");
+  if (!ids.length) throw new JobFailure("no_covers", "N-am putut face copertele. Încearcă din nou.");
   await job.step("save", async () => undefined);
   await job.done({ mediaIds: ids });
 }

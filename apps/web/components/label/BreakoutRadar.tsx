@@ -22,19 +22,19 @@ export function BreakoutRadar({ roster }: { roster: Roster }) {
         <h2 id="radar-title" className="text-title3 font-semibold tracking-sub">
           Breakout Radar
         </h2>
-        <p className="text-footnote text-muted text-pretty">Artists whose growth sped up this week compared with their usual pace.</p>
+        <p className="text-footnote text-muted text-pretty">Cine crește mai repede ca de obicei săptămâna asta.</p>
       </div>
 
       {rows.length === 0 ? (
         <p className="rounded-card bg-card px-4 py-5 text-subhead text-muted text-pretty">
-          Nobody is breaking out this week. Everyone on the roster is growing at their usual pace.
+          Săptămâna asta toți cresc în ritmul lor obișnuit.
         </p>
       ) : (
         <>
           <ol className="overflow-hidden rounded-card bg-card [&>*+*]:border-t [&>*+*]:border-raised">
             {rows.map(({ entry, stat }, i) => {
               const metric = stat?.metric ?? null;
-              const label = stat?.label ?? "Followers";
+              const label = stat?.label ?? "Urmăritori";
               const delta = metric ? deltaPct(metric.delta7d) : null;
               return (
                 <li key={entry.artist.id}>
@@ -44,7 +44,7 @@ export function BreakoutRadar({ roster }: { roster: Roster }) {
                     </span>
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="truncate text-body font-semibold">{entry.artist.name}</span>
-                      <span className="text-subhead tabular-nums">{accelerationLabel(entry.acceleration)} faster than usual</span>
+                      <span className="text-subhead tabular-nums">{accelerationLabel(entry.acceleration)} mai repede ca de obicei</span>
                       {metric ? (
                         <span className="truncate text-footnote text-dim tabular-nums">
                           {label} {compact(metric.value)}
@@ -55,18 +55,18 @@ export function BreakoutRadar({ roster }: { roster: Roster }) {
                           ) : null}
                         </span>
                       ) : (
-                        <span className="text-footnote text-dim">{stat?.missingMessage ?? `We don't have ${label.toLowerCase()} yet`}</span>
+                        <span className="text-footnote text-dim">{stat?.missingMessage ?? `Nu avem încă ${label.toLowerCase()}`}</span>
                       )}
                       {metric && !shared ? <SourceBadge source={metric.source} capturedAt={metric.capturedAt} className="pt-0.5" /> : null}
                     </div>
-                    <Sparkline points={entry.series} label={`${entry.artist.name}, ${label.toLowerCase()} over 30 days`} width={80} />
+                    <Sparkline points={entry.series} label={`${entry.artist.name}, ${label.toLowerCase()} în 30 de zile`} width={80} />
                   </Link>
                 </li>
               );
             })}
           </ol>
           <p className="px-1 text-caption text-dim text-pretty">
-            This week compared with the last 30 days; the white end of each line is this week.{shared ? ` ${sourceLine(shared)}.` : ""}
+            Partea albă a liniei e săptămâna asta.{shared ? ` ${sourceLine(shared)}.` : ""}
           </p>
         </>
       )}

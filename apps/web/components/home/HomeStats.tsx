@@ -17,7 +17,7 @@ export function GoalCard({ goal }: { goal: Goal }) {
   const current = goal.current;
   const pct = current && goal.target > 0 ? Math.min(100, (current.value / goal.target) * 100) : null;
   return (
-    <section aria-label="Goal" className="flex flex-col gap-2.5 rounded-card bg-card p-4">
+    <section aria-label="Obiectiv" className="flex flex-col gap-2.5 rounded-card bg-card p-4">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="min-w-0 text-subhead font-semibold text-pretty">{goal.title}</h2>
         <GoalDeadline goal={goal} />
@@ -27,10 +27,10 @@ export function GoalCard({ goal }: { goal: Goal }) {
           <div className="flex items-baseline gap-2">
             <span className="text-large-title font-bold leading-[1.05] tracking-title tabular-nums">{Math.floor(pct)}%</span>
             <span className="text-footnote text-dim tabular-nums">
-              {full(current.value)} of {full(goal.target)}
+              {full(current.value)} din {full(goal.target)}
             </span>
           </div>
-          <ProgressBar value={pct} label="Goal progress" />
+          <ProgressBar value={pct} label="Cât ai avansat spre obiectiv" />
         </>
       ) : (
         <p className="text-subhead text-muted">{missingGoalMessage(goal)}</p>
@@ -40,18 +40,18 @@ export function GoalCard({ goal }: { goal: Goal }) {
 }
 
 function GoalDeadline({ goal }: { goal: Goal }) {
-  if (goal.status === "achieved") return <span className="shrink-0 text-footnote font-semibold text-ok">Reached</span>;
-  if (goal.status === "missed") return <span className="shrink-0 text-footnote text-bad">Missed {shortDate(goal.deadline)}</span>;
-  return <span className="shrink-0 text-footnote text-dim">by {shortDate(goal.deadline)}</span>;
+  if (goal.status === "achieved") return <span className="shrink-0 text-footnote font-semibold text-ok">Atins</span>;
+  if (goal.status === "missed") return <span className="shrink-0 text-footnote text-bad">Ratat pe {shortDate(goal.deadline)}</span>;
+  return <span className="shrink-0 text-footnote text-dim">până pe {shortDate(goal.deadline)}</span>;
 }
 
 const METRIC_WORD: Record<string, string> = {
-  streams: "streams",
-  monthly_listeners: "monthly listeners",
-  followers: "followers",
-  views: "views",
-  views_7d: "weekly views",
-  saves: "saves",
+  streams: "stream-urile",
+  monthly_listeners: "ascultătorii lunari",
+  followers: "urmăritorii",
+  views: "vizualizările",
+  views_7d: "vizualizările din ultima săptămână",
+  saves: "salvările",
 };
 const PLATFORM_WORD: Record<string, string> = { spotify: "Spotify", tiktok: "TikTok", instagram: "Instagram", youtube: "YouTube", facebook: "Facebook" };
 
@@ -60,8 +60,8 @@ function missingGoalMessage(goal: Goal): string {
   const [platform, metric = platform] = goal.metric.split(":");
   const what = METRIC_WORD[metric] ?? metric.replaceAll("_", " ");
   const where = PLATFORM_WORD[platform];
-  const subject = goal.subject ? `for ${goal.subject}` : where ? `from ${where}` : "";
-  return `We don't have ${what} ${subject} yet, so we can't show progress.`.replace(/\s+/g, " ");
+  const subject = goal.subject ? `pentru ${goal.subject}` : where ? `de pe ${where}` : "";
+  return `Încă nu avem ${what} ${subject}, deci nu putem arăta progresul.`.replace(/\s+/g, " ");
 }
 
 /** One source line for every number on the screen, deduplicated. */

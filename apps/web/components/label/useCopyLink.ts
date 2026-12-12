@@ -12,11 +12,11 @@ export function useCopyLink() {
     async (url: string, fallback?: HTMLInputElement | null) => {
       try {
         await navigator.clipboard.writeText(url);
-        toast({ text: "Link copied" });
+        toast({ text: "Link copiat" });
       } catch {
         fallback?.focus();
         fallback?.select();
-        toast({ text: "Copying is blocked here. The link is selected, so copy it by hand." });
+        toast({ text: "Copierea e blocată aici. Linkul e selectat, copiază-l manual." });
       }
     },
     [toast],

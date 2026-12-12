@@ -21,6 +21,6 @@ export const invites = new Hono<AppEnv>()
   .get("/invites/:id", async (c) => reply(c, InviteInfo, await svc.getInviteInfo(c.req.param("id"))))
   .post("/invites/:id/accept", async (c) => {
     const viewer = c.get("viewer");
-    if (!viewer) throw new svc.ServiceError(401, "unauthorized", "Sign in or create an account first.");
+    if (!viewer) throw new svc.ServiceError(401, "unauthorized", "Intră în cont sau fă-ți unul.");
     return reply(c, InviteAcceptResponse, await svc.acceptInvite(viewer, c.req.param("id")));
   });

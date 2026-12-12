@@ -11,8 +11,9 @@ import { latestInsights } from "./home";
 import { topSongsFor } from "./topSongs";
 import { toPostSummary, toTrend } from "./mappers";
 import { metricLabel, metricSeries, platformName } from "./metrics";
+import { formatName, vsUsual } from "../agents/refs";
 
-const humanize = (format: string | null) => (format ? format.replace(/_/g, " ") : "post");
+const humanize = (format: string | null) => (format ? formatName(format) : "Postare");
 
 export async function artistConsistency(artistId: string, today: string, days = 30) {
   const rows = await db
@@ -97,7 +98,7 @@ export async function getAnalytics(artistId: string): Promise<Analytics> {
       return {
         post: toPostSummary(p),
         multiple,
-        why: `Your ${humanize(p.format)} got ${multiple}× your usual views on ${platformName(p.platform)}.`,
+        why: `${humanize(p.format)}: ${vsUsual(multiple)} pe ${platformName(p.platform)}.`,
       };
     });
 

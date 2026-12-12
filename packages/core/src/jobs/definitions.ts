@@ -10,64 +10,64 @@ type StepDef = { key: string; label: string };
 
 const STEPS: Record<JobType, StepDef[]> = {
   "persona.build": [
-    { key: "connect", label: "Connecting to your accounts" },
-    { key: "read", label: "Reading your posts" },
-    { key: "stats", label: "Working out what works for you" },
-    { key: "persona", label: "Writing your rider" },
-    { key: "check", label: "Double-checking it against your data" },
+    { key: "connect", label: "Mă conectez la conturile tale" },
+    { key: "read", label: "Citesc postările tale" },
+    { key: "stats", label: "Văd ce merge la tine" },
+    { key: "persona", label: "Scriu profilul tău de artist" },
+    { key: "check", label: "Îl verific cu cifrele tale" },
   ],
   "timeline.generate": [
-    { key: "brief", label: "Reading your rider and your goal" },
-    { key: "ideas", label: "Collecting ideas from your own best posts" },
-    { key: "plan", label: "Placing posts on your calendar" },
-    { key: "critic", label: "Checking every post fits you" },
-    { key: "ready", label: "Your plan is ready" },
+    { key: "brief", label: "Citesc profilul și obiectivul tău" },
+    { key: "ideas", label: "Strâng idei din cele mai bune postări ale tale" },
+    { key: "plan", label: "Pun postările în calendar" },
+    { key: "critic", label: "Verific că fiecare postare ți se potrivește" },
+    { key: "ready", label: "Planul tău e gata" },
   ],
   "caption.generate": [
-    { key: "frames", label: "Looking at your video" },
-    { key: "caption", label: "Writing the caption in your voice" },
-    { key: "critic", label: "Checking it sounds like you" },
+    { key: "frames", label: "Mă uit la video-ul tău" },
+    { key: "caption", label: "Scriu caption-ul în stilul tău" },
+    { key: "critic", label: "Verific că sună a tine" },
   ],
   "video.edit": [
-    { key: "prepare", label: "Preparing your video" },
-    { key: "render", label: "Cutting and cropping" },
-    { key: "save", label: "Saving the new version" },
+    { key: "prepare", label: "Pregătesc video-ul" },
+    { key: "render", label: "Tai și decupez" },
+    { key: "save", label: "Salvez varianta nouă" },
   ],
   "cover.generate": [
-    { key: "brief", label: "Turning your mood into a brief" },
-    { key: "render", label: "Painting 4 covers" },
-    { key: "save", label: "Saving them to your library" },
+    { key: "brief", label: "Transform starea ta într-un brief" },
+    { key: "render", label: "Fac 4 coperte" },
+    { key: "save", label: "Le salvez în biblioteca ta" },
   ],
   "post.publish": [],
   "scrape.artist": [
-    { key: "posts", label: "Fetching your latest posts" },
-    { key: "metrics", label: "Updating your numbers" },
+    { key: "posts", label: "Iau ultimele tale postări" },
+    { key: "metrics", label: "Actualizez cifrele tale" },
   ],
   "analytics.daily": [
-    { key: "snapshots", label: "Taking today's snapshots" },
-    { key: "trends", label: "Checking trends and breakouts" },
-    { key: "insights", label: "Writing today's recommendation" },
+    { key: "snapshots", label: "Iau cifrele de azi" },
+    { key: "trends", label: "Verific trendurile și artiștii în creștere" },
+    { key: "insights", label: "Scriu recomandarea de azi" },
   ],
-  "reminders.tick": [{ key: "reminders", label: "Sending reminders" }],
+  "reminders.tick": [{ key: "reminders", label: "Trimit memento-uri" }],
   "archive.import": [
-    { key: "list", label: "Listing the videos on your accounts" },
-    { key: "download", label: "Saving them to your archive" },
-    { key: "done", label: "Your archive is ready" },
+    { key: "list", label: "Caut video-urile de pe conturile tale" },
+    { key: "download", label: "Le salvez în arhiva ta" },
+    { key: "done", label: "Arhiva ta e gata" },
   ],
   "refresh.generate": [
-    { key: "pick", label: "Picking the best moments from your archive" },
-    { key: "render", label: "Cutting new vertical clips" },
-    { key: "save", label: "Saving them to your library" },
+    { key: "pick", label: "Aleg cele mai bune momente din arhivă" },
+    { key: "render", label: "Tai clipuri verticale noi" },
+    { key: "save", label: "Le salvez în biblioteca ta" },
   ],
 };
 
 export function stepsFor(type: JobType, opts: { platforms?: PublishPlatform[]; postCount?: number } = {}): JobStep[] {
   if (type === "post.publish") {
-    return (opts.platforms ?? []).map((p) => ({ key: p, label: `Posting to ${platformName(p)}`, status: "pending" }));
+    return (opts.platforms ?? []).map((p) => ({ key: p, label: `Postez pe ${platformName(p)}`, status: "pending" }));
   }
   return STEPS[type].map((s) => ({
     ...s,
-    label: s.key === "read" && opts.postCount ? `Reading your ${opts.postCount} posts` : s.label,
+    label: s.key === "read" && opts.postCount ? `Citesc postările tale (${opts.postCount})` : s.label,
     status: "pending",
   }));
 }

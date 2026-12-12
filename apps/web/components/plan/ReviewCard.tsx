@@ -32,7 +32,7 @@ export const ReviewCard = forwardRef<ReviewCardHandle, Props>(function ReviewCar
   return (
     <article
       aria-hidden={!top}
-      aria-label={top ? `${post.title}. Swipe right to accept, left to reject.` : undefined}
+      aria-label={top ? `${post.title}. Glisează la dreapta ca să aprobi, la stânga ca să refuzi.` : undefined}
       {...(top ? handlers : {})}
       style={top ? { ...style, touchAction: "none" } : undefined}
       className={cn(
@@ -54,10 +54,10 @@ export const ReviewCard = forwardRef<ReviewCardHandle, Props>(function ReviewCar
 
       {post.script ? (
         <div className="flex flex-col gap-1">
-          <h3 className="text-footnote font-semibold text-dim">What you&apos;ll film</h3>
+          <h3 className="text-footnote font-semibold text-dim">Ce filmezi</h3>
           <p className="line-clamp-2 text-body text-muted text-pretty">{namePlatforms(post.script)}</p>
           <button type="button" onClick={onMore} tabIndex={top ? 0 : -1} className="-my-2 flex min-h-11 items-center self-start text-subhead font-semibold active:opacity-60">
-            More
+            Mai mult
           </button>
         </div>
       ) : null}
@@ -73,7 +73,7 @@ export const ReviewCard = forwardRef<ReviewCardHandle, Props>(function ReviewCar
       ) : null}
 
       <div className="mt-auto flex flex-col gap-2 border-t border-raised pt-4">
-        <h3 className="text-footnote font-semibold text-dim">Why</h3>
+        <h3 className="text-footnote font-semibold text-dim">De ce</h3>
         {post.why.text ? <p className="line-clamp-2 text-subhead text-muted text-pretty">{namePlatforms(post.why.text)}</p> : null}
         {ref0 ? <DataChip dataRef={ref0} /> : null}
       </div>
@@ -81,7 +81,7 @@ export const ReviewCard = forwardRef<ReviewCardHandle, Props>(function ReviewCar
   );
 });
 
-/** "Accept" / "Reject" label that fades in as the card leans. */
+/** "Aprobă" / "Nu" label that fades in as the card leans. */
 function Stamp({ lean }: { lean: number }) {
   const right = lean > 0;
   const o = Math.min(1, Math.abs(lean) * 1.2);
@@ -95,7 +95,7 @@ function Stamp({ lean }: { lean: number }) {
         right ? "left-5 bg-fg text-bg" : "right-5 border-2 border-fg text-fg",
       )}
     >
-      {right ? "Accept" : "Reject"}
+      {right ? "Aprobă" : "Nu"}
     </span>
   );
 }
@@ -110,9 +110,9 @@ function DataChip({ dataRef }: { dataRef: DataRef }) {
   );
 }
 
-/** "TikTok · 12 Dec", "Simulated", or null when the ref doesn't say where its number comes from. */
+/** "TikTok · 12 dec.", "Simulat", or null when the ref doesn't say where its number comes from. */
 function refSource(ref: DataRef): string | null {
   if (!ref.source) return null;
-  if (ref.source === "demo") return "Simulated";
+  if (ref.source === "demo") return "Simulat";
   return ref.capturedAt ? `${sourceLabel(ref.source)} · ${shortDate(ref.capturedAt)}` : sourceLabel(ref.source);
 }

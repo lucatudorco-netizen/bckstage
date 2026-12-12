@@ -18,14 +18,14 @@ type ZernioEvent = {
 
 export async function handleZernioWebhook(rawBody: string, signature: string | null) {
   // Without live Zernio there is nothing to hear from: don't accept unsigned demo bodies.
-  if (!isLive("zernio")) throw new ServiceError(404, "not_found", "Not found.");
+  if (!isLive("zernio")) throw new ServiceError(404, "not_found", "Nu există.");
   const provider = getPostingProvider();
-  if (!(await provider.verifyWebhook(rawBody, signature))) throw new ServiceError(401, "bad_signature", "Invalid webhook signature.");
+  if (!(await provider.verifyWebhook(rawBody, signature))) throw new ServiceError(401, "bad_signature", "Semnătură webhook greșită.");
   let payload: ZernioEvent;
   try {
     payload = JSON.parse(rawBody) as ZernioEvent;
   } catch {
-    throw new ServiceError(400, "bad_payload", "Webhook body is not JSON.");
+    throw new ServiceError(400, "bad_payload", "Corpul webhook-ului nu e JSON.");
   }
   const kind = payload.event ?? payload.type ?? "unknown";
 

@@ -14,7 +14,7 @@ export const CONNECT_RETURN_KEY = "bk:connect-return";
 const PUBLISHABLE: Platform[] = ["tiktok", "instagram", "youtube", "facebook"];
 const SPOTIFY_ARTIST = /(open\.spotify\.com\/(intl-[a-z-]+\/)?artist\/[A-Za-z0-9]+)|(spotify:artist:[A-Za-z0-9]+)/;
 const cleanHandle = (h: string) => h.trim().replace(/^@+/, "").replace(/\s+/g, "");
-export const SAVED_TOAST = "Saved. Updating your numbers in the background.";
+export const SAVED_TOAST = "Salvat. Îți actualizăm cifrele.";
 
 /** One account, edited in place from Profile: connect through the provider, or give a handle / Spotify link. Never re-runs onboarding. */
 export function AccountSheet({ platform, account, onClose }: { platform: Platform | null; account: SocialAccount | null; onClose: () => void }) {
@@ -52,7 +52,7 @@ function AccountForm({ platform, account, onClose }: { platform: Platform; accou
       }
       window.location.assign(url);
     } catch (e) {
-      setConnectError(e instanceof Error ? e.message : "The connect link didn't open. Try again.");
+      setConnectError(e instanceof Error ? e.message : "Linkul de conectare nu s-a deschis. Încearcă din nou.");
       setConnecting(false);
     }
   }
@@ -61,8 +61,8 @@ function AccountForm({ platform, account, onClose }: { platform: Platform; accou
     e.preventDefault();
     const v = value.trim();
     if (!v || save.isPending) return;
-    if (spotify && !SPOTIFY_ARTIST.test(v)) return setError("That doesn't look like a Spotify artist link. It should contain open.spotify.com/artist/.");
-    if (!spotify && !cleanHandle(v)) return setError("Type your handle without spaces.");
+    if (spotify && !SPOTIFY_ARTIST.test(v)) return setError("Nu pare un link de artist Spotify. Trebuie să conțină open.spotify.com/artist/.");
+    if (!spotify && !cleanHandle(v)) return setError("Scrie numele de utilizator fără spații.");
     setError(null);
     const url = v.startsWith("http") || v.startsWith("spotify:") ? v : `https://${v}`;
     try {
@@ -75,7 +75,7 @@ function AccountForm({ platform, account, onClose }: { platform: Platform; accou
       toast({ text: SAVED_TOAST });
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "That didn't save. Try again.");
+      setError(err instanceof Error ? err.message : "Nu s-a salvat. Încearcă din nou.");
     }
   }
 
@@ -86,13 +86,13 @@ function AccountForm({ platform, account, onClose }: { platform: Platform; accou
       {canConnect ? (
         <div className="flex flex-col gap-2">
           <Button onClick={connect} disabled={connecting} aria-busy={connecting} variant={connected ? "secondary" : "primary"}>
-            {connecting ? "Opening…" : connected ? `Reconnect ${label}` : broken ? `Try connecting ${label} again` : `Connect ${label}`}
+            {connecting ? "Se deschide…" : connected ? `Reconectează ${label}` : broken ? `Conectează ${label} din nou` : `Conectează ${label}`}
           </Button>
           {connectError ? (
             <FormMessage>
               {connectError}{" "}
               <button type="button" onClick={connect} className="font-semibold text-fg underline underline-offset-2">
-                Retry
+                Reîncearcă
               </button>
             </FormMessage>
           ) : null}
@@ -100,12 +100,12 @@ function AccountForm({ platform, account, onClose }: { platform: Platform; accou
       ) : null}
 
       <form onSubmit={submit} noValidate className="flex flex-col gap-3">
-        {canConnect ? <h3 className="pt-1 text-footnote font-semibold text-dim">Or just your public handle</h3> : null}
+        {canConnect ? <h3 className="pt-1 text-footnote font-semibold text-dim">Sau doar numele de utilizator</h3> : null}
         <FieldGroup>
           <Field
-            label={spotify ? "Artist link" : "Handle"}
+            label={spotify ? "Link de artist" : "Utilizator"}
             prefix={spotify ? undefined : "@"}
-            placeholder={spotify ? "open.spotify.com/artist/…" : "yourname"}
+            placeholder={spotify ? "open.spotify.com/artist/…" : "numeletau"}
             value={value}
             onChange={(e) => {
               setValue(e.target.value);
@@ -121,12 +121,12 @@ function AccountForm({ platform, account, onClose }: { platform: Platform; accou
             className="bg-bg/40"
           />
         </FieldGroup>
-        {error ? <FormMessage>{error}</FormMessage> : spotify ? <FormMessage tone="muted">In Spotify, open your artist page, tap ··· then Share, Copy link.</FormMessage> : null}
+        {error ? <FormMessage>{error}</FormMessage> : spotify ? <FormMessage tone="muted">În Spotify: pagina ta de artist, ···, Distribuie, Copiază linkul.</FormMessage> : null}
         <Button type="submit" variant={canConnect ? "secondary" : "primary"} disabled={!value.trim() || save.isPending} aria-busy={save.isPending}>
-          {save.isPending ? "Saving…" : spotify ? "Save link" : "Save handle"}
+          {save.isPending ? "Se salvează…" : spotify ? "Salvează linkul" : "Salvează"}
         </Button>
         <Button variant="ghost" onClick={onClose} className="-mt-2 mb-1 h-11">
-          Cancel
+          Anulează
         </Button>
       </form>
     </>
@@ -135,10 +135,10 @@ function AccountForm({ platform, account, onClose }: { platform: Platform; accou
 
 function statusLine(platform: Platform, account: SocialAccount | null): string {
   const label = PLATFORM_LABEL[platform] ?? platform;
-  if (!account) return platform === "spotify" ? "Add your artist link so we can show your streams and listeners." : `We don't see your ${label} yet.`;
-  if (account.status === "error") return `${label} stopped working. Connect it again.`;
-  if (account.status === "pending") return `${label} didn't finish connecting. Try again.`;
-  if (account.status === "disconnected") return `${label} is disconnected. Connect it again to publish from Backstage.`;
-  if (account.connection === "manual") return platform === "spotify" ? "Your artist link is saved. We read your public numbers." : `Public posts only. Connect to publish in one tap.`;
-  return `Connected${account.publishHandle || account.handle ? ` as @${account.publishHandle ?? account.handle}` : ""}. You can publish in one tap.`;
+  if (!account) return platform === "spotify" ? "Adaugă linkul de artist ca să-ți vedem stream-urile și ascultătorii." : `Încă nu ai adăugat ${label}.`;
+  if (account.status === "error") return `${label} nu mai merge. Conectează-l din nou.`;
+  if (account.status === "pending") return `${label} nu s-a conectat până la capăt. Încearcă din nou.`;
+  if (account.status === "disconnected") return `${label} e deconectat. Conectează-l ca să publici din Backstage.`;
+  if (account.connection === "manual") return platform === "spotify" ? "Linkul e salvat. Citim cifrele tale publice." : `Vedem doar postările publice. Conectează-l ca să publici dintr-o atingere.`;
+  return `Conectat${account.publishHandle || account.handle ? ` ca @${account.publishHandle ?? account.handle}` : ""}. Publici dintr-o atingere.`;
 }

@@ -21,21 +21,21 @@ export async function postPublish(job: JobRun) {
   const { plannedPostId, tiktok } = job.input<{ plannedPostId: string; tiktok?: PublishRequestBody["tiktok"] | null }>();
   const artistId = job.row.artistId!;
   const [post] = await db.select().from(plannedPosts).where(eq(plannedPosts.id, plannedPostId));
-  if (!post) throw new JobFailure("no_post", "We couldn't find this post.");
+  if (!post) throw new JobFailure("no_post", "N-am găsit postarea.");
   // Second guard (after media_ready): nothing goes out without the artist's approval.
-  if (!post.approvedAt) throw new JobFailure("not_approved", "Approve this post before publishing it.");
+  if (!post.approvedAt) throw new JobFailure("not_approved", "Aprobă postarea înainte s-o publici.");
   await job.start();
 
   // Platforms still to publish (a retry skips the ones already posted).
   const records = await db.select().from(publishJobs).where(eq(publishJobs.plannedPostId, plannedPostId)).orderBy(desc(publishJobs.createdAt));
   const pending = records.filter((r) => r.status === "queued");
   const platforms = [...new Set(pending.map((r) => r.platform))] as PublishPlatform[];
-  if (!platforms.length) throw new JobFailure("nothing_to_publish", "There's nothing left to publish.");
+  if (!platforms.length) throw new JobFailure("nothing_to_publish", "Nu mai e nimic de publicat.");
 
   // Prefer edited/short versions over the raw upload.
   const files = await db.select().from(media).where(eq(media.plannedPostId, plannedPostId)).orderBy(desc(media.createdAt));
   const file = files.find((f) => f.kind === "edited" || f.kind === "short") ?? files[0];
-  if (!file) throw new JobFailure("no_media", "Add your video before publishing.");
+  if (!file) throw new JobFailure("no_media", "Adaugă video-ul înainte să publici.");
   const disk = await mediaFile(artistId, file.id);
   const accounts = await db
     .select()
@@ -76,7 +76,7 @@ export async function postPublish(job: JobRun) {
       await setRecords(states);
     }
   } catch (err) {
-    const message = (err as { userMessage?: string }).userMessage ?? "The platform didn't accept the post.";
+    const message = (err as { userMessage?: string }).userMessage ?? "Platforma n-a acceptat postarea.";
     states = platforms.map((p) => ({ platform: p, status: "failed" as const, externalPostId: null, url: null, error: message }));
     await setRecords(states);
   }
@@ -90,7 +90,7 @@ export async function postPublish(job: JobRun) {
 
   if (everyPlatformPosted) {
     await db.update(plannedPosts).set({ status: "posted" }).where(eq(plannedPosts.id, plannedPostId));
-    await notify({ artistId, type: "published", title: "It's live", body: post.title, deepLink: `/post/${plannedPostId}`, plannedPostId, dedupeKey: `published:${plannedPostId}` });
+    await notify({ artistId, type: "published", title: "E publicat", body: post.title, deepLink: `/post/${plannedPostId}`, plannedPostId, dedupeKey: `published:${plannedPostId}` });
     await job.done({ states });
     return;
   }
@@ -99,12 +99,12 @@ export async function postPublish(job: JobRun) {
   await notify({
     artistId,
     type: "publish_failed",
-    title: "Couldn't post everywhere",
-    body: `${names}: ${failed[0]?.error ?? "try again"}`,
+    title: "N-a mers peste tot",
+    body: `${names}: ${failed[0]?.error ?? "încearcă din nou"}`,
     deepLink: `/post/${plannedPostId}`,
     plannedPostId,
     dedupeKey: `publish_failed:${plannedPostId}:${job.id}`,
   });
-  if (failed.length === states.length) throw new JobFailure("publish_failed", failed[0]?.error ?? "The post didn't go out. Try again.");
+  if (failed.length === states.length) throw new JobFailure("publish_failed", failed[0]?.error ?? "Postarea n-a ieșit. Încearcă din nou.");
   await job.done({ states, partial: true });
 }

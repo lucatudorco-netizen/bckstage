@@ -30,8 +30,8 @@ export function VideoSlot({ post, locked }: { post: PlannedPost; locked: boolean
   const [lastFile, setLastFile] = useState<File | null>(null);
   const media = currentMedia(post);
   const image = isImagePost(post);
-  const noun = image ? "image" : "video";
-  const Noun = image ? "Image" : "Video";
+  const noun = image ? "imaginea" : "video-ul";
+  const Noun = image ? "Imagine" : "Video";
   const [pickCover, setPickCover] = useState(false);
 
   const send = (file: File) => {
@@ -40,7 +40,7 @@ export function VideoSlot({ post, locked }: { post: PlannedPost; locked: boolean
       onSuccess: (m) => {
         // A replacement should be the only video on the post.
         if (media) patch.mutate({ mediaIds: [m.id] });
-        toast({ text: media ? `${Noun} replaced.` : `${Noun} added.` });
+        toast({ text: image ? (media ? "Imagine înlocuită." : "Imagine adăugată.") : media ? "Video înlocuit." : "Video adăugat." });
       },
     });
   };
@@ -68,9 +68,9 @@ export function VideoSlot({ post, locked }: { post: PlannedPost; locked: boolean
         <div role="status" className="flex min-h-[120px] flex-col items-center justify-center gap-3 rounded-card bg-card px-6 text-center">
           <Spinner className="size-6" />
           <p className="text-subhead text-muted">
-            Uploading <span className="text-fg">{lastFile?.name ?? `your ${noun}`}</span>
+            Se încarcă <span className="text-fg">{lastFile?.name ?? noun}</span>
           </p>
-          <p className="text-footnote text-dim">Keep this screen open until it finishes.</p>
+          <p className="text-footnote text-dim">Nu închide ecranul până termină.</p>
         </div>
         {picker}
       </Section>
@@ -82,7 +82,7 @@ export function VideoSlot({ post, locked }: { post: PlannedPost; locked: boolean
       <p className="text-subhead text-bad">{upload.error.message}</p>
       {lastFile ? (
         <button type="button" onClick={() => send(lastFile)} className="h-9 shrink-0 rounded-full bg-raised px-4 text-subhead font-semibold">
-          Retry
+          Reîncearcă
         </button>
       ) : null}
     </div>
@@ -101,20 +101,20 @@ export function VideoSlot({ post, locked }: { post: PlannedPost; locked: boolean
             <Plus className="size-6 text-bg" strokeWidth={2.4} aria-hidden="true" />
           </span>
           <span className="flex flex-col gap-0.5">
-            <span className="text-body font-semibold">Add your {noun}</span>
-            <span className="text-footnote text-dim">From your camera roll or files</span>
+            <span className="text-body font-semibold">{image ? "Încarcă imaginea" : "Încarcă video"}</span>
+            <span className="text-footnote text-dim">Din galerie sau fișiere</span>
           </span>
         </button>
         {image ? (
           <>
             <button type="button" onClick={() => setPickCover(true)} className="flex min-h-11 items-center justify-center text-footnote text-muted active:opacity-60">
-              Use a cover you made
+              Folosește o copertă făcută de tine
             </button>
             <CoverPicker open={pickCover} onClose={() => setPickCover(false)} postId={post.id} />
           </>
         ) : post.suggestedRefreshMediaId ? null : (
           <Link href={`/tools/refresh?post=${post.id}`} className="flex min-h-11 items-center justify-center text-footnote text-muted active:opacity-60">
-            No time to film? Cut a clip from your archive
+            N-ai timp să filmezi? Taie un clip din arhivă
           </Link>
         )}
         {picker}
@@ -129,7 +129,7 @@ export function VideoSlot({ post, locked }: { post: PlannedPost; locked: boolean
       trailing={
         locked ? null : (
           <button type="button" onClick={() => input.current?.click()} className="-my-2 h-11 px-1 text-subhead text-muted active:opacity-60">
-            Replace
+            Înlocuiește
           </button>
         )
       }
@@ -137,7 +137,7 @@ export function VideoSlot({ post, locked }: { post: PlannedPost; locked: boolean
       <div className="flex flex-col items-center gap-3 rounded-card bg-card p-3">
         {media.mime.startsWith("image/") ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={media.id} src={api.mediaUrl(media.id)} alt="Your image for this post" className="max-h-[420px] w-auto max-w-full rounded-inner bg-raised object-contain" />
+          <img key={media.id} src={api.mediaUrl(media.id)} alt="Imaginea ta pentru postare" className="max-h-[420px] w-auto max-w-full rounded-inner bg-raised object-contain" />
         ) : (
         <video
           key={media.id}
@@ -153,7 +153,7 @@ export function VideoSlot({ post, locked }: { post: PlannedPost; locked: boolean
         <div className="flex w-full items-center justify-between gap-3 px-1">
           <span className="flex min-w-0 items-center gap-1.5 text-footnote text-dim tabular-nums">
             {media.mime.startsWith("image/") ? <ImageIcon className="size-3.5 shrink-0" aria-hidden="true" /> : <Film className="size-3.5 shrink-0" aria-hidden="true" />}
-            {media.kind === "cover" ? "AI cover" : media.mime.startsWith("image/") ? "Your image" : media.kind === "edited" ? "Edited version" : media.kind === "short" ? "Short" : media.kind === "refresh" ? "From your archive" : "Your upload"}
+            {media.kind === "cover" ? "Copertă AI" : media.mime.startsWith("image/") ? "Imaginea ta" : media.kind === "edited" ? "Versiune editată" : media.kind === "short" ? "Short" : media.kind === "refresh" ? "Din arhiva ta" : "Încărcat de tine"}
             {media.durationSec ? ` · ${Math.round(media.durationSec)}s` : ""}
           </span>
           {locked || media.mime.startsWith("image/") ? null : (
@@ -162,7 +162,7 @@ export function VideoSlot({ post, locked }: { post: PlannedPost; locked: boolean
               className={buttonClass("secondary", "sm", "shrink-0")}
             >
               <SlidersHorizontal className="size-4" aria-hidden="true" />
-              Edit in Tools
+              Editează în Unelte
             </Link>
           )}
         </div>
@@ -180,13 +180,13 @@ function CoverPicker({ open, onClose, postId }: { open: boolean; onClose: () => 
   const toast = useToast();
   const list = [...(covers.data ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   return (
-    <Sheet open={open} onClose={onClose} title="Use a cover you made">
+    <Sheet open={open} onClose={onClose} title="Folosește o copertă făcută de tine">
       {covers.isPending ? (
         <div className="grid grid-cols-3 gap-2">{Array.from({ length: 3 }, (_, i) => <span key={i} className="aspect-square animate-pulse rounded-inner bg-card" />)}</div>
       ) : list.length === 0 ? (
         <>
-          <p className="-mt-2 text-subhead text-muted">You haven&apos;t made a cover yet. Make 4 with AI in under a minute, then pick one here.</p>
-          <Link href="/tools/cover" className={buttonClass("primary", "lg", "mb-2")}>Make a cover</Link>
+          <p className="-mt-2 text-subhead text-muted">N-ai făcut încă o copertă. Fă 4 cu AI într-un minut.</p>
+          <Link href="/tools/cover" className={buttonClass("primary", "lg", "mb-2")}>Fă o copertă</Link>
         </>
       ) : (
         <>
@@ -196,11 +196,11 @@ function CoverPicker({ open, onClose, postId }: { open: boolean; onClose: () => 
                 <button
                   type="button"
                   disabled={attach.isPending}
-                  aria-label={`Use cover ${i + 1}`}
+                  aria-label={`Folosește coperta ${i + 1}`}
                   onClick={() =>
                     attach.mutate(
                       { postId, mediaId: m.id },
-                      { onSuccess: () => { toast({ text: "Cover added to the post." }); onClose(); }, onError: (e) => toast({ text: e.message }) },
+                      { onSuccess: () => { toast({ text: "Copertă adăugată." }); onClose(); }, onError: (e) => toast({ text: e.message }) },
                     )
                   }
                   className="relative block aspect-square w-full overflow-hidden rounded-inner bg-card active:scale-[0.97] disabled:opacity-50"
@@ -212,7 +212,7 @@ function CoverPicker({ open, onClose, postId }: { open: boolean; onClose: () => 
               </li>
             ))}
           </ul>
-          <Button variant="ghost" onClick={onClose} className="mb-2">Cancel</Button>
+          <Button variant="ghost" onClick={onClose} className="mb-2">Anulează</Button>
         </>
       )}
     </Sheet>

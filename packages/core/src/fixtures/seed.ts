@@ -9,6 +9,8 @@ import * as t from "../db/schema";
 import { addDays, DEFAULT_TZ, todayIn, zonedInstant } from "../lib/dates";
 import { demoId, seededRandom } from "../lib/demo-id";
 import { releaseDeadlines } from "../rules/releaseDeadlines";
+import { humanDate } from "../rules/humanQuestions";
+import { formatName } from "../agents/refs";
 import { isTopCity, showMoment } from "../rules/keyMoments";
 import { buildContext, median, metricSeries, plannedPostId } from "./build";
 import { DEMO_ARTIST_KEYS, demoArtists, demoUserFor } from "./index";
@@ -185,7 +187,7 @@ export async function seedDemoArtist(tx: Tx, key: DemoArtistKey, today: string) 
         artistId: ctx.artistId,
         date: d.date,
         title: d.title,
-        dataRefs: [ctx.releaseRef(`${fx.release.title}: release day ${ctx.releaseDate}`)],
+        dataRefs: [ctx.releaseRef(`${fx.release.title}: lansare ${humanDate(ctx.releaseDate)}`)],
         kind: "deadline" as const,
         // Markers, not posts: never "posted" without a publish record (status rules only apply to content).
         status: "approved" as const,
@@ -271,11 +273,11 @@ export async function seedDemoArtist(tx: Tx, key: DemoArtistKey, today: string) 
   const todayPost = contentRows.find((r) => r.date === today);
   const notes = [
     ...(todayPost
-      ? [{ type: "post_day" as const, title: "Today's post", body: todayPost.title, deepLink: `/post/${todayPost.id}`, plannedPostId: todayPost.id, dueAt: at(today, "10:00") }]
+      ? [{ type: "post_day" as const, title: "Postarea de azi", body: todayPost.title, deepLink: `/post/${todayPost.id}`, plannedPostId: todayPost.id, dueAt: at(today, "10:00") }]
       : []),
     ...contentRows
       .filter((r) => r.status === "missed")
-      .map((r) => ({ type: "missed_post" as const, title: "You missed a post", body: `${r.title} didn't go out. Want to move it?`, deepLink: `/post/${r.id}`, plannedPostId: r.id, dueAt: at(addDays(r.date, 1), "11:00") })),
+      .map((r) => ({ type: "missed_post" as const, title: "Ai ratat o postare", body: `„${r.title}” n-a ieșit. O muți?`, deepLink: `/post/${r.id}`, plannedPostId: r.id, dueAt: at(addDays(r.date, 1), "11:00") })),
     ...momentRows
       .filter((m) => m.date <= today)
       .map((m) => ({ type: "milestone" as const, title: m.title, body: m.why, deepLink: "/analytics", plannedPostId: null, dueAt: at(m.date, "09:00") })),
@@ -356,7 +358,7 @@ async function seedShadowArtists(tx: Tx, today: string) {
         id: demoId(`${s.key}/planned/${i}`),
         artistId,
         date: p.day,
-        title: p.caption,
+        title: formatName(p.format),
         format: p.format,
         kind: "content" as const,
         status: "posted" as const,
@@ -366,7 +368,7 @@ async function seedShadowArtists(tx: Tx, today: string) {
         id: demoId(`${s.key}/missed/${i}`),
         artistId,
         date: addDays(today, -(3 + i * 3)),
-        title: `${s.formats[0]!.replace(/_/g, " ")} (planned)`,
+        title: `${formatName(s.formats[0]!)} (planificat)`,
         format: s.formats[0]!,
         kind: "content" as const,
         status: "missed" as const,

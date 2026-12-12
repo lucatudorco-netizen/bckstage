@@ -5,11 +5,12 @@
  * format can never survive the critic even if the model misses it.
  */
 import type { PersonaSheet, PlannedPostDraft } from "../contracts";
+import { FORMAT_NAMES } from "./refs";
 import type { PreferenceInput } from "./types";
 
 export type BannedFormat = {
   key: string;
-  /** Plural noun phrase, used in reasons: "Dance challenges aren't something you do". */
+  /** Romanian plural noun phrase, used in reasons: "Provocări de dans: nu e stilul tău." */
   label: string;
   /** Matches the format/title/script of a post. */
   pattern: RegExp;
@@ -17,26 +18,30 @@ export type BannedFormat = {
   allowedIfPillar: RegExp;
 };
 
-/** Formats the critic rejects unless they're already one of the artist's content pillars. */
+/**
+ * Formats the critic rejects unless they're already one of the artist's content pillars.
+ * Labels are Romanian (the artist reads them); patterns match English AND Romanian
+ * (rider items, titles and scripts can be in either language).
+ */
 export const BANNED_FORMATS: BannedFormat[] = [
-  { key: "dance_challenge", label: "Dance challenges", pattern: /\bdanc(e|es|ing)\b|\bchoreo/i, allowedIfPillar: /\bdanc(e|es|ing)\b|\bchoreo/i },
-  { key: "skit", label: "Skits", pattern: /\bskits?\b|\bcomedy sketch/i, allowedIfPillar: /\bskits?\b|\bcomedy\b/i },
-  { key: "fit_check", label: "Fit checks", pattern: /\bfit ?checks?\b|\boutfits?\b|\bootd\b/i, allowedIfPillar: /\bfit ?checks?\b|\bfashion\b|\boutfits?\b/i },
-  { key: "pov", label: "POV videos", pattern: /\bpov\b/i, allowedIfPillar: /\bpov\b/i },
-  { key: "grwm", label: "Get-ready-with-me videos", pattern: /\bgrwm\b|get ready with me/i, allowedIfPillar: /\bgrwm\b|get ready with me/i },
-  { key: "prank", label: "Pranks", pattern: /\bpranks?\b/i, allowedIfPillar: /\bpranks?\b/i },
+  { key: "dance_challenge", label: "Provocări de dans", pattern: /\bdanc(e|es|ing)\b|\bchoreo|\bdans|\bcoregrafi/i, allowedIfPillar: /\bdanc(e|es|ing)\b|\bchoreo|\bdans|\bcoregrafi/i },
+  { key: "skit", label: "Scenete", pattern: /\bskits?\b|\bcomedy sketch|\bscenet/i, allowedIfPillar: /\bskits?\b|\bcomedy\b|\bscenet|\bcomedi/i },
+  { key: "fit_check", label: "Fit check-uri", pattern: /\bfit ?checks?\b|\boutfits?\b|\bootd\b/i, allowedIfPillar: /\bfit ?checks?\b|\bfashion\b|\boutfits?\b|\bmoda\b|\bmodă/i },
+  { key: "pov", label: "Video-uri POV", pattern: /\bpov\b/i, allowedIfPillar: /\bpov\b/i },
+  { key: "grwm", label: "Video-uri „get ready with me”", pattern: /\bgrwm\b|get ready with me|preg[aă]te[sș]te-te cu mine/i, allowedIfPillar: /\bgrwm\b|get ready with me/i },
+  { key: "prank", label: "Farse", pattern: /\bpranks?\b|\bfars[aăe]/i, allowedIfPillar: /\bpranks?\b|\bfars[aăe]/i },
   {
     key: "trend_sound",
-    label: "Trending sounds that aren't your music",
-    pattern: /\btrend(ing|y)? (sound|audio)s?\b|\bviral (sound|audio)s?\b/i,
-    allowedIfPillar: /\btrend(ing)? (sound|audio)s?\b/i,
+    label: "Sunete trend care nu sunt muzica ta",
+    pattern: /\btrend(ing|y)? (sound|audio)s?\b|\bviral (sound|audio)s?\b|\bsunet\S* (de |din |la )?trend|\bsunet\S* viral/i,
+    allowedIfPillar: /\btrend(ing)? (sound|audio)s?\b|\bsunet\S* (de |din |la )?trend/i,
   },
-  { key: "lip_sync", label: "Lip-syncs to other artists' songs", pattern: /\blip[- ]?sync/i, allowedIfPillar: /\blip[- ]?sync/i },
+  { key: "lip_sync", label: "Lip-sync pe piesele altora", pattern: /\blip[- ]?sync/i, allowedIfPillar: /\blip[- ]?sync/i },
   {
     key: "storytime",
-    label: "Talking-to-camera storytimes",
-    pattern: /\bstorytime\b|\btalking[- ]head\b|\btalk(s|ing)? (straight )?(in)?to (the )?camera\b/i,
-    allowedIfPillar: /\btalk|\bfans?\b|\bvlog|\bq ?& ?a\b|\bspeak/i,
+    label: "Povești vorbite la cameră",
+    pattern: /\bstorytime\b|\btalking[- ]head\b|\btalk(s|ing)? (straight )?(in)?to (the )?camera\b|\bvorb\S*( direct)? (la|în|in|spre) camer/i,
+    allowedIfPillar: /\btalk|\bfans?\b|\bvlog|\bq ?& ?a\b|\bspeak|\bvorb|\bfan(i|ii|ilor)\b|întreb/i,
   },
 ];
 
@@ -54,7 +59,11 @@ export function pillarAllows(banned: BannedFormat, persona: Pick<PersonaSheet, "
   return persona.contentPillars.some((p) => banned.allowedIfPillar.test(p.name));
 }
 
-const STOP = new Set(["a", "an", "the", "to", "of", "on", "in", "with", "and", "or", "that", "his", "her", "their", "my", "no", "any", "aren't", "isn't", "without"]);
+const STOP = new Set([
+  "a", "an", "the", "to", "of", "on", "in", "with", "and", "or", "that", "his", "her", "their", "my", "no", "any", "aren't", "isn't", "without",
+  // Romanian filler (diacritics already stripped by norm)
+  "de", "la", "cu", "si", "sau", "fara", "care", "nu", "sunt", "e", "pe", "din", "lui", "ei", "lor", "un", "o", "ale", "al", "tau", "ta", "tale", "mea", "meu",
+]);
 const norm = (s: string) =>
   s
     .toLowerCase()
@@ -73,10 +82,24 @@ const norm = (s: string) =>
 export function itemMatches(item: string, text: string): boolean {
   const categories = bannedFormatsIn(item);
   if (categories.length > 0) return categories.some((c) => c.pattern.test(text));
+  const hay = ` ${norm(text).join(" ")} `;
+  // A learned "rejected format" is stored by its display name ("Fragmente din studio"):
+  // it matches posts in that format key, whatever language the name is in.
+  const key = formatKeyByName(item);
+  if (key && hay.includes(` ${norm(key.replace(/[_-]+/g, " ")).join(" ")} `)) return true;
   const words = norm(item).filter((w) => !STOP.has(w));
   if (words.length === 0) return false;
-  const hay = ` ${norm(text).join(" ")} `;
   return hay.includes(` ${words.join(" ")} `);
+}
+
+/** The format key whose Romanian name (or English "Live crew"-style name) is `name`, if any. */
+function formatKeyByName(name: string): string | null {
+  const n = norm(name).join(" ");
+  if (!n) return null;
+  for (const [key, ro] of Object.entries(FORMAT_NAMES)) {
+    if (norm(ro).join(" ") === n || norm(key.replace(/[_-]+/g, " ")).join(" ") === n) return key;
+  }
+  return null;
 }
 
 // ---------- Caption voice ----------
@@ -92,9 +115,9 @@ export function captionWords(caption: string): number {
 }
 
 export const CAPTION_RANGE: Record<PersonaSheet["voice"]["captionLength"], { min: number; max: number; text: string }> = {
-  "1-3 words": { min: 1, max: 3, text: "1-3 words" },
-  short: { min: 1, max: 20, text: "short captions (up to ~20 words)" },
-  long: { min: 12, max: 400, text: "long captions with a story (12+ words)" },
+  "1-3 words": { min: 1, max: 3, text: "1-3 cuvinte" },
+  short: { min: 1, max: 20, text: "caption-uri scurte (până la ~20 de cuvinte)" },
+  long: { min: 12, max: 400, text: "caption-uri lungi, cu o poveste (12+ cuvinte)" },
 };
 
 export function captionLengthOk(caption: string, length: PersonaSheet["voice"]["captionLength"]): { ok: boolean; words: number } {
@@ -112,13 +135,14 @@ export const SPAM_HASHTAGS = /^#?(fyp|foryou|foryoupage|viral|xyzbca|trending|ex
 
 export type RuleVerdict = { verdict: "approve" | "reject"; reason: string; violated: string | null; fix: string | null };
 
-const isPlural = (s: string) => /s$/i.test(s.trim().split(/\s+/).pop() ?? "");
-const notYou = (item: string) => `${item} ${isPlural(item) ? "aren't" : "isn't"} something you do`;
-const SOURCE_TEXT = { artist: "you said so in onboarding", data: "none of your posts do it", rejections: "you rejected it before" } as const;
+const SOURCE_TEXT = { artist: "ai spus-o la început", data: "nu apare în postările tale", rejections: "ai respins-o înainte" } as const;
+const notYou = (item: string) => `„${item}” nu e pentru tine`;
+/** "1 cuvânt", "5 cuvinte", "24 de cuvinte". */
+const wordsRo = (n: number) => `${n} ${n === 1 ? "cuvânt" : n % 100 >= 20 || (n > 0 && n % 100 === 0) ? "de cuvinte" : "cuvinte"}`;
 
 function swapFix(persona: PersonaSheet): string {
   const top = persona.contentPillars[0];
-  return top ? `Swap it for ${top.name.toLowerCase()} on the same day.` : "Swap it for something you already post.";
+  return top ? `Pune în loc ${top.name.toLowerCase()}, în aceeași zi.` : "Pune în loc ceva ce postezi deja.";
 }
 
 /**
@@ -140,15 +164,15 @@ export function ruleVerdict(
   for (const pref of preferences) {
     if (pref.kind !== "rejected_format") continue;
     if (itemMatches(pref.value, text)) {
-      const times = pref.learnedFrom === 1 ? "once" : `${pref.learnedFrom} times`;
-      return { verdict: "reject", reason: `You rejected ${pref.value.toLowerCase()} ${times} before.`, violated: `preference: ${pref.value}`, fix: swapFix(persona) };
+      const times = pref.learnedFrom === 1 ? "o dată" : `de ${pref.learnedFrom} ori`;
+      return { verdict: "reject", reason: `Ai respins „${pref.value}” ${times}.`, violated: `preference: ${pref.value}`, fix: swapFix(persona) };
     }
   }
   for (const banned of bannedFormatsIn(text)) {
     if (pillarAllows(banned, persona)) continue;
     return {
       verdict: "reject",
-      reason: `${banned.label} aren't part of what you post. Influencer formats don't fit you.`,
+      reason: `${banned.label}: nu e stilul tău.`,
       violated: `format outside contentPillars: ${banned.label}`,
       fix: swapFix(persona),
     };
@@ -156,9 +180,9 @@ export function ruleVerdict(
   if (post.dataRefs.length === 0) {
     return {
       verdict: "reject",
-      reason: "The why doesn't point to any of your own posts or numbers.",
+      reason: "Motivul nu se sprijină pe postările sau cifrele tale.",
       violated: "no dataRefs",
-      fix: "Cite the posts or numbers this idea comes from.",
+      fix: "Arată postările sau cifrele din care vine ideea.",
     };
   }
   const len = captionLengthOk(post.caption, persona.voice.captionLength);
@@ -167,18 +191,18 @@ export function ruleVerdict(
     const example = persona.voice.examples[0];
     return {
       verdict: "reject",
-      reason: `The caption is ${len.words} word${len.words === 1 ? "" : "s"}; you write ${want}.`,
+      reason: `Caption-ul are ${wordsRo(len.words)}; tu scrii ${want}.`,
       violated: "voice: captionLength",
-      fix: example ? `Rewrite it like "${example}".` : `Rewrite it as ${want}.`,
+      fix: example ? `Rescrie-l ca „${example}”.` : `Rescrie-l: ${want}.`,
     };
   }
   if (persona.voice.emoji === "none" && hasEmoji(post.caption)) {
-    return { verdict: "reject", reason: "You don't use emoji in captions.", violated: "voice: emoji", fix: "Drop the emoji." };
+    return { verdict: "reject", reason: "Nu folosești emoji în caption-uri.", violated: "voice: emoji", fix: "Scoate emoji-urile." };
   }
   const pillar = matchPillar(post.format, persona);
   return {
     verdict: "approve",
-    reason: pillar ? `Fits ${pillar.name.toLowerCase()}, and it's backed by your own numbers.` : "Fits what you already post, backed by your own numbers.",
+    reason: pillar ? `Se potrivește cu ${pillar.name.toLowerCase()} și are cifrele tale în spate.` : "Se potrivește cu ce postezi și are cifrele tale în spate.",
     violated: null,
     fix: null,
   };
@@ -189,7 +213,7 @@ export function captionVerdict(persona: PersonaSheet, caption: { caption: string
   const tags = caption.hashtags.join(" ");
   for (const nd of persona.neverDoes) {
     if (itemMatches(nd.item, `${caption.caption} ${tags}`)) {
-      return { verdict: "reject", reason: `${notYou(nd.item)}: ${SOURCE_TEXT[nd.from]}.`, violated: `neverDoes: ${nd.item}`, fix: "Rewrite it without that." };
+      return { verdict: "reject", reason: `${notYou(nd.item)}: ${SOURCE_TEXT[nd.from]}.`, violated: `neverDoes: ${nd.item}`, fix: "Rescrie-l fără asta." };
     }
   }
   const len = captionLengthOk(caption.caption, persona.voice.captionLength);
@@ -198,18 +222,18 @@ export function captionVerdict(persona: PersonaSheet, caption: { caption: string
     const example = persona.voice.examples[0];
     return {
       verdict: "reject",
-      reason: `The caption is ${len.words} word${len.words === 1 ? "" : "s"}; you write ${want}.`,
+      reason: `Caption-ul are ${wordsRo(len.words)}; tu scrii ${want}.`,
       violated: "voice: captionLength",
-      fix: example ? `Rewrite it like "${example}".` : `Rewrite it as ${want}.`,
+      fix: example ? `Rescrie-l ca „${example}”.` : `Rescrie-l: ${want}.`,
     };
   }
   if (persona.voice.emoji === "none" && hasEmoji(caption.caption)) {
-    return { verdict: "reject", reason: "You don't use emoji in captions.", violated: "voice: emoji", fix: "Drop the emoji." };
+    return { verdict: "reject", reason: "Nu folosești emoji în caption-uri.", violated: "voice: emoji", fix: "Scoate emoji-urile." };
   }
   const spam = caption.hashtags.find((h) => SPAM_HASHTAGS.test(h));
-  if (spam) return { verdict: "reject", reason: `${spam} is spam, not marketing.`, violated: "hashtags: spam", fix: "Use the release title, genre or scene instead." };
-  if (caption.hashtags.length > 5) return { verdict: "reject", reason: "Too many hashtags; 2-4 relevant ones work better.", violated: "hashtags: count", fix: "Keep the 3 most relevant." };
-  return { verdict: "approve", reason: "Sounds like you, right length.", violated: null, fix: null };
+  if (spam) return { verdict: "reject", reason: `${spam} e spam, nu marketing.`, violated: "hashtags: spam", fix: "Folosește titlul piesei, genul sau scena." };
+  if (caption.hashtags.length > 5) return { verdict: "reject", reason: "Prea multe hashtag-uri; 2-4 relevante merg mai bine.", violated: "hashtags: count", fix: "Păstrează cele mai relevante 3." };
+  return { verdict: "approve", reason: "Sună a tine și are lungimea potrivită.", violated: null, fix: null };
 }
 
 // ---------- Pillars ----------

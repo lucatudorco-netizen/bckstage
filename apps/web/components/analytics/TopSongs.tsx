@@ -5,6 +5,8 @@ import { compact, deltaPct, full, PLATFORM_LABEL } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { sharedSource } from "./sharedSource";
 
+const METRIC_LABEL: Record<string, string> = { streams: "stream-uri", song_streams: "stream-uri", views: "vizualizări", plays: "ascultări" };
+
 type Song = NonNullable<Analytics["topSongs"]>[number];
 
 /** How many songs we list under the #1 card. */
@@ -51,13 +53,13 @@ function TopSongCard({ song }: { song: Song }) {
             <Cover song={song} className="size-20 rounded-inner" />
           )}
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <p className="text-footnote font-semibold text-dim">Your #1 song</p>
+            <p className="text-footnote font-semibold text-dim">Piesa ta nr. 1</p>
             <h3 className="truncate text-title2 font-bold tracking-title">
               {song.title}
             </h3>
             {song.releaseTitle && song.releaseTitle !== song.title ? (
               <p className="truncate text-subhead text-muted">
-                From {song.releaseTitle}
+                De pe {song.releaseTitle}
               </p>
             ) : null}
           </div>
@@ -78,11 +80,11 @@ function TopSongCard({ song }: { song: Song }) {
               {compact(song.value)}
             </span>
             <span className="text-subhead text-muted">
-              {song.metric} on {PLATFORM_LABEL[song.platform] ?? song.platform}
+              {METRIC_LABEL[song.metric] ?? song.metric} pe {PLATFORM_LABEL[song.platform] ?? song.platform}
             </span>
           </p>
           <p className="text-footnote text-muted tabular-nums">
-            {delta ? `${delta} in the last 7 days` : "No 7-day change yet"}
+            {delta ? `${delta} în ultimele 7 zile` : "Încă nu avem schimbarea pe 7 zile"}
           </p>
           <SourceBadge source={song.source} capturedAt={song.capturedAt} />
         </div>
@@ -96,7 +98,7 @@ function TopSongCard({ song }: { song: Song }) {
       href={song.url}
       target="_blank"
       rel="noreferrer"
-      aria-label={`Open ${song.title} on ${PLATFORM_LABEL[song.platform] ?? song.platform}`}
+      aria-label={`Deschide ${song.title} pe ${PLATFORM_LABEL[song.platform] ?? song.platform}`}
       className={cn(cls, "transition-transform active:scale-[0.98]")}
     >
       {body}
@@ -137,7 +139,7 @@ function SongRow({
       <span className="flex shrink-0 flex-col items-end gap-0.5 tabular-nums">
         <span className="text-body font-semibold">{compact(song.value)}</span>
         <span className="text-caption text-dim">
-          {delta ? `${delta} 7d` : song.metric}
+          {delta ? `${delta} 7 zile` : song.metric}
         </span>
       </span>
     </>

@@ -1,6 +1,7 @@
 /**
  * Copy bank of the demo agents: deterministic scripts and captions per kind
- * of content pillar, in the artist's voice (language, caption length, emoji).
+ * of content pillar. Titles and scripts are Romanian (the app's language,
+ * plan/20); captions follow the artist's voice (language, caption length, emoji).
  */
 import type { PersonaSheet } from "../../contracts";
 import { captionLengthOk, hasEmoji } from "../policy";
@@ -20,19 +21,20 @@ export type Kind =
   | "tryout"
   | "generic";
 
+// English keys/names plus the Romanian pillar names (format keys come first in the text, so they decide for known formats).
 const KIND_RULES: [Kind, RegExp][] = [
-  ["story", /\bstor(y|ies)\b/i],
-  ["lyric", /lyric/i],
+  ["story", /\bstor(y|ies)\b|\bpovest/i],
+  ["lyric", /lyric|\bversuri/i],
   ["studio", /studio|snippet|session|beat/i],
-  ["fans", /\bfans?\b|talk|comment|q ?& ?a/i],
-  ["acoustic", /acoustic|piano|stripped|unplugged/i],
-  ["drive", /drive|night ride/i],
-  ["road", /road|travel|nature|journey/i],
-  ["outdoors", /outdoor|guitar|hill|forest/i],
+  ["fans", /\bfans?\b|talk|comment|q ?& ?a|\bfan(i|ii|ilor)\b|\bvorb/i],
+  ["acoustic", /acoustic|piano|stripped|unplugged|acustic/i],
+  ["drive", /drive|night ride|\bcondus/i],
+  ["road", /road|travel|nature|journey|\bdrum\b/i],
+  ["outdoors", /outdoor|guitar|hill|forest|chitar/i],
   ["live", /\blive\b|crew|concert|show|performance|gig/i],
-  ["bts", /behind|bts|making|rehearsal/i],
-  ["visual", /visual|teaser|cover|artwork|dark/i],
-  ["tryout", /tr(y|ies)|short/i],
+  ["bts", /behind|bts|making|rehearsal|culise|repeti/i],
+  ["visual", /visual|teaser|cover|artwork|dark|vizual|copert/i],
+  ["tryout", /tr(y|ies)|short|încerc/i],
 ];
 
 /** Which kind of content a format/pillar is, from its key or name. */
@@ -43,75 +45,75 @@ export function kindOf(...names: string[]): Kind {
 
 export type Moment = "announce" | "teaser" | "countdown" | "release" | "sustain";
 
-/** Idea titles per kind. `song` = the release title or null. */
+/** Idea titles per kind (Romanian). `song` = the release title or null. */
 export function ideaTitles(kind: Kind, song: string | null, pillarName: string): string[] {
-  const s = song ? `“${song}”` : null;
+  const s = song ? `„${song}”` : null;
   const crew = /crew/i.test(pillarName);
   switch (kind) {
     case "studio":
-      return s ? [`Studio snippet: the ${song} hook`, `Studio: the second verse of ${s}`] : ["Studio snippet: the new hook", "Studio: an unreleased verse"];
+      return s ? [`Fragment din studio: hook-ul ${song}`, `Studio: a doua strofă din ${s}`] : ["Fragment din studio: hook-ul nou", "Studio: o strofă nelansată"];
     case "live":
       return crew
-        ? [s ? `Crew hears ${s} for the first time` : "Crew hears the new track for the first time", "Live with the crew: the loudest chorus"]
-        : [s ? `Live: the chorus of ${s} with the crowd` : "Live: the chorus with the crowd", "Rehearsal: the song that opens the show"];
+        ? [s ? `Crew-ul aude ${s} prima dată` : "Crew-ul aude piesa nouă prima dată", "Live cu crew-ul: cel mai tare refren"]
+        : [s ? `Live: refrenul din ${s} cu publicul` : "Live: refrenul cu publicul", "Repetiție: piesa care deschide concertul"];
     case "acoustic":
-      return s ? [`Acoustic ${s}: the second verse`, `Full acoustic ${s}, one take`] : ["Acoustic version: the second verse", "Full acoustic version, one take"];
+      return s ? [`${s} acustic: a doua strofă`, `${s} acustic, integral, dintr-o dublă`] : ["Varianta acustică: a doua strofă", "Varianta acustică integrală, dintr-o dublă"];
     case "fans":
-      return s ? [`Replying to your comments about ${s}`, `Which line from ${s} is yours?`] : ["Replying to your comments", "Which line is yours?"];
+      return s ? [`Răspund la comentariile despre ${s}`, `Ce vers din ${s} e al tău?`] : ["Răspund la comentarii", "Ce vers e al tău?"];
     case "bts":
-      return [s ? `Rehearsal with the band: ${s}` : "Rehearsal with the band", s ? `Making of ${s}` : "A day in the studio"];
+      return [s ? `Repetiție cu trupa: ${s}` : "Repetiție cu trupa", s ? `Cum s-a făcut ${s}` : "O zi în studio"];
     case "lyric":
-      return [s ? `The line I almost cut from ${s}` : "The line I almost cut", "A verse that didn't make it"];
+      return [s ? `Versul pe care era să-l tai din ${s}` : "Versul pe care era să-l tai", "O strofă care n-a intrat"];
     case "visual":
-      return s ? [`Teaser: ${s} cover reveal`, `Dark visual: ${s} countdown`] : ["Dark visual teaser", "Cover detail, slow zoom"];
+      return s ? [`Teaser: coperta ${s}`, `Vizual întunecat: numărătoare pentru ${s}`] : ["Teaser vizual întunecat", "Detaliu din copertă, zoom lent"];
     case "drive":
-      return [s ? `Night drive, ${s} instrumental` : "Night drive, new instrumental"];
+      return [s ? `Condus noaptea, ${s} instrumental` : "Condus noaptea, instrumental nou"];
     case "road":
-      return ["On the road with the guitar", "The landscape a song came from"];
+      return ["Pe drum cu chitara", "Peisajul din care a ieșit o piesă"];
     case "outdoors":
-      return [s ? `${s} outdoors, full verse` : "A song outdoors, full verse", "Guitar at sunrise, one take"];
+      return [s ? `${s} în natură, o strofă întreagă` : "O piesă în natură, o strofă întreagă", "Chitară la răsărit, dintr-o dublă"];
     case "story":
-      return s ? [`The story behind ${s}`, `The verse I rewrote in ${s}`] : ["The story behind a song", "The verse I rewrote eleven times"];
+      return s ? [`Povestea din spatele ${s}`, `Versul rescris din ${s}`] : ["Povestea din spatele unei piese", "Versul rescris de unsprezece ori"];
     case "tryout":
-      return [s ? `One chorus of ${s}, 15 seconds` : "One chorus, 15 seconds"];
+      return [s ? `Un refren din ${s}, 15 secunde` : "Un refren, 15 secunde"];
     default:
       return [s ? `${pillarName}: ${s}` : pillarName];
   }
 }
 
-/** Hook-first script: shot, length, what to film and the first 2 seconds. */
+/** Hook-first script (Romanian): shot, length, what to film and the first 2 seconds. */
 export function scriptFor(kind: Kind, song: string | null, moment: Moment | null, pillarName: string): string {
-  const s = song ? `“${song}”` : "the song";
+  const din = song ? `din „${song}”` : "din piesă";
   const end =
     moment === "announce"
-      ? " End card: the release date."
+      ? " La final: data lansării."
       : moment === "countdown"
-        ? " End card: “tomorrow”."
+        ? " La final: „mâine”."
         : moment === "release"
-          ? " End card: “out now”, link in bio."
+          ? " La final: „a ieșit”, link în bio."
           : moment === "teaser"
-            ? " End on a hard cut before the chorus."
+            ? " Taie brusc înainte de refren."
             : "";
   const base: Record<Kind, string> = {
-    studio: `15s, phone on the desk, studio lamp only. First 2 seconds: the hardest hit of ${s}, no intro. One take, no talking. Cut on the beat.`,
-    live: `20s filmed from inside the crowd, phone low. First 2 seconds: the loudest second of the chorus with everyone shouting it. No text on screen.`,
-    acoustic: `30s at home, warm lamp, one take. First 2 seconds: the first line of ${s}, no intro. End on the last chord.`,
-    fans: `Selfie cam, 20s. First 2 seconds: one real comment about ${s} on screen. Answer it in one sentence, then sing the line they quoted.`,
-    bts: `25s of phone clips from the rehearsal, natural sound. First 2 seconds: the moment the band locks in on ${s}. No voice-over.`,
-    lyric: `10s, still shot with the line on screen. First 2 seconds: the line sung as the text appears.`,
-    visual: `6-8s, static artwork with a slow push-in. First 2 seconds: the darkest frame and the first note of ${s}.`,
-    road: `20s from the road: the landscape through the window, then the guitar case on the back seat. First 2 seconds: the widest shot of the road. ${s} plays underneath.`,
-    drive: `12s from the passenger seat at night, city lights, no face. First 2 seconds: the beat of ${s} drops as the car pulls out. Instrumental only.`,
-    outdoors: `60s outdoors with the guitar, wide shot then close. First 2 seconds: the first chord with the landscape behind you. Play the first verse and chorus of ${s}.`,
-    story: `60-75s sitting outside with the guitar. First 2 seconds: the first sentence of the story behind ${s}. Tell it in three or four sentences, then play the first verse.`,
-    tryout: `15s, vertical, close on the guitar. First 2 seconds: the hook line of ${s}.`,
-    generic: `20s of ${pillarName.toLowerCase()}. First 2 seconds: the strongest moment, no intro. One take.`,
+    studio: `15s, telefonul pe birou, doar lampa din studio. Primele 2 secunde: cel mai tare moment ${din}, fără intro. O dublă, fără vorbit, tăiat pe beat.`,
+    live: `20s din mijlocul publicului, telefonul jos. Primele 2 secunde: refrenul strigat de toți. Fără text pe ecran.`,
+    acoustic: `30s acasă, lumină caldă, o dublă. Primele 2 secunde: primul vers ${din}, fără intro. Termină pe ultimul acord.`,
+    fans: `Camera frontală, 20s. Primele 2 secunde: un comentariu real despre piesă pe ecran. Răspunde scurt, apoi cântă versul citat.`,
+    bts: `25s de clipuri de la repetiție, sunet natural. Primele 2 secunde: momentul în care trupa intră pe piesă. Fără voce peste.`,
+    lyric: `10s, cadru fix cu versul pe ecran. Primele 2 secunde: versul cântat când apare textul.`,
+    visual: `6-8s, coperta cu zoom lent. Primele 2 secunde: cel mai întunecat cadru și prima notă ${din}.`,
+    road: `20s de pe drum: peisajul prin geam, apoi chitara pe bancheta din spate. Primele 2 secunde: cel mai larg cadru cu drumul.`,
+    drive: `12s de pe locul din dreapta, noaptea, fără față. Primele 2 secunde: intră beat-ul ${din} când pornește mașina. Doar instrumental.`,
+    outdoors: `60s afară cu chitara, larg, apoi aproape. Primele 2 secunde: primul acord, cu peisajul în spate. Prima strofă și refrenul ${din}.`,
+    story: `60-75s afară, cu chitara. Primele 2 secunde: prima propoziție din povestea piesei. 3-4 propoziții, apoi prima strofă.`,
+    tryout: `15s, vertical, aproape de chitară. Primele 2 secunde: hook-ul ${din}.`,
+    generic: `20s: ${pillarName.toLowerCase()}. Primele 2 secunde: cel mai tare moment, fără intro. O dublă.`,
   };
   return base[kind] + end;
 }
 
 const isRomanian = (persona: PersonaSheet) => /romanian|română|romana/i.test(persona.voice.language);
-const lower = (persona: PersonaSheet) => /lowercase/i.test(persona.voice.language);
+const lower = (persona: PersonaSheet) => /lowercase|litere mici/i.test(persona.voice.language);
 
 function ro(kind: Kind, len: PersonaSheet["voice"]["captionLength"], song: string | null, moment: Moment | null, days: number | null, i: number): string {
   const t = song ?? "piesa nouă";

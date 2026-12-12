@@ -48,7 +48,7 @@ export function RefreshScreen() {
   const importStatus = importJob.data?.status;
   useEffect(() => {
     if (importStatus !== "done") return;
-    void qc.invalidateQueries({ queryKey: keys.archive }).then(() => toast({ text: "Your archive is up to date." }));
+    void qc.invalidateQueries({ queryKey: keys.archive }).then(() => toast({ text: "Arhiva e la zi." }));
     router.replace(withParams(new URLSearchParams(window.location.search), { import: null }), { scroll: false });
   }, [importStatus, qc, router, toast]);
 
@@ -74,24 +74,24 @@ export function RefreshScreen() {
   const jobStatus = job.data?.status;
   const error = startImport.error ?? refresh.error;
   let bottom: React.ReactNode;
-  if (jobId && jobStatus === "done") bottom = <Button variant="secondary" onClick={() => go({ job: null })}>Make more clips</Button>;
-  else if (jobId && (jobStatus === "failed" || jobStatus === "needs_input")) bottom = <Button onClick={() => go({ job: null })}>Try again</Button>;
-  else if (jobId) bottom = <ButtonLink href="/tools" variant="secondary">Back to Tools</ButtonLink>;
+  if (jobId && jobStatus === "done") bottom = <Button variant="secondary" onClick={() => go({ job: null })}>Fă alte clipuri</Button>;
+  else if (jobId && (jobStatus === "failed" || jobStatus === "needs_input")) bottom = <Button onClick={() => go({ job: null })}>Încearcă din nou</Button>;
+  else if (jobId) bottom = <ButtonLink href="/tools" variant="secondary">Înapoi la Unelte</ButtonLink>;
   else if (archive.isPending || archive.error) bottom = null;
   else if (ready.length === 0)
     bottom = (
       <Button onClick={runImport} disabled={importing || startImport.isPending}>
-        {importing || startImport.isPending ? "Importing…" : "Import my videos"}
+        {importing || startImport.isPending ? "Se importă…" : "Importă video-urile mele"}
       </Button>
     );
   else
     bottom = (
       <>
         <Button onClick={makeClips} disabled={refresh.isPending || importing}>
-          {refresh.isPending ? "Starting…" : count === 1 ? "Make 1 new clip" : `Make ${count} new clips`}
+          {refresh.isPending ? "Pornim…" : count === 1 ? "Fă 1 clip nou" : `Fă ${count} clipuri noi`}
         </Button>
         <p className="pt-1 text-center text-footnote text-dim">
-          {picked.length ? `From the ${picked.length === 1 ? "video" : `${picked.length} videos`} you picked` : "I'll pick the best moments from your whole archive"}
+          {picked.length ? `Din ${picked.length === 1 ? "video-ul ales" : `cele ${picked.length} video-uri alese`}` : "Aleg eu cele mai bune momente din arhivă"}
         </p>
       </>
     );
@@ -109,26 +109,26 @@ export function RefreshScreen() {
       }
     >
       <NavBar back={postId ? `/post/${postId}` : "/tools"} />
-      <LargeTitle title="Content refresh" subtitle="New clips from videos you already have. No filming needed." className="pt-0" />
+      <LargeTitle title="Clipuri noi" subtitle="Din video-urile pe care le ai deja." className="pt-0" />
 
       {jobId ? (
-        <JobPanel jobId={jobId} what="your new clips" leaveNote="You can leave, the clips land in your library.">
+        <JobPanel jobId={jobId} what="clipurile noi" leaveNote="Poți ieși, clipurile ajung în bibliotecă.">
           {(finished) => <RefreshClips ids={resultMediaIds(finished)} postId={postId} />}
         </JobPanel>
       ) : (
         <>
           {importId && importing ? (
-            <JobPanel jobId={importId} what="your archive" leaveNote="You can leave, the import keeps going.">
+            <JobPanel jobId={importId} what="arhiva" leaveNote="Poți ieși, importul continuă.">
               {() => null}
             </JobPanel>
           ) : importId && importJob.data?.status === "failed" ? (
-            <ErrorState message={importJob.data.error?.message ?? "The import stopped before the end."} onRetry={runImport} />
+            <ErrorState message={importJob.data.error?.message ?? "Importul s-a oprit înainte de final."} onRetry={runImport} />
           ) : null}
 
           {ready.length ? <CountStepper value={count} onChange={setCount} /> : null}
 
           {archive.isPending ? (
-            <div className="flex flex-col gap-2" aria-busy="true" aria-label="Loading your archive">
+            <div className="flex flex-col gap-2" aria-busy="true" aria-label="Se încarcă arhiva">
               <Skeleton className="h-5 w-32 rounded-full" />
               <Skeleton className="h-60" />
             </div>
@@ -137,8 +137,8 @@ export function RefreshScreen() {
           ) : items.length === 0 ? (
             importing ? null : (
               <EmptyState
-                title="Your archive is empty"
-                body="Import the videos from your connected accounts, or add a live clip from your phone. I cut new clips from them."
+                title="Arhiva e goală"
+                body="Importă video-urile din conturile conectate sau adaugă un clip live de pe telefon."
                 className="py-6"
               />
             )
@@ -146,18 +146,18 @@ export function RefreshScreen() {
             <section aria-labelledby="archive" className="flex flex-col gap-3">
               <div className="flex items-end justify-between gap-3 px-1">
                 <div className="flex flex-col gap-0.5">
-                  <h2 id="archive" className="text-title3 font-semibold tracking-sub">Your archive</h2>
-                  <p className="text-footnote text-dim">{picked.length ? `${picked.length} picked` : "Pick videos, or leave it to me"}</p>
+                  <h2 id="archive" className="text-title3 font-semibold tracking-sub">Arhiva ta</h2>
+                  <p className="text-footnote text-dim">{picked.length ? `${picked.length} ${picked.length === 1 ? "ales" : "alese"}` : "Alege video-uri sau lasă-mă pe mine"}</p>
                 </div>
                 <button type="button" onClick={runImport} disabled={importing || startImport.isPending} className="-mr-1 h-11 shrink-0 px-1 text-subhead font-semibold disabled:opacity-40">
-                  {importing ? "Importing…" : "Import again"}
+                  {importing ? "Se importă…" : "Importă din nou"}
                 </button>
               </div>
               <ArchiveList items={items} selected={selected} onToggle={toggle} />
             </section>
           )}
 
-          {archive.data ? <VideoUpload archive label="Add a live clip" hint="A concert or studio video from your phone" onUploaded={() => toast({ text: "Live clip added to your archive." })} /> : null}
+          {archive.data ? <VideoUpload archive label="Adaugă un clip live" hint="De la concert sau din studio" onUploaded={() => toast({ text: "Clip live adăugat în arhivă." })} /> : null}
 
         </>
       )}
@@ -170,15 +170,15 @@ function CountStepper({ value, onChange }: { value: number; onChange: (n: number
   return (
     <div className="flex min-h-[64px] items-center justify-between gap-3 rounded-card bg-card px-4 py-2">
       <div className="flex flex-col">
-        <span className="text-body font-semibold">New clips</span>
-        <span className="text-footnote text-dim">15 to 30 seconds, 9:16</span>
+        <span className="text-body font-semibold">Clipuri noi</span>
+        <span className="text-footnote text-dim">15–30 de secunde, 9:16</span>
       </div>
-      <div className="flex items-center gap-3" role="group" aria-label="How many clips">
-        <button type="button" className={step} onClick={() => onChange(value - 1)} disabled={value <= MIN_CLIPS} aria-label="Fewer clips">
+      <div className="flex items-center gap-3" role="group" aria-label="Câte clipuri">
+        <button type="button" className={step} onClick={() => onChange(value - 1)} disabled={value <= MIN_CLIPS} aria-label="Mai puține clipuri">
           <Minus className="size-5" strokeWidth={2.2} aria-hidden="true" />
         </button>
         <span className="w-5 text-center text-title3 font-semibold tabular-nums" aria-live="polite">{value}</span>
-        <button type="button" className={step} onClick={() => onChange(value + 1)} disabled={value >= MAX_CLIPS} aria-label="More clips">
+        <button type="button" className={step} onClick={() => onChange(value + 1)} disabled={value >= MAX_CLIPS} aria-label="Mai multe clipuri">
           <Plus className="size-5" strokeWidth={2.2} aria-hidden="true" />
         </button>
       </div>

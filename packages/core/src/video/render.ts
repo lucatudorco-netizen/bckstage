@@ -51,13 +51,13 @@ export async function renderVertical(input: string, output: string, opts: Render
   await assertReadableFile(input);
   const info = await probe(input);
   if (info.width === null || info.height === null) {
-    throw new VideoError("invalid_input", "This file has no video track.", { command: `no video stream: ${input}` });
+    throw new VideoError("invalid_input", "Fișierul nu are imagine video.", { command: `no video stream: ${input}` });
   }
   const total = info.durationSec ?? Number.POSITIVE_INFINITY;
   const start = Math.max(0, Number.isFinite(opts.start) ? opts.start : 0);
   const end = Math.min(total, Number.isFinite(opts.end) ? opts.end : total);
   const dur = end - start;
-  if (!(dur > 0.1)) throw new VideoError("invalid_input", "The selected part of the video is empty.", { command: `bad range ${opts.start}-${opts.end} of ${total}` });
+  if (!(dur > 0.1)) throw new VideoError("invalid_input", "Bucata aleasă din video e goală.", { command: `bad range ${opts.start}-${opts.end} of ${total}` });
   if (dur > MAX_CLIP_SEC + 0.01) throw new VideoError("invalid_input", `Clips can be at most ${MAX_CLIP_SEC / 60} minutes long.`, { command: `range too long: ${dur}s` });
 
   await withTempDir(async (tmp) => {

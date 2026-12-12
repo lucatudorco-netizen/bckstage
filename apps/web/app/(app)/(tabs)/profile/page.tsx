@@ -25,7 +25,7 @@ export default function ProfilePage() {
   if (profile.error) {
     return (
       <Screen tabs>
-        <LargeTitle title="Profile" />
+        <LargeTitle title="Profil" />
         <ErrorState message={profile.error.message} onRetry={() => void profile.refetch()} />
         <AppGroup email={me.data?.user?.email ?? null} />
       </Screen>

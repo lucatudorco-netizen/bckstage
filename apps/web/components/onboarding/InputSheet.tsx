@@ -47,7 +47,7 @@ function InputForm({ onClose, label, initial = "", prefix, placeholder, saveLabe
       await onSave(v);
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "That didn't save. Try again.");
+      setError(err instanceof Error ? err.message : "Nu s-a salvat. Încearcă din nou.");
     } finally {
       setSaving(false);
     }
@@ -77,7 +77,7 @@ function InputForm({ onClose, label, initial = "", prefix, placeholder, saveLabe
           {saveLabel}
         </Button>
         <Button variant="ghost" onClick={onClose} className="h-11">
-          Cancel
+          Anulează
         </Button>
       </div>
     </form>

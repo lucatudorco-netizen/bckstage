@@ -26,7 +26,7 @@ export const auth = betterAuth({
     magicLink({
       expiresIn: 15 * 60,
       sendMagicLink: async ({ email, url }) => {
-        if (config.isProduction) throw new Error("Email sign-in isn't set up yet. Use your password.");
+        if (config.isProduction) throw new Error("Intrarea prin email nu merge încă. Folosește parola.");
         console.info(`[auth] magic link for ${email} (dev only, no email provider): ${url}`);
       },
     }),

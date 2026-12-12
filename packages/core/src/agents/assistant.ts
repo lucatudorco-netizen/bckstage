@@ -31,7 +31,7 @@ export const finalizePersona: AgentApi["finalizePersona"] = async (ctx, { draft,
   const neverDoes = [...sheet.neverDoes];
   for (const item of splitNeverDo(answers?.neverDo)) {
     if (!neverDoes.some((n) => itemMatches(item, n.item) || itemMatches(n.item, item))) {
-      neverDoes.push({ item, reason: "Said so in onboarding", from: "artist" });
+      neverDoes.push({ item, reason: "Ai spus-o la început", from: "artist" });
     }
   }
   const index = refIndexFor({ stats, persona: draft });

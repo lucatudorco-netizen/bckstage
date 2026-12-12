@@ -31,7 +31,7 @@ app.route("/", label);
 app.route("/", invites);
 app.route("/", webhooks);
 
-app.notFound((c) => c.json({ error: { code: "not_found", message: "This endpoint doesn't exist." } }, 404));
+app.notFound((c) => c.json({ error: { code: "not_found", message: "Pagina asta nu există." } }, 404));
 
 app.onError((err, c) => {
   if (err instanceof ServiceError) {
@@ -43,8 +43,8 @@ app.onError((err, c) => {
   // An id that isn't a UUID (Postgres 22P02, possibly wrapped by Drizzle): nothing by that id exists.
   const pgCode = (e: unknown): string | undefined => (e as { code?: string; cause?: unknown } | null)?.code ?? ((e as { cause?: unknown } | null)?.cause ? pgCode((e as { cause: unknown }).cause) : undefined);
   if (pgCode(err) === "22P02") {
-    return c.json({ error: { code: "not_found", message: "We couldn't find that. Check the link and try again." } }, 404);
+    return c.json({ error: { code: "not_found", message: "N-am găsit ce cauți. Verifică linkul." } }, 404);
   }
   console.error("[api] unhandled error", err);
-  return c.json({ error: { code: "internal", message: "Something went wrong on our side. Try again in a moment." } }, 500);
+  return c.json({ error: { code: "internal", message: "Ceva n-a mers la noi. Încearcă din nou." } }, 500);
 });

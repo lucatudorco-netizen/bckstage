@@ -39,16 +39,16 @@ export function Marker({ kind, onLight = false, className }: { kind: MarkerKind;
 }
 
 const LEGEND: { kind: MarkerKind; label: string }[] = [
-  { kind: "posted", label: "Posted" },
-  { kind: "planned", label: "Planned" },
-  { kind: "deadline", label: "Deadline" },
+  { kind: "posted", label: "Publicat" },
+  { kind: "planned", label: "Planificat" },
+  { kind: "deadline", label: "Termen" },
   { kind: "moment", label: "Moment" },
-  { kind: "missed", label: "Missed" },
+  { kind: "missed", label: "Ratat" },
 ];
 
 export function MarkerLegend() {
   return (
-    <ul aria-label="Legend" className="flex justify-between gap-2 px-2 text-caption whitespace-nowrap text-dim">
+    <ul aria-label="Legendă" className="flex justify-between gap-2 px-2 text-caption whitespace-nowrap text-dim">
       {LEGEND.map(({ kind, label }) => (
         <li key={kind} className="flex items-center gap-1">
           <Marker kind={kind} className="scale-125" />

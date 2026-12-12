@@ -13,18 +13,18 @@ export function AppGroup({ email }: { email: string | null }) {
 
   return (
     <>
-      <ListGroup header="App">
-        <ListRow title="Install on your phone" trailing={env?.standalone ? <span>Installed</span> : undefined} href="/install" />
-        <ListRow title="Dev shortcuts" subtitle="Demo accounts and scenarios" href="/dev" />
-        <ListRow title="Log out" subtitle={email ? `Signed in as ${email}` : undefined} onClick={() => setConfirming(true)} />
+      <ListGroup header="Aplicația">
+        <ListRow title="Instalează pe telefon" trailing={env?.standalone ? <span>Instalată</span> : undefined} href="/install" />
+        <ListRow title="Conturi demo și scenarii" href="/dev" />
+        <ListRow title="Ieși din cont" subtitle={email ? `Conectat ca ${email}` : undefined} onClick={() => setConfirming(true)} />
       </ListGroup>
-      <Sheet open={confirming} onClose={() => setConfirming(false)} title="Log out of Backstage?">
-        <p className="text-subhead text-muted">Your rider, plan and posts stay saved. You can log back in any time.</p>
+      <Sheet open={confirming} onClose={() => setConfirming(false)} title="Ieși din Backstage?">
+        <p className="text-subhead text-muted">Profilul, planul și postările rămân salvate.</p>
         <div className="flex flex-col gap-2 pb-2">
           <Button variant="danger" onClick={logout.run} disabled={logout.busy}>
-            {logout.busy ? "Logging out…" : "Log out"}
+            {logout.busy ? "Ieșim…" : "Ieși din cont"}
           </Button>
-          <Button variant="ghost" onClick={() => setConfirming(false)}>Cancel</Button>
+          <Button variant="ghost" onClick={() => setConfirming(false)}>Anulează</Button>
         </div>
       </Sheet>
     </>

@@ -30,8 +30,8 @@ export async function remindersForArtist(a: typeof artists.$inferSelect, now = n
     await notify({
       artistId: a.id,
       type: "missed_post",
-      title: "You missed a post",
-      body: `${p.title} didn't go out. Move it to tomorrow?`,
+      title: "Ai ratat o postare",
+      body: `„${p.title}” n-a ieșit. O muți pe mâine?`,
       deepLink: `/post/${p.id}`,
       plannedPostId: p.id,
       dueAt: zonedInstant(addDays(p.date, 1), "10:00", a.timezone),
@@ -51,7 +51,7 @@ export async function remindersForArtist(a: typeof artists.$inferSelect, now = n
     await notify({
       artistId: a.id,
       type: "post_day",
-      title: "Today's post",
+      title: "Postarea de azi",
       body: p.title,
       deepLink: `/post/${p.id}`,
       plannedPostId: p.id,
@@ -65,7 +65,7 @@ export async function remindersForArtist(a: typeof artists.$inferSelect, now = n
     await notify({
       artistId: a.id,
       type: "deadline_tomorrow",
-      title: "Tomorrow's deadline",
+      title: "Termen mâine",
       body: d.title,
       deepLink: `/calendar?date=${d.date}`,
       plannedPostId: d.id,
@@ -82,8 +82,8 @@ export async function remindersForArtist(a: typeof artists.$inferSelect, now = n
     await notify({
       artistId: a.id,
       type: "quiet_streak",
-      title: `${quiet} days quiet`,
-      body: "One clip in your best format tonight keeps the momentum going.",
+      title: `${quiet} zile fără postări`,
+      body: "Un clip în formatul tău cel mai bun, diseară, te ține în ritm.",
       deepLink: "/home",
       dueAt: zonedInstant(today, "12:00", a.timezone),
       dedupeKey: `quiet_streak:${a.id}:${today}`,

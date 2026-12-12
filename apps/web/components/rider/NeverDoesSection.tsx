@@ -47,7 +47,7 @@ export function NeverDoesSection({
         toast({
           text: copy.neverRemoved(item.item),
           action: {
-            label: "Undo",
+            label: "Anulează",
             onClick: () =>
               void save(before).catch(() => setError(copy.saveFailed)),
           },
@@ -84,7 +84,7 @@ export function NeverDoesSection({
                 <button
                   type="button"
                   onClick={() => remove(n)}
-                  aria-label={`Remove ${n.item}`}
+                  aria-label={`Șterge ${n.item}`}
                   className="flex size-11 shrink-0 items-center justify-center rounded-full text-dim active:bg-raised active:text-fg"
                 >
                   <X
@@ -118,17 +118,17 @@ export function NeverDoesSection({
         open={adding}
         onClose={() => setAdding(false)}
         title={copy.neverAddTitle}
-        label="Never"
+        label="Niciodată"
         placeholder={copy.neverAddPlaceholder}
         saveLabel={copy.neverAddSave}
         inputProps={{ autoCapitalize: "sentences", autoComplete: "off" }}
         validate={(v) =>
           items.some((i) => i.item.toLowerCase() === v.toLowerCase())
-            ? "That's already on the list."
+            ? "E deja pe listă."
             : null
         }
         onSave={(v) =>
-          save([...items, { item: v, reason: "Added by you", from: "artist" }])
+          save([...items, { item: v, reason: "Adăugat de tine", from: "artist" }])
         }
       />
     </>

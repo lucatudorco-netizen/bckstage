@@ -1,13 +1,10 @@
 "use client";
 import { cn } from "@/lib/utils";
 
-/** Step heading in the wizard: "Step 2 of 4" + the question. */
-export function StepHeading({ step, of, title, hint }: { step: number; of: number; title: string; hint?: string }) {
+/** Step heading in the wizard: the question (progress lives in the header segments). */
+export function StepHeading({ title, hint }: { title: string; hint?: string }) {
   return (
     <div className="flex flex-col gap-2.5">
-      <p className="text-subhead text-dim tabular-nums">
-        Step {step} of {of}
-      </p>
       <h1 className="text-title1 font-bold tracking-title text-balance">{title}</h1>
       {hint ? <p className="text-body font-medium text-muted text-pretty">{hint}</p> : null}
     </div>

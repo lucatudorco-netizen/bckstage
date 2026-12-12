@@ -32,7 +32,7 @@ export async function personaBuild(job: JobRun) {
 
   if (mode === "finalize") {
     const current = await latestPersonaRow(artistId);
-    if (!current) throw new JobFailure("no_persona", "Your rider isn't ready yet.");
+    if (!current) throw new JobFailure("no_persona", "Profilul tău de artist nu e gata încă.");
     for (const k of ["connect", "read", "stats"]) await job.skip(k);
     const stats = await job.step("stats", () => buildArtistStats(artistId));
     const sheet = await job.step("persona", () =>
@@ -58,7 +58,7 @@ export async function personaBuild(job: JobRun) {
         await pause(700);
         return s;
       });
-      await job.setLabel("persona", stats?.posts.length ? `Writing your rider from ${stats.posts.length} posts` : "Writing your rider");
+      await job.setLabel("persona", stats?.posts.length ? `Scriu profilul tău din ${stats.posts.length} postări` : "Scriu profilul tău de artist");
       const cloned = await job.step("persona", async () => {
         let p = await cloneLatestPersona(donor, artistId, copied!.idMap);
         // Answers saved while this ran: their "never do" items apply right away.
@@ -88,7 +88,7 @@ export async function personaBuild(job: JobRun) {
       await job.step("connect", async () => undefined);
       const ingest = await job.step("read", () => ingestArtist(artistId, { limit: 30 }));
       await job.step("stats", () => buildArtistStats(artistId));
-      await job.setLabel("persona", "Keeping your rider as it is");
+      await job.setLabel("persona", "Păstrez profilul tău cum e");
       await job.step("persona", async () => undefined);
       await job.step("check", async () => undefined);
       await job.done({ personaVersion: current.version, posts: ingest?.postCount ?? 0, refreshed: true });
@@ -105,8 +105,8 @@ export async function personaBuild(job: JobRun) {
 
   const ingest = await job.step("read", () => ingestArtist(artistId, { limit: 30 }));
   const stats = await job.step("stats", () => buildArtistStats(artistId));
-  if (!stats) throw new JobFailure("no_stats", "We couldn't read your numbers.");
-  await job.setLabel("persona", stats.posts.length ? `Writing your rider from ${stats.posts.length} posts` : "Writing your rider");
+  if (!stats) throw new JobFailure("no_stats", "N-am putut citi cifrele tale.");
+  await job.setLabel("persona", stats.posts.length ? `Scriu profilul tău din ${stats.posts.length} postări` : "Scriu profilul tău de artist");
   if (ingest && ingest.postCount === 0 && stats.posts.length === 0) {
     console.warn(`[persona.build] ${artistId}: no posts found; the rider will say what's missing`);
   }

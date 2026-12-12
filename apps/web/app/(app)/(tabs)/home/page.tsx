@@ -20,11 +20,11 @@ export default function HomePage() {
 
   return (
     <Screen tabs>
-      <LargeTitle eyebrow={today ? longDate(today) : "\u00a0"} title="Today" trailing={<NotificationsButton />} className="pb-1" />
+      <LargeTitle eyebrow={today ? longDate(today) : "\u00a0"} title="Azi" trailing={<NotificationsButton />} className="pb-1" />
       {isPending ? (
         <HomeSkeleton />
       ) : isError ? (
-        <ErrorState message={`${withoutRetryHint(error.message)} Your plan and numbers are safe.`} onRetry={() => refetch()} />
+        <ErrorState message={`${withoutRetryHint(error.message)} Planul și cifrele tale sunt în siguranță.`} onRetry={() => refetch()} />
       ) : (
         <>
           <MascotLine message={data.mascotMessage} />
@@ -39,19 +39,19 @@ export default function HomePage() {
                       <CalendarPlus className="size-[18px]" strokeWidth={1.8} aria-hidden="true" />
                     </span>
                   }
-                  title="New plan"
-                  subtitle="For a release, a show or a goal"
+                  title="Plan nou"
+                  subtitle="Pentru o lansare, un concert sau un obiectiv"
                 />
               </ListGroup>
             </>
           ) : (
             <EmptyState
               className="rounded-card bg-card py-8"
-              title="Nothing planned yet"
-              body="Tell us what you're working toward and we'll plan your posts around it."
+              title="Nimic planificat încă"
+              body="Spune-ne ce urmează și îți planificăm postările."
               action={
                 <ButtonLink href="/timeline/new" size="md" className="px-6">
-                  Make a plan
+                  Fă un plan
                 </ButtonLink>
               }
             />

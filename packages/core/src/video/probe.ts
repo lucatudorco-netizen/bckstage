@@ -38,7 +38,7 @@ export async function probe(absPath: string, opts: { timeoutMs?: number } = {}):
     timeoutMs: opts.timeoutMs ?? 30_000,
   }).catch((e: unknown) => {
     if (e instanceof VideoError && e.code === "failed") {
-      throw new VideoError("invalid_input", "This file doesn't look like a video we can read.", { stderrTail: e.stderrTail, command: e.command, exitCode: e.exitCode });
+      throw new VideoError("invalid_input", "Fișierul nu pare un video pe care îl putem citi.", { stderrTail: e.stderrTail, command: e.command, exitCode: e.exitCode });
     }
     throw e;
   });
@@ -47,7 +47,7 @@ export async function probe(absPath: string, opts: { timeoutMs?: number } = {}):
   try {
     json = JSON.parse(stdout) as FfprobeJson;
   } catch (e) {
-    throw new VideoError("invalid_input", "This file doesn't look like a video we can read.", { command: "ffprobe json parse", cause: e });
+    throw new VideoError("invalid_input", "Fișierul nu pare un video pe care îl putem citi.", { command: "ffprobe json parse", cause: e });
   }
 
   const streams = json.streams ?? [];

@@ -14,7 +14,7 @@ export default function AnalyticsPage() {
         <AnalyticsSkeleton />
       ) : error ? (
         <>
-          <LargeTitle title="Analytics" />
+          <LargeTitle title="Statistici" />
           <ErrorState message={error.message} onRetry={() => void refetch()} />
         </>
       ) : (

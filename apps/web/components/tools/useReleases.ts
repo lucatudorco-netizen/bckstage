@@ -13,8 +13,8 @@ export function useReleases() {
   return { releases, isPending: query.isPending, error: query.error, refetch: query.refetch };
 }
 
-/** "Single · out 17 Dec 2025" / "EP · coming 3 Jan 2027". */
+/** "Single · lansat 17 dec. 2025" / "EP · iese 3 ian. 2027". */
 function toOption(r: ReleaseItem): ReleaseOption {
-  const date = new Date(`${r.releaseDate}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-  return { id: r.id, title: r.title, note: `${TYPE_LABEL[r.type]} · ${r.status === "released" ? "out" : "coming"} ${date}` };
+  const date = new Date(`${r.releaseDate}T12:00:00`).toLocaleDateString("ro-RO", { day: "numeric", month: "short", year: "numeric" });
+  return { id: r.id, title: r.title, note: `${TYPE_LABEL[r.type]} · ${r.status === "released" ? "lansat" : "iese"} ${date}` };
 }

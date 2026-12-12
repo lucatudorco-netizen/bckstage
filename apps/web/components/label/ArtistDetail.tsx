@@ -21,10 +21,10 @@ export function ArtistDetail() {
         <NavBar back="/label" />
         {notOnRoster ? (
           <div className="flex flex-col items-center gap-3 rounded-card bg-card px-6 py-8 text-center">
-            <p className="text-body font-semibold">This artist isn&apos;t on your roster</p>
-            <p className="text-subhead text-muted">They may have left the label, or the link is wrong.</p>
+            <p className="text-body font-semibold">Artistul nu e printre artiștii tăi</p>
+            <p className="text-subhead text-muted">Poate a plecat de la casa de discuri sau linkul e greșit.</p>
             <ButtonLink href="/label" variant="secondary" size="md" className="mt-1 bg-line">
-              Back to roster
+              Înapoi la artiști
             </ButtonLink>
           </div>
         ) : (
@@ -51,7 +51,7 @@ export function ArtistDetail() {
       <RecentPostsSection posts={posts} />
       <p className="flex items-center justify-center gap-2 pt-2 pb-4 text-footnote text-dim">
         <Eye aria-hidden="true" className="size-4" strokeWidth={2} />
-        View only. The artist decides what gets posted.
+        Doar vizualizare. Artistul decide ce postează.
       </p>
     </Screen>
   );
@@ -68,7 +68,7 @@ export function ArtistLoading() {
 
 function ArtistSkeleton() {
   return (
-    <div className="flex flex-col gap-6 pt-1" aria-busy="true" aria-label="Loading artist">
+    <div className="flex flex-col gap-6 pt-1" aria-busy="true" aria-label="Se încarcă artistul">
       <div className="flex flex-col gap-2">
         <Skeleton className="h-8 w-44 rounded-xl" />
         <Skeleton className="h-4 w-28 rounded-full" />

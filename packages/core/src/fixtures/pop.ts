@@ -9,7 +9,7 @@ export const pop: ArtistFixture = {
   key: "pop",
   name: "Mira Vale",
   genre: "Pop",
-  city: "Bucharest",
+  city: "București",
   country: "RO",
   handles: { tiktok: "miravale", instagram: "mira.vale", youtube: "miravalemusic" },
   spotifyArtistId: "demo-mira-vale",
@@ -26,7 +26,7 @@ export const pop: ArtistFixture = {
   pillars: [
     {
       key: "acoustic",
-      name: "Acoustic versions",
+      name: "Variante acustice",
       platforms: ["tiktok", "instagram", "youtube"],
       weight: 3,
       multiplier: 2.4,
@@ -41,7 +41,7 @@ export const pop: ArtistFixture = {
     },
     {
       key: "fan_talk",
-      name: "Talking to fans",
+      name: "Vorbit cu fanii",
       platforms: ["tiktok"],
       weight: 3,
       multiplier: 1.6,
@@ -55,7 +55,7 @@ export const pop: ArtistFixture = {
     },
     {
       key: "bts",
-      name: "Behind the scenes",
+      name: "Din culise",
       platforms: ["instagram", "tiktok"],
       weight: 2.5,
       multiplier: 1.1,
@@ -63,7 +63,7 @@ export const pop: ArtistFixture = {
     },
     {
       key: "performance",
-      name: "Performance clips",
+      name: "Clipuri de pe scenă",
       platforms: ["instagram", "youtube"],
       weight: 2,
       multiplier: 1.0,
@@ -71,7 +71,7 @@ export const pop: ArtistFixture = {
     },
     {
       key: "lyrics",
-      name: "Lyric snippets",
+      name: "Fragmente din versuri",
       platforms: ["tiktok"],
       weight: 1.5,
       multiplier: 0.8,
@@ -98,110 +98,110 @@ export const pop: ArtistFixture = {
     { platform: "spotify", metric: "song_streams", subject: "Acasă", today: 88_900, dailyGrowth: 0.001 },
   ],
   release: { title: "Neon", type: "single", offset: -10 },
-  goal: { title: "Neon → 100K streams", metric: "spotify:streams", subject: "Neon", target: 100_000, deadlineOffset: 20 },
+  goal: { title: "Neon → 100K stream-uri", metric: "spotify:streams", subject: "Neon", target: 100_000, deadlineOffset: 20 },
   answers: () => ({
-    goal: "Take Neon to 100K streams",
+    goal: "Neon la 100K stream-uri",
     yearsMakingMusic: 6,
     release: null,
-    threeWords: ["warm", "honest", "bright"],
-    neverDo: "No pranks and no fit checks. I'm not a fashion account.",
+    threeWords: ["caldă", "sinceră", "luminoasă"],
+    neverDo: "Fără farse și fără fit check-uri. Nu sunt cont de modă.",
   }),
   persona: (ctx) => ({
-    who: "Mira Vale is a Bucharest pop artist who writes in English. Her fans come for the voice up close: acoustic versions, answers to their comments and behind-the-scenes moments with the band.",
+    who: "Mira Vale e artistă pop din București și scrie în engleză. Fanii vin pentru vocea de aproape: variante acustice, răspunsuri la comentarii și momente din culise cu trupa.",
     genre: "Pop",
-    scene: "Romanian pop, English-language",
+    scene: "Pop românesc, în engleză",
     careerStage: "developing",
     contentPillars: ["acoustic", "fan_talk", "bts", "performance", "lyrics"].map((key) => ({
-      name: { acoustic: "Acoustic versions", fan_talk: "Talking to fans", bts: "Behind the scenes", performance: "Performance clips", lyrics: "Lyric snippets" }[key]!,
+      name: { acoustic: "Variante acustice", fan_talk: "Vorbit cu fanii", bts: "Din culise", performance: "Clipuri de pe scenă", lyrics: "Fragmente din versuri" }[key]!,
       share: Number(ctx.share(key).toFixed(2)),
       evidence: ctx.pillarRefs(key, 1),
     })),
     neverDoes: [
-      { item: "Pranks", reason: "Said so in onboarding", from: "artist" },
-      { item: "Fit checks", reason: "“I'm not a fashion account”", from: "artist" },
-      { item: "Lip-sync to other artists' songs", reason: "Never appears in her posts; she always sings live", from: "data" },
+      { item: "Farse", reason: "Ai spus-o la început", from: "artist" },
+      { item: "Fit check-uri", reason: "„Nu sunt cont de modă”", from: "artist" },
+      { item: "Lip-sync pe piesele altora", reason: "Nu apare în postările tale; cânți mereu live", from: "data" },
     ],
     voice: {
-      tone: "Warm, open, talks to fans like friends",
+      tone: "Caldă, deschisă, vorbește cu fanii ca cu prietenii",
       captionLength: "short",
-      language: "English",
+      language: "Engleză",
       emoji: "rare",
       examples: ["you asked for the acoustic one", "which line from Neon is yours?", "you made Neon happen. thank you"],
     },
-    topPosts: ctx.top(3).map((p) => ({ postId: p.id, why: `${p.format === "acoustic" ? "Acoustic version" : "Talking straight to fans"}: ${p.views.toLocaleString("en-US")} views` })),
+    topPosts: ctx.top(3).map((p) => ({ postId: p.id, why: `${p.format === "acoustic" ? "Variantă acustică" : "Vorbește direct cu fanii"}: ${p.views.toLocaleString("ro-RO")} vizualizări` })),
     bestTimes: [
-      { platform: "tiktok", day: "Sunday", hour: "19:00", evidence: ctx.top(1, "acoustic").map((p) => ctx.postRef(p)) },
-      { platform: "instagram", day: "Friday", hour: "18:30", evidence: ctx.top(1, "bts").map((p) => ctx.postRef(p)) },
+      { platform: "tiktok", day: "duminică", hour: "19:00", evidence: ctx.top(1, "acoustic").map((p) => ctx.postRef(p)) },
+      { platform: "instagram", day: "vineri", hour: "18:30", evidence: ctx.top(1, "bts").map((p) => ctx.postRef(p)) },
     ],
-    audience: { topCities: ["Bucharest", "Cluj-Napoca", "London"], mainPlatform: "tiktok" },
+    audience: { topCities: ["București", "Cluj-Napoca", "Londra"], mainPlatform: "tiktok" },
     similarArtists: [
-      { name: "Elle Moraru", why: "Acoustic versions of her singles drive her streams" },
-      { name: "Daria Lune", why: "English-language pop from Romania, replies to fans on TikTok" },
+      { name: "Elle Moraru", why: "Variantele acustice ale single-urilor îi aduc stream-uri" },
+      { name: "Daria Lune", why: "Pop în engleză din România, răspunde fanilor pe TikTok" },
     ],
     selfVsData: [
       {
-        claim: "My fans come for the polished clips",
-        reality: `Acoustic versions do ${ctx.x(ctx.multiple("acoustic"))} and talking to fans ${ctx.x(ctx.multiple("fan_talk"))}; polished performance clips do ${ctx.x(ctx.multiple("performance"))}`,
+        claim: "Fanii mei vin pentru clipurile lucrate",
+        reality: `Variantele acustice: ${ctx.x(ctx.multiple("acoustic"))}, vorbitul cu fanii: ${ctx.x(ctx.multiple("fan_talk"))}; clipurile lucrate de pe scenă: ${ctx.x(ctx.multiple("performance"))}`,
       },
     ],
     dataGaps: [
-      { what: "Where Neon's streams come from", impact: "We can't tell playlists from fans", fix: "Not available automatically yet: Spotify doesn't share it publicly" },
-      { what: "YouTube Shorts retention", impact: "We only see views", fix: "Connect YouTube" },
+      { what: "De unde vin stream-urile Neon", impact: "Nu putem separa playlisturile de fani", fix: "Încă nu se poate automat: Spotify nu arată asta public" },
+      { what: "Cât timp sunt urmărite Shorts pe YouTube", impact: "Vedem doar vizualizările", fix: "Conectează YouTube" },
     ],
   }),
   planned: (ctx) => {
     const acoustic = ctx.pillarRefs("acoustic");
     const fans = ctx.pillarRefs("fan_talk");
     const neonGrowth = ctx.growth("streams", "Neon");
-    const neon = ctx.metricRef("streams", `Neon: ${ctx.short(neonGrowth.today)} streams, ${ctx.pct(neonGrowth.change)} week over week`, "Neon");
+    const neon = ctx.metricRef("streams", `Neon: ${ctx.short(neonGrowth.today)} stream-uri, ${ctx.pct(neonGrowth.change)} față de săptămâna trecută`, "Neon");
     return [
-      { offset: -8, time: "19:00", platforms: ["tiktok"], format: "fan_talk", title: "Thank you for week one", script: "Selfie cam, 20s.", caption: "you made Neon happen. thank you", hashtags: [], why: "Fans respond when you talk to them.", refs: fans, status: "posted" },
-      { offset: -5, time: "12:00", platforms: ["instagram", "youtube"], format: "acoustic", title: "Acoustic Neon, first chorus", script: "Piano, one take.", caption: "piano version, one take", hashtags: ["#neon"], why: "Acoustic versions are your best format.", refs: acoustic, status: "posted" },
-      { offset: -3, time: "18:30", platforms: ["instagram"], format: "bts", title: "Making of the Neon video", script: "Phone clips from the set, 25s.", caption: "making of the Neon video", hashtags: [], why: "Behind the scenes keeps Neon in the feed.", refs: ctx.pillarRefs("bts", 1), status: "posted" },
-      { offset: -1, time: "19:00", platforms: ["tiktok"], format: "fan_talk", title: "Replying to comments", script: "Read 3 comments, react, 25s.", caption: "replying to your comments about Neon", hashtags: [], why: "Fan talk does well on Sundays.", refs: fans, status: "posted" },
+      { offset: -8, time: "19:00", platforms: ["tiktok"], format: "fan_talk", title: "Mulțumesc pentru prima săptămână", script: "Camera frontală, 20s.", caption: "you made Neon happen. thank you", hashtags: [], why: "Fanii răspund când vorbești cu ei.", refs: fans, status: "posted" },
+      { offset: -5, time: "12:00", platforms: ["instagram", "youtube"], format: "acoustic", title: "Neon acustic, primul refren", script: "Pian, o dublă.", caption: "piano version, one take", hashtags: ["#neon"], why: "Variantele acustice sunt formatul tău cel mai bun.", refs: acoustic, status: "posted" },
+      { offset: -3, time: "18:30", platforms: ["instagram"], format: "bts", title: "Cum s-a făcut videoclipul Neon", script: "Clipuri cu telefonul de pe platou, 25s.", caption: "making of the Neon video", hashtags: [], why: "Culisele țin Neon în feed.", refs: ctx.pillarRefs("bts", 1), status: "posted" },
+      { offset: -1, time: "19:00", platforms: ["tiktok"], format: "fan_talk", title: "Răspund la comentarii", script: "Citește 3 comentarii, reacționează, 25s.", caption: "replying to your comments about Neon", hashtags: [], why: "Vorbitul cu fanii merge bine duminica.", refs: fans, status: "posted" },
       {
         offset: 0,
         time: "19:00",
         platforms: ["tiktok", "instagram", "youtube"],
         format: "acoustic",
-        title: "Acoustic Neon: the second verse",
-        script: "Piano at home, warm lamp, one take, 30s. First 2 seconds: the first line of the second verse, no intro. End looking at the camera, a small smile.",
+        title: "Neon acustic: a doua strofă",
+        script: "Pian acasă, lumină caldă, o dublă, 30s. Primele 2 secunde: primul vers din strofa a doua, fără intro. La final, privește în cameră și zâmbește.",
         caption: "the verse you keep asking for 🎹",
         hashtags: ["#neon", "#acoustic"],
-        why: `Acoustic versions do ${ctx.x(ctx.multiple("acoustic"))} your median, and Neon is still growing week over week.`,
+        why: `Variantele acustice fac ${ctx.vs("acoustic")}, iar Neon încă crește de la o săptămână la alta.`,
         refs: [...acoustic, neon],
         status: "approved",
       },
-      { offset: 1, time: "18:00", platforms: ["tiktok"], format: "fan_talk", title: "50K thank you", script: "Selfie cam, read the number off Spotify, thank fans by name. 20s.", caption: "50K. because of you", hashtags: ["#neon"], why: "Neon just passed 50K streams; thanking fans keeps the momentum.", refs: [neon, ...fans], status: "approved" },
-      { offset: 3, time: "18:30", platforms: ["instagram"], format: "bts", title: "Rehearsal with the band", script: "Band warming up on Neon, 20s, natural sound.", caption: "rehearsal before the show", hashtags: [], why: "Behind the scenes on Instagram, your Friday slot.", refs: ctx.pillarRefs("bts", 1), status: "approved" },
-      { offset: 5, time: "12:00", platforms: ["tiktok"], format: "fan_talk", title: "Which line is yours?", script: "Duet prompt: sing one line, ask fans to answer with theirs.", caption: "which line from Neon is yours?", hashtags: ["#neon"], why: "Questions to fans get the most comments.", refs: fans, status: "approved" },
-      { offset: 8, time: "19:00", platforms: ["youtube", "instagram"], format: "acoustic", title: "Full acoustic Neon", script: "Full song, piano, one take, upload as a Short + Reel cut.", caption: "the full acoustic one", hashtags: ["#neon"], why: "Your acoustic versions are your top posts.", refs: acoustic, status: "approved" },
+      { offset: 1, time: "18:00", platforms: ["tiktok"], format: "fan_talk", title: "Mulțumesc pentru 50K", script: "Camera frontală, citește cifra din Spotify, mulțumește fanilor pe nume. 20s.", caption: "50K. because of you", hashtags: ["#neon"], why: "Neon a trecut de 50K stream-uri; mulțumirea ține ritmul.", refs: [neon, ...fans], status: "approved" },
+      { offset: 3, time: "18:30", platforms: ["instagram"], format: "bts", title: "Repetiție cu trupa", script: "Trupa se încălzește pe Neon, 20s, sunet natural.", caption: "rehearsal before the show", hashtags: [], why: "Culise pe Instagram, la ora ta de vineri.", refs: ctx.pillarRefs("bts", 1), status: "approved" },
+      { offset: 5, time: "12:00", platforms: ["tiktok"], format: "fan_talk", title: "Ce vers e al tău?", script: "Duet: cântă un vers și roagă fanii să răspundă cu al lor.", caption: "which line from Neon is yours?", hashtags: ["#neon"], why: "Întrebările către fani aduc cele mai multe comentarii.", refs: fans, status: "approved" },
+      { offset: 8, time: "19:00", platforms: ["youtube", "instagram"], format: "acoustic", title: "Neon acustic, integral", script: "Toată piesa, pian, o dublă, urcată ca Short și ca reel.", caption: "the full acoustic one", hashtags: ["#neon"], why: "Variantele acustice sunt cele mai bune postări ale tale.", refs: acoustic, status: "approved" },
     ];
   },
   keyMoments: (ctx) => {
     const neon = ctx.growth("streams", "Neon");
-    return [{ offset: -1, title: "Neon passed 50K streams", description: `10 days after release, ${ctx.pct(neon.change)} week over week.` }];
+    return [{ offset: -1, title: "Neon a trecut de 50K stream-uri", description: `La 10 zile după lansare, ${ctx.pct(neon.change)} față de săptămâna trecută.` }];
   },
   daily: (ctx) => {
     const neon = ctx.growth("streams", "Neon");
-    const neonRef = ctx.metricRef("streams", `Neon: ${ctx.short(neon.today)} streams, ${ctx.pct(neon.change)} week over week`, "Neon");
+    const neonRef = ctx.metricRef("streams", `Neon: ${ctx.short(neon.today)} stream-uri, ${ctx.pct(neon.change)} față de săptămâna trecută`, "Neon");
     return {
       mascotMessage: {
-        text: "“Neon” just passed 50K streams. Thank the fans while it's hot.",
+        text: "„Neon” a trecut de 50K stream-uri. Mulțumește-le fanilor cât e proaspăt.",
         pose: "hype",
         deepLink: `/post/${plannedPostId("pop", 1)}`,
         dataRefs: [neonRef],
       },
       recommendations: [
         {
-          title: "Don't drop Neon yet",
-          body: "It's still growing week over week. Keep 3 of your next 5 posts on Neon.",
-          why: `Neon streams are ${ctx.pct(neon.change)} this week, and acoustic versions are your strongest format.`,
+          title: "Nu lăsa Neon încă",
+          body: "Încă crește de la o săptămână la alta. Ține 3 din următoarele 5 postări pe Neon.",
+          why: `Stream-urile Neon: ${ctx.pct(neon.change)} săptămâna asta, iar variantele acustice sunt formatul tău cel mai bun.`,
           dataRefs: [neonRef, ...ctx.pillarRefs("acoustic", 1)],
-          action: { label: "Open today's post", deepLink: `/post/${plannedPostId("pop", 0)}` },
+          action: { label: "Deschide postarea de azi", deepLink: `/post/${plannedPostId("pop", 0)}` },
         },
       ],
     };
   },
-  preferences: [{ kind: "rejected_format", value: "Fit checks", learnedFrom: 1 }],
+  preferences: [{ kind: "rejected_format", value: "Fit check-uri", learnedFrom: 1 }],
 };

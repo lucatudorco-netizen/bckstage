@@ -122,7 +122,7 @@ export class JobRun {
 /** Errors from agents/integrations may carry a user-safe message; otherwise a generic one. */
 function userMessage(err: unknown) {
   if (err && typeof err === "object" && "userMessage" in err && typeof err.userMessage === "string") return err.userMessage;
-  return "Something went wrong while working on this. Try again in a moment.";
+  return "Ceva n-a mers pe drum. Încearcă din nou.";
 }
 
 /** Demo pacing so progress screens move like the real thing. */

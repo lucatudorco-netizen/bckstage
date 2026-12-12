@@ -26,12 +26,12 @@ const MAX_CRITIC_ROUNDS = 2;
 export async function timelineGenerate(job: JobRun) {
   const { timelineId } = job.input<{ timelineId: string }>();
   const [tl] = await db.select().from(timelines).where(eq(timelines.id, timelineId));
-  if (!tl) throw new JobFailure("no_timeline", "We couldn't find this plan.");
+  if (!tl) throw new JobFailure("no_timeline", "N-am găsit planul.");
   const artistId = tl.artistId;
   const ctx = { artistId, timelineId };
   const artist = await requireArtistRow(artistId);
   const persona = await latestPersonaRow(artistId);
-  if (!persona) throw new JobFailure("no_persona", "Finish your rider first, then I can plan.");
+  if (!persona) throw new JobFailure("no_persona", "Termină întâi profilul de artist, apoi fac planul.");
 
   await db.update(timelines).set({ status: "generating", jobId: job.id }).where(eq(timelines.id, timelineId));
   const [release] = tl.releaseId ? await db.select().from(releases).where(eq(releases.id, tl.releaseId)) : [];
@@ -66,7 +66,7 @@ export async function timelineGenerate(job: JobRun) {
           },
           { force: true },
         );
-  if (!brief) throw new JobFailure("no_brief", "We couldn't read the plan's brief. Try again.");
+  if (!brief) throw new JobFailure("no_brief", "N-am putut citi brief-ul planului. Încearcă din nou.");
 
   // Questions early: ask before any idea or post is written, once per timeline.
   questions = humanizeQuestions(questions, { releaseTitle: releaseInfo?.title });
@@ -76,7 +76,7 @@ export async function timelineGenerate(job: JobRun) {
     await notify({
       artistId,
       type: "needs_input",
-      title: "Quick question about your plan",
+      title: "O întrebare despre plan",
       body: questions[0]!.question,
       deepLink: `/timeline/${timelineId}/generating`,
       dedupeKey: `needs_input:${timelineId}:${job.id}`,
@@ -99,7 +99,7 @@ export async function timelineGenerate(job: JobRun) {
           },
           { force: true },
         );
-  if (!ideas) throw new JobFailure("no_ideas", "We couldn't collect ideas. Try again.");
+  if (!ideas) throw new JobFailure("no_ideas", "N-am putut strânge idei. Încearcă din nou.");
 
   // Calendar context: deadlines, key moments and posts already planned in the period.
   const fixed: CalendarContext["fixed"] = releaseInfo
@@ -109,7 +109,7 @@ export async function timelineGenerate(job: JobRun) {
           date: d.date,
           kind: "deadline" as const,
           title: d.title,
-          ref: { type: "release" as const, id: release!.id, label: `${releaseInfo.title}: release day ${humanDate(releaseInfo.date)}` },
+          ref: { type: "release" as const, id: release!.id, label: `${releaseInfo.title}: lansare ${humanDate(releaseInfo.date)}` },
         }))
     : [];
   const existing = await db
@@ -136,7 +136,7 @@ export async function timelineGenerate(job: JobRun) {
     const out = await agents.plan(ctx, { persona: persona.sheet, brief, ideas, calendar, answers, noMoreQuestions: true });
     return out;
   }, { force: true });
-  if (!planned) throw new JobFailure("no_plan", "We couldn't place the posts. Try again.");
+  if (!planned) throw new JobFailure("no_plan", "N-am putut așeza postările. Încearcă din nou.");
 
   // Critic, with regeneration of rejected posts (max 2 rounds).
   const result = await job.step("critic", async () => {
@@ -170,7 +170,7 @@ export async function timelineGenerate(job: JobRun) {
     }
     return { approved: uniquePosts(posts), rejected: rejectedForGood };
   }, { force: true });
-  if (!result) throw new JobFailure("no_critic", "We couldn't check the plan. Try again.");
+  if (!result) throw new JobFailure("no_critic", "N-am putut verifica planul. Încearcă din nou.");
 
   await job.step("ready", async () => {
     // Replace anything this timeline proposed before (a resumed or regenerated run).
@@ -198,7 +198,7 @@ export async function timelineGenerate(job: JobRun) {
         title: d.title,
         kind: "deadline" as const,
         status: "approved" as const,
-        dataRefs: [{ type: "release" as const, id: release.id, label: `${release.title}: release day ${humanDate(release.releaseDate)}` }],
+        dataRefs: [{ type: "release" as const, id: release.id, label: `${release.title}: lansare ${humanDate(release.releaseDate)}` }],
       }));
       await db.insert(plannedPosts).values(deadlineRows).onConflictDoNothing();
     }
@@ -209,8 +209,8 @@ export async function timelineGenerate(job: JobRun) {
   await notify({
     artistId,
     type: "plan_ready",
-    title: "Your plan is ready",
-    body: `${result.approved.length} posts${cut ? `. I cut ${cut} that weren't you.` : "."}`,
+    title: "Planul tău e gata",
+    body: `${result.approved.length === 1 ? "O postare" : `${result.approved.length} postări`}${cut ? `. Am scos ${cut} care nu erau de tine.` : "."}`,
     deepLink: `/timeline/${timelineId}/review`,
     dedupeKey: `plan_ready:${timelineId}:${job.id}`,
   });

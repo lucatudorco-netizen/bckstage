@@ -35,7 +35,7 @@ function settleStale(r: typeof jobs.$inferSelect): typeof jobs.$inferSelect {
       ...r,
       status: "failed",
       steps: r.steps.map((s) => (s.status === "running" ? { ...s, status: "failed" as const } : s)),
-      error: { code: "expired", message: "This took too long and stopped. Try again." },
+      error: { code: "expired", message: "A durat prea mult și s-a oprit. Încearcă din nou." },
     };
   }
   return r;

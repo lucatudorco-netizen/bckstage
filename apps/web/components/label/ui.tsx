@@ -5,7 +5,14 @@ export const deltaTone = (d: number | null | undefined) => (d === null || d === 
 export function loadErrorMessage(err: Error): string {
   const status = "status" in err && typeof err.status === "number" ? err.status : null;
   if (status === 0) return err.message;
-  if (status === 401) return "You're signed out. Log in again to see your roster.";
-  if (status === 403) return "This account isn't a label admin, so it can't see the roster.";
-  return "The server had a problem. Try again in a moment.";
+  if (status === 401) return "Nu mai ești conectat. Intră din nou în cont ca să-ți vezi artiștii.";
+  if (status === 403) return "Contul ăsta nu e admin la o casă de discuri, deci nu vede artiștii.";
+  return "Serverul a avut o problemă. Încearcă din nou peste puțin.";
+}
+
+/** Romanian count: "1 loc", "5 locuri", "20 de locuri" (20+ and round hundreds take "de"). */
+export function count(n: number, one: string, other: string): string {
+  if (n === 1) return `1 ${one}`;
+  const rest = n % 100;
+  return `${n} ${rest === 0 || rest >= 20 ? "de " : ""}${other}`;
 }

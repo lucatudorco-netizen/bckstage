@@ -21,9 +21,9 @@ export function ResultVideo({ mediaId, index, className }: { mediaId: string; in
       />
       <div className="flex gap-2">
         <Link href={`/tools/editor/${mediaId}`} className={buttonClass("secondary", "md", "flex-1")}>
-          Edit
+          Editează
         </Link>
-        <a href={src} download aria-label={`Download clip ${index + 1}`} className={buttonClass("secondary", "md", "w-11 px-0")}>
+        <a href={src} download aria-label={`Descarcă clipul ${index + 1}`} className={buttonClass("secondary", "md", "w-11 px-0")}>
           <Download className="size-5" strokeWidth={2} aria-hidden="true" />
         </a>
       </div>

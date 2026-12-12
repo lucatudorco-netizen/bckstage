@@ -17,7 +17,7 @@ export const demoSession = () =>
         { method: "POST", body: z.object({ userId: z.string() }), metadata: { SERVER_ONLY: true } },
         async (ctx) => {
           const user = await ctx.context.internalAdapter.findUserById(ctx.body.userId);
-          if (!user) throw new APIError("NOT_FOUND", { message: "Demo user not found. Run pnpm db:seed." });
+          if (!user) throw new APIError("NOT_FOUND", { message: "Nu găsesc contul demo. Rulează pnpm db:seed." });
           const session = await ctx.context.internalAdapter.createSession(user.id);
           await setSessionCookie(ctx, { session, user });
           return ctx.json({ ok: true });

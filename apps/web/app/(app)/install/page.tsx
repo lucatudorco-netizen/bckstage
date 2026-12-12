@@ -1,13 +1,13 @@
 "use client";
 
-import { Check, PlusSquare, Share, Smartphone } from "lucide-react";
+import { PlusSquare, Share, Smartphone } from "lucide-react";
 import { Button, ButtonLink, Mascot, NavBar, Screen, Skeleton } from "@/components/app";
 import { useInstallPrompt, usePwaEnv } from "@/components/profile/usePwaEnv";
 
 const STEPS = [
-  { icon: Share, title: "Tap Share", body: "The square with the arrow, in Safari's bottom bar." },
-  { icon: PlusSquare, title: "Tap Add to Home Screen", body: "Scroll down the share sheet if you don't see it, then tap Add." },
-  { icon: Smartphone, title: "Open Backstage from the icon", body: "From now on, start Backstage from there instead of Safari." },
+  { icon: Share, title: "Apasă Partajează", body: "Pătratul cu săgeată, jos în Safari." },
+  { icon: PlusSquare, title: "Apasă Adaugă pe ecranul principal", body: "Dacă nu-l vezi, derulează în jos, apoi apasă Adaugă." },
+  { icon: Smartphone, title: "Deschide Backstage din iconiță", body: "De acum, pornește-l de acolo, nu din Safari." },
 ] as const;
 
 /** How to put the PWA on the Home Screen: iOS steps, the Android prompt, or "you're all set". */
@@ -20,10 +20,10 @@ export default function InstallPage() {
     <Screen
       bottom={
         done ? (
-          <ButtonLink href="/profile">Back to Profile</ButtonLink>
+          <ButtonLink href="/profile">Înapoi la Profil</ButtonLink>
         ) : prompt.canInstall ? (
           <Button onClick={() => void prompt.install()}>
-            Install app
+            Instalează aplicația
           </Button>
         ) : undefined
       }
@@ -33,22 +33,20 @@ export default function InstallPage() {
         <Mascot pose={done ? "playing" : "idle"} size={88} />
         <div className="flex flex-col gap-2">
           <h1 className="text-title1 font-bold tracking-title text-balance">
-            {done ? "You're all set" : "Put Backstage on your Home Screen"}
+            {done ? "Gata, e instalat" : "Pune Backstage pe ecranul principal"}
           </h1>
           <p className="text-body font-medium text-muted text-pretty">
             {done
-              ? "Backstage is on your Home Screen. Turn on notifications in Profile and I'll tell you when it's post day."
-              : "It opens full screen, starts faster, and it's the only way to get post-day reminders on iPhone."}
+              ? "Pornește notificările din Profil ca să știi când postezi."
+              : "Se deschide pe tot ecranul și doar așa primești notificări pe iPhone."}
           </p>
         </div>
       </div>
 
       {!env ? (
         <Skeleton className="h-64" />
-      ) : done ? (
-        <DoneCard />
-      ) : prompt.canInstall && !env.ios ? (
-        <p className="rounded-card bg-card p-4 text-subhead text-muted">Tap Install app below. Your browser asks you to confirm, and the icon lands on your Home Screen.</p>
+      ) : done ? null : prompt.canInstall && !env.ios ? (
+        <p className="rounded-card bg-card p-4 text-subhead text-muted">Apasă Instalează aplicația, mai jos, și confirmă.</p>
       ) : (
         <IosSteps showSafariHint={!env.ios} />
       )}
@@ -59,7 +57,7 @@ export default function InstallPage() {
 function IosSteps({ showSafariHint }: { showSafariHint: boolean }) {
   return (
     <div className="flex flex-col gap-3">
-      <h2 className="px-1 text-footnote text-dim">{showSafariHint ? "On iPhone, in Safari" : "In Safari"}</h2>
+      <h2 className="px-1 text-footnote text-dim">{showSafariHint ? "Pe iPhone, în Safari" : "În Safari"}</h2>
       <ol className="overflow-hidden rounded-card bg-card [&>*+*]:border-t [&>*+*]:border-raised">
         {STEPS.map(({ icon: Icon, title, body }, i) => (
           <li key={title} className="flex items-start gap-4 p-4">
@@ -68,7 +66,7 @@ function IosSteps({ showSafariHint }: { showSafariHint: boolean }) {
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="text-body font-semibold">
-                <span className="sr-only">Step {i + 1}: </span>
+                <span className="sr-only">Pasul {i + 1}: </span>
                 {title}
               </span>
               <span className="text-subhead text-muted">{body}</span>
@@ -77,21 +75,7 @@ function IosSteps({ showSafariHint }: { showSafariHint: boolean }) {
           </li>
         ))}
       </ol>
-      <p className="px-1 text-footnote text-dim">
-        Notifications on iPhone need the installed app and iOS 16.4 or later.
-        {showSafariHint ? " On Android, open this page in Chrome and an Install button appears." : ""}
-      </p>
-    </div>
-  );
-}
-
-function DoneCard() {
-  return (
-    <div className="flex items-center gap-3 rounded-card bg-card p-4">
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-fg">
-        <Check className="size-4 text-bg" strokeWidth={3} aria-hidden="true" />
-      </span>
-      <p className="text-subhead text-muted">Running from your Home Screen.</p>
+      {showSafariHint ? <p className="px-1 text-footnote text-dim">Pe Android, deschide pagina în Chrome și apare butonul Instalează.</p> : null}
     </div>
   );
 }

@@ -72,7 +72,7 @@ export function EditorStage({ src, player, aspect, cropView, cropX, onCropX, tex
         playsInline
         muted
         preload="metadata"
-        aria-label="Video preview"
+        aria-label="Previzualizare video"
         className="absolute inset-0 size-full"
         style={{ objectFit: cropView ? "contain" : "cover", objectPosition: `${cropX * 100}% 50%` }}
       />
@@ -84,11 +84,11 @@ export function EditorStage({ src, player, aspect, cropView, cropX, onCropX, tex
           <div
             role="slider"
             tabIndex={0}
-            aria-label="Crop position"
+            aria-label="Poziția cadrului"
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(cropX * 100)}
-            aria-valuetext={cropX < 0.34 ? "Left" : cropX > 0.66 ? "Right" : "Center"}
+            aria-valuetext={cropX < 0.34 ? "Stânga" : cropX > 0.66 ? "Dreapta" : "Centru"}
             onKeyDown={onFrameKey}
             className="absolute inset-y-0 cursor-grab rounded-inner border-2 border-fg outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2 focus-visible:ring-offset-bg active:cursor-grabbing"
             style={{ left: `${left}%`, width: `${frame * 100}%` }}
@@ -103,7 +103,7 @@ export function EditorStage({ src, player, aspect, cropView, cropX, onCropX, tex
           <button
             type="button"
             onClick={player.toggle}
-            aria-label={player.playing ? "Pause" : "Play"}
+            aria-label={player.playing ? "Pauză" : "Redă"}
             className="absolute inset-0 flex items-center justify-center"
           >
             {!player.playing ? (

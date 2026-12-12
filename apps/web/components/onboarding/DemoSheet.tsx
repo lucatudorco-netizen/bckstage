@@ -38,7 +38,7 @@ export function DemoSheet({ open, onClose }: { open: boolean; onClose: () => voi
                   <Icon className="size-[18px]" strokeWidth={1.8} aria-hidden="true" />
                 </span>
               }
-              trailing={busy ? <span aria-label="Opening" className="size-5 animate-spin rounded-full border-2 border-line border-t-fg" /> : undefined}
+              trailing={busy ? <span aria-label="Se deschide" className="size-5 animate-spin rounded-full border-2 border-line border-t-fg" /> : undefined}
               className={demo.isPending && !busy ? "opacity-40" : undefined}
             />
           );

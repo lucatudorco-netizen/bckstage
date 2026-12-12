@@ -18,7 +18,7 @@ export function useTargetPost(postId: string | null) {
   const fromUrl = usePlannedPost(postId ?? "");
   const post = postId ? fromUrl.data : home.data?.today;
   if (!post || !OPEN.has(post.status)) return null;
-  return { post, label: postId ? "Use in this post" : "Use in today's post" };
+  return { post, label: postId ? "Pune-l în postare" : "Pune-l în postarea de azi" };
 }
 
 /** Finished refresh clips: playable inline, with what they were cut from and what to do next. */
@@ -28,16 +28,15 @@ export function RefreshClips({ ids, postId }: { ids: string[]; postId: string | 
   const target = useTargetPost(postId);
 
   if (!ids.length) {
-    return <EmptyState pose="off" title="No clips this time" body="Your archive didn't have strong enough moments. Add a live clip with a clear chorus and try again." />;
+    return <EmptyState pose="off" title="Niciun clip de data asta" body="N-am găsit momente destul de bune. Adaugă un clip live cu refrenul clar și încearcă din nou." />;
   }
   const titles = new Map((archive.data?.items ?? []).map((i: ArchiveItem) => [i.id, i.title]));
   return (
     <section aria-labelledby="clips" className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
         <h2 id="clips" className="text-title3 font-semibold tracking-sub">
-          {ids.length === 1 ? "1 new clip" : `${ids.length} new clips`}
+          {ids.length === 1 ? "1 clip nou" : `${ids.length} clipuri noi`}
         </h2>
-        <p className="text-subhead text-muted">They&apos;re in your library too.</p>
       </div>
       <ul className="flex flex-col gap-3">
         {ids.map((id, i) => (
@@ -66,7 +65,7 @@ function ClipCard({ id, index, media, titles, target }: ClipProps) {
     attach.mutate(
       { postId: target.post.id, mediaId: id },
       {
-        onSuccess: (post) => toast({ text: "Added to your post.", action: { label: "Open", onClick: () => router.push(`/post/${post.id}`) } }),
+        onSuccess: (post) => toast({ text: "Adăugat în postare.", action: { label: "Deschide", onClick: () => router.push(`/post/${post.id}`) } }),
         onError: (e) => toast({ text: e.message }),
       },
     );
@@ -75,12 +74,12 @@ function ClipCard({ id, index, media, titles, target }: ClipProps) {
   return (
     <li className="flex flex-col gap-3 rounded-card bg-card p-3">
       <div className="flex gap-3">
-        <video src={src} playsInline controls preload="metadata" aria-label={`Clip ${index + 1}`} className="aspect-[9/16] w-32 shrink-0 rounded-inner bg-raised object-cover" />
+        <video src={src} playsInline controls preload="metadata" aria-label={`Clipul ${index + 1}`} className="aspect-[9/16] w-32 shrink-0 rounded-inner bg-raised object-cover" />
         <div className="flex min-w-0 flex-1 flex-col gap-2 py-1">
           <p className="text-subhead font-semibold text-pretty">{media?.description ?? `Clip ${index + 1}`}</p>
           {sources.length ? (
             <div className="flex flex-col gap-1">
-              <p className="text-caption font-semibold text-dim">Cut from</p>
+              <p className="text-caption font-semibold text-dim">Tăiat din</p>
               <ul className="flex flex-col gap-0.5">
                 {sources.map((source) => (
                   <li key={source.id} className="line-clamp-2 text-footnote text-muted">{source.title}</li>
@@ -97,19 +96,19 @@ function ClipCard({ id, index, media, titles, target }: ClipProps) {
             {attached ? (
               <>
                 <Check className="size-4" strokeWidth={2.6} aria-hidden="true" />
-                In your post
+                În postare
               </>
             ) : attach.isPending ? (
-              "Adding…"
+              "Se adaugă…"
             ) : (
               target.label
             )}
           </Button>
         ) : null}
         <Link href={`/tools/editor/${id}`} className={buttonClass("secondary", "md", cn(!target && "flex-1"))}>
-          Edit
+          Editează
         </Link>
-        <a href={src} download aria-label={`Download clip ${index + 1}`} className={buttonClass("secondary", "md", "w-11 shrink-0 px-0")}>
+        <a href={src} download aria-label={`Descarcă clipul ${index + 1}`} className={buttonClass("secondary", "md", "w-11 shrink-0 px-0")}>
           <Download className="size-5" strokeWidth={2} aria-hidden="true" />
         </a>
       </div>

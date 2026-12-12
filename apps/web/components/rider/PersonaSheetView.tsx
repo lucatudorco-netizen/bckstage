@@ -10,9 +10,9 @@ import { PLATFORM_LABEL } from "@/lib/format";
 import { NeverDoesSection } from "./NeverDoesSection";
 import { revealProps, RowCard, Section } from "./parts";
 
-const STAGE: Record<PersonaSheet["careerStage"], string> = { emerging: "Emerging", developing: "Developing", established: "Established" };
-const CAPTION: Record<PersonaSheet["voice"]["captionLength"], string> = { "1-3 words": "1 to 3 words", short: "Short", long: "Long" };
-const EMOJI: Record<PersonaSheet["voice"]["emoji"], string> = { none: "None", rare: "Rarely", frequent: "Often" };
+const STAGE: Record<PersonaSheet["careerStage"], string> = { emerging: "La început", developing: "În creștere", established: "Consacrat" };
+const CAPTION: Record<PersonaSheet["voice"]["captionLength"], string> = { "1-3 words": "1–3 cuvinte", short: "Scurte", long: "Lungi" };
+const EMOJI: Record<PersonaSheet["voice"]["emoji"], string> = { none: "Deloc", rare: "Rar", frequent: "Des" };
 const platformName = (p: string) => PLATFORM_LABEL[p.toLowerCase()] ?? p;
 
 /**
@@ -40,7 +40,7 @@ export function PersonaSheetView({ profile, persona, editable = true, reveal = f
                     <span className="text-body font-medium">{p.name}</span>
                     <span className="text-title3 font-bold tracking-title tabular-nums">{Math.round(p.share * 100)}%</span>
                   </div>
-                  <ProgressBar value={p.share * 100} label={`${p.name}: ${Math.round(p.share * 100)}% of your posts`} />
+                  <ProgressBar value={p.share * 100} label={`${p.name}: ${Math.round(p.share * 100)}% din postările tale`} />
                   {p.evidence.length ? (
                     <ul className="flex flex-col gap-0.5">
                       {p.evidence.map((e) => (
@@ -102,7 +102,7 @@ export function PersonaSheetView({ profile, persona, editable = true, reveal = f
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="text-body font-medium">{platformName(t.platform)}</span>
                   <span className="text-body tabular-nums">
-                    {t.day} at {t.hour}
+                    {t.day}, {t.hour}
                   </span>
                 </div>
                 {t.evidence[0] ? <span className="text-footnote text-dim">{t.evidence[0].label}</span> : null}
@@ -120,7 +120,7 @@ export function PersonaSheetView({ profile, persona, editable = true, reveal = f
           </div>
           <div className="flex flex-col gap-1 rounded-card bg-card p-4">
             <dt className="text-footnote text-dim">{copy.topCities}</dt>
-            <dd className="text-body font-medium">{persona.audience.topCities.length ? persona.audience.topCities.join(", ") : "We don't know yet"}</dd>
+            <dd className="text-body font-medium">{persona.audience.topCities.length ? persona.audience.topCities.join(", ") : "Încă nu știm"}</dd>
           </div>
         </dl>
       </Section>
@@ -195,7 +195,7 @@ function GapsSection({ gaps, reveal, order }: { gaps: DataGap[]; reveal: boolean
       {gaps.length ? (
         <RowCard>
           {gaps.map((g) => {
-            const canConnect = /connect/i.test(g.fix);
+            const canConnect = /connect|conecteaz/i.test(g.fix);
             const fix = (
               <>
                 <span className="flex-1">{g.fix}</span>

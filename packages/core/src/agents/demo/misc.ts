@@ -3,8 +3,9 @@
  */
 import type { DataRef, MascotMessage, Recommendation } from "../../contracts";
 import { daysBetween } from "../../lib/dates";
+import { humanDate } from "../../rules/humanQuestions";
 import { captionLengthOk, captionVerdict, hasEmoji, matchPillar, ruleVerdict } from "../policy";
-import { formatName, formatRefId, metricLabel, metricRefId, refIndexFor, times } from "../refs";
+import { formatName, formatRefId, metricLabel, metricRefId, refIndexFor, vsUsual } from "../refs";
 import { cleanHashtags, growthSpike, poseFor, type DailyInput } from "../shared";
 import type { AgentApi } from "../types";
 import { captionFor, hashtagsFor, kindOf } from "./copy";
@@ -25,7 +26,7 @@ export const caption: AgentApi["caption"] = async (_ctx, { persona, post }) => {
   const pillar = matchPillar(post.format, persona);
   const kind = kindOf(post.format, pillar?.name ?? "", post.title);
   const fits = post.caption.trim() && captionLengthOk(post.caption, persona.voice.captionLength).ok && !(persona.voice.emoji === "none" && hasEmoji(post.caption));
-  const song = /“([^”]+)”/.exec(post.title)?.[1] ?? null;
+  const song = /[„“]([^”]+)”/.exec(post.title)?.[1] ?? null;
   const text = fits ? post.caption.trim() : captionFor(persona, kind, song, null, null, post.title.length);
   const tags = hashtagsFor(persona, kind, song);
   if (tags.length < 2) tags.push(`#${kind === "generic" ? "newmusic" : kind}`);
@@ -46,6 +47,8 @@ function facts(input: DailyInput) {
   return { index, topFormat, formatRef, spike, spikeRef, formatOf, aid };
 }
 
+/** „title”, unless the title already carries its own quotes. */
+const q = (title: string) => (/[„“"«]/.test(title) ? title : `„${title}”`);
 const pct = (v: number) => `${v >= 0 ? "+" : ""}${(v * 100).toFixed(0)}%`;
 const nonEmpty = (refs: (DataRef | null | undefined)[]) => refs.filter((r): r is DataRef => !!r).filter((r, i, all) => all.findIndex((x) => x.id === r.id) === i);
 
@@ -61,28 +64,28 @@ export const dailyInsights: AgentApi["dailyInsights"] = async (_ctx, input) => {
   let mascotRefs: DataRef[] = [];
   if (input.missedYesterday) {
     text = top
-      ? `You missed “${input.missedYesterday.title}” yesterday. Post it today in your usual slot: ${topName} does ${times(top.medianMultiple)} your median.`
-      : `You missed “${input.missedYesterday.title}” yesterday. Post it today in your usual slot.`;
+      ? `Ieri ai ratat ${q(input.missedYesterday.title)}. Postează azi, la ora ta. ${formatName(top.format)}: ${vsUsual(top.medianMultiple)}.`
+      : `Ieri ai ratat ${q(input.missedYesterday.title)}. Postează azi, la ora ta.`;
     deepLink = `/post/${input.missedYesterday.id}`;
     mascotRefs = nonEmpty([f.formatRef]);
   } else if (pose === "nudge" && input.nextDeadline && daysBetween(input.today, input.nextDeadline.date) <= 3) {
     const d = daysBetween(input.today, input.nextDeadline.date);
-    const when = d <= 0 ? "today" : d === 1 ? "tomorrow" : `in ${d} days`;
-    text = `Deadline ${when}: ${input.nextDeadline.title}. ${input.todayPost ? "Today's post sets it up." : "Get it ready today, so it isn't a rush."}`;
+    const when = d <= 0 ? "azi" : d === 1 ? "mâine" : `în ${d} zile`;
+    text = `Termen ${when}: ${input.nextDeadline.title}. ${input.todayPost ? "Postarea de azi îl pregătește." : "Pregătește-l azi, ca să nu fie grabă."}`;
     deepLink = input.todayPost ? `/post/${input.todayPost.id}` : "/calendar";
   } else if (input.todayPost) {
     const fs = f.formatOf(input.todayPost.format);
     text = fs
-      ? `Post day: “${input.todayPost.title}”. ${formatName(fs.format)} does ${times(fs.medianMultiple)} your median.`
-      : `Post day: “${input.todayPost.title}”. Film it in one take and post it in your slot.`;
+      ? `Azi postezi ${q(input.todayPost.title)}. ${formatName(fs.format)}: ${vsUsual(fs.medianMultiple)}.`
+      : `Azi postezi ${q(input.todayPost.title)}. Filmează dintr-o dublă și postează la ora ta.`;
     deepLink = `/post/${input.todayPost.id}`;
     mascotRefs = fs ? nonEmpty([f.index.get(formatRefId(f.aid, fs.format))]) : [];
   } else if (f.spike) {
-    text = `${metricLabel(f.spike)}. Keep doing what got you here.`;
+    text = `${metricLabel(f.spike)}. Continuă ce te-a adus aici.`;
     deepLink = "/analytics";
     mascotRefs = nonEmpty([f.spikeRef]);
   } else {
-    text = top ? `Nothing due today. Film a ${topName} for later: it does ${times(top.medianMultiple)} your median.` : "Nothing due today. A good day to film something for later.";
+    text = top ? `Azi n-ai nimic de postat. Filmează pentru mai târziu: ${topName}, ${vsUsual(top.medianMultiple)}.` : "Azi n-ai nimic de postat. Bună zi să filmezi ceva pentru mai târziu.";
     mascotRefs = nonEmpty([f.formatRef]);
   }
 
@@ -96,10 +99,10 @@ export const dailyInsights: AgentApi["dailyInsights"] = async (_ctx, input) => {
   if (input.missedYesterday && top) {
     push(
       {
-        title: "Make up for yesterday",
-        body: `Post “${input.missedYesterday.title}” today instead of skipping it.`,
-        why: `Gaps cost reach, and ${topName} is your strongest format (${times(top.medianMultiple)} your median).`,
-        action: { label: "Open the post", deepLink: `/post/${input.missedYesterday.id}` },
+        title: "Recuperează ziua de ieri",
+        body: `Postează azi ${q(input.missedYesterday.title)}, nu o sări.`,
+        why: `Pauzele te costă vizualizări, iar formatul tău cel mai bun e ${topName} (${vsUsual(top.medianMultiple)}).`,
+        action: { label: "Deschide postarea", deepLink: `/post/${input.missedYesterday.id}` },
       },
       [f.formatRef, ...given.slice(0, 1)],
     );
@@ -107,10 +110,10 @@ export const dailyInsights: AgentApi["dailyInsights"] = async (_ctx, input) => {
   if (f.spike) {
     push(
       {
-        title: `Don't let ${f.spike.subject ?? `${f.spike.platform} ${f.spike.metric.replace(/_/g, " ")}`} cool down`,
-        body: "It's growing fast this week. Keep the next posts on it.",
-        why: `${metricLabel(f.spike)} (${f.spike.source}, ${f.spike.capturedAt.slice(0, 10)}).`,
-        action: { label: "See analytics", deepLink: "/analytics" },
+        title: f.spike.subject ? `Nu lăsa „${f.spike.subject}” să se răcească` : "Nu lăsa creșterea să se oprească",
+        body: "Crește repede săptămâna asta. Ține următoarele postări pe asta.",
+        why: `${metricLabel(f.spike)} (${f.spike.source === "demo" ? "Simulat" : f.spike.source}, ${humanDate(f.spike.capturedAt.slice(0, 10))}).`,
+        action: { label: "Vezi statisticile", deepLink: "/analytics" },
       },
       [f.spikeRef, f.formatRef],
     );
@@ -120,20 +123,20 @@ export const dailyInsights: AgentApi["dailyInsights"] = async (_ctx, input) => {
     if (g.current != null && top) {
       push(
         {
-          title: `${g.title}: ${Math.round((g.current / g.target) * 100)}% there`,
-          body: `${g.current.toLocaleString("en-US")} of ${g.target.toLocaleString("en-US")}. Keep ${topName} in the plan: it's what moves your numbers.`,
-          why: `${formatName(top.format)} does ${times(top.medianMultiple)} your median views.`,
-          action: { label: "See this week", deepLink: "/calendar" },
+          title: `${g.title}: ${Math.round((g.current / g.target) * 100)}% făcut`,
+          body: `${g.current.toLocaleString("ro-RO")} din ${g.target.toLocaleString("ro-RO")}. Păstrează ${topName} în plan: asta îți mișcă cifrele.`,
+          why: `${formatName(top.format)}: ${vsUsual(top.medianMultiple)}.`,
+          action: { label: "Vezi săptămâna", deepLink: "/calendar" },
         },
         [...given.slice(0, 1), f.formatRef],
       );
     } else if (g.current == null && given.length > 0) {
       push(
         {
-          title: `We can't track “${g.title}” yet`,
-          body: "We don't have the number behind this goal yet. Connect the account it comes from and we'll follow it every morning.",
-          why: "Without the number we'd be guessing, and we don't guess.",
-          action: { label: "Connect accounts", deepLink: "/profile" },
+          title: `Încă nu putem urmări „${g.title}”`,
+          body: "Nu avem încă cifra din spatele obiectivului. Conectează contul și o urmărim în fiecare dimineață.",
+          why: "Fără cifră am ghici, și noi nu ghicim.",
+          action: { label: "Conectează conturi", deepLink: "/profile" },
         },
         given.slice(0, 1),
       );
@@ -142,10 +145,10 @@ export const dailyInsights: AgentApi["dailyInsights"] = async (_ctx, input) => {
   if (recommendations.length === 0 && top) {
     push(
       {
-        title: `Lean on ${topName}`,
-        body: `Your next free slot should be ${topName}.`,
-        why: `${formatName(top.format)} does ${times(top.medianMultiple)} your median views across ${top.posts} posts.`,
-        action: { label: "See this week", deepLink: "/calendar" },
+        title: `Mizează pe ${topName}`,
+        body: `Următorul loc liber din plan: ${topName}.`,
+        why: `${formatName(top.format)}: ${vsUsual(top.medianMultiple)}, din ${top.posts} postări.`,
+        action: { label: "Vezi săptămâna", deepLink: "/calendar" },
       },
       [f.formatRef],
     );

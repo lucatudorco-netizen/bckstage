@@ -6,19 +6,19 @@ import { sharedSource } from "./sharedSource";
 
 const KIND_LABEL: Record<Trend["kind"], string> = {
   breakout_artist: "Artist",
-  sound: "Sound",
+  sound: "Sunet",
   hashtag: "Hashtag",
 };
 
 const where = (t: Trend) =>
-  `${KIND_LABEL[t.kind]} on ${PLATFORM_LABEL[t.platform] ?? t.platform}`;
+  `${KIND_LABEL[t.kind]} pe ${PLATFORM_LABEL[t.platform] ?? t.platform}`;
 
 function Growth({ value }: { value: number | null }) {
   const text = deltaPct(value);
   return text ? (
     <span className="tabular-nums text-fg">{text}</span>
   ) : (
-    <span className="text-footnote">Growth unknown</span>
+    <span className="text-footnote">Creștere necunoscută</span>
   );
 }
 
@@ -26,7 +26,7 @@ function Growth({ value }: { value: number | null }) {
 export function BreakoutsList({ items }: { items: Trend[] }) {
   return (
     <ListGroup
-      footer={`${sourceLine(items[0])}. Growth between daily snapshots.`}
+      footer={sourceLine(items[0])}
     >
       {items.map((t) => (
         <ListRow
@@ -39,7 +39,7 @@ export function BreakoutsList({ items }: { items: Trend[] }) {
               {t.url ? (
                 <ArrowUpRight
                   className="size-4 text-dim"
-                  aria-label="Opens in a new tab"
+                  aria-label="Se deschide într-un tab nou"
                 />
               ) : null}
             </>
@@ -73,8 +73,8 @@ export function TrendsList({ items }: { items: Analytics["trends"] }) {
               </span>
             </div>
             <p className="text-subhead text-muted text-pretty">
-              <span className="font-semibold text-fg">Fits because </span>
-              {lowerFirst(fitsBecause)}
+              <span className="font-semibold text-fg">De ce: </span>
+              {fitsBecause}
             </p>
             <div className="flex items-center justify-between gap-3 empty:hidden">
               {shared ? null : (
@@ -90,7 +90,7 @@ export function TrendsList({ items }: { items: Analytics["trends"] }) {
                   rel="noreferrer"
                   className="-my-2 ml-auto inline-flex min-h-11 shrink-0 items-center gap-0.5 text-footnote font-medium"
                 >
-                  Open
+                  Deschide
                   <ArrowUpRight className="size-3.5" aria-hidden="true" />
                   <span className="sr-only"> {trend.name}</span>
                 </a>
@@ -106,9 +106,4 @@ export function TrendsList({ items }: { items: Analytics["trends"] }) {
       ) : null}
     </div>
   );
-}
-
-/** "Growing in Folk" → "growing in Folk", so it reads on from "Fits because". Leaves acronyms alone. */
-function lowerFirst(s: string) {
-  return /^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s;
 }

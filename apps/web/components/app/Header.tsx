@@ -27,13 +27,13 @@ export function NavBar({ back, close, title, progress, right, fixedBack = false 
   const router = useRouter();
   const smartBack = useSmartBack(typeof back === "string" ? back : "/home");
   const leading = close ? (
-    <Link href={close} aria-label="Close" className="-ml-3 flex size-11 items-center justify-center"><X className="size-6" strokeWidth={2.2} /></Link>
+    <Link href={close} aria-label="Închide" className="-ml-3 flex size-11 items-center justify-center"><X className="size-6" strokeWidth={2.2} /></Link>
   ) : back === true ? (
-    <button type="button" aria-label="Back" onClick={() => router.back()} className="-ml-3 flex size-11 items-center justify-center"><ChevronLeft className="size-7" strokeWidth={2.2} /></button>
+    <button type="button" aria-label="Înapoi" onClick={() => router.back()} className="-ml-3 flex size-11 items-center justify-center"><ChevronLeft className="size-7" strokeWidth={2.2} /></button>
   ) : back && !fixedBack ? (
-    <button type="button" aria-label="Back" onClick={smartBack} className="-ml-3 flex size-11 items-center justify-center"><ChevronLeft className="size-7" strokeWidth={2.2} /></button>
+    <button type="button" aria-label="Înapoi" onClick={smartBack} className="-ml-3 flex size-11 items-center justify-center"><ChevronLeft className="size-7" strokeWidth={2.2} /></button>
   ) : back ? (
-    <Link href={back} aria-label="Back" className="-ml-3 flex size-11 items-center justify-center"><ChevronLeft className="size-7" strokeWidth={2.2} /></Link>
+    <Link href={back} aria-label="Înapoi" className="-ml-3 flex size-11 items-center justify-center"><ChevronLeft className="size-7" strokeWidth={2.2} /></Link>
   ) : (
     <span className="size-11" />
   );
@@ -51,7 +51,7 @@ export function NavBar({ back, close, title, progress, right, fixedBack = false 
 /** Segmented step progress (onboarding, wizards). */
 export function Segments({ step, of }: { step: number; of: number }) {
   return (
-    <div aria-label={`Step ${step} of ${of}`} className="grid w-full max-w-[240px] gap-1.5" style={{ gridTemplateColumns: `repeat(${of}, minmax(0, 1fr))` }}>
+    <div aria-label={`Pasul ${step} din ${of}`} className="grid w-full max-w-[240px] gap-1.5" style={{ gridTemplateColumns: `repeat(${of}, minmax(0, 1fr))` }}>
       {Array.from({ length: of }, (_, i) => (
         <span key={i} className={cn("h-1 rounded-full", i < step ? "bg-fg" : "bg-line")} />
       ))}

@@ -22,7 +22,7 @@ export const toArchiveItem = (r: typeof archiveItems.$inferSelect): ArchiveItem 
   publishedAt: r.publishedAt?.toISOString() ?? null,
   status: r.status,
   mediaId: r.mediaId,
-  failureReason: r.status === "failed" ? (r.failureReason ?? "We couldn't save a copy of this video.") : null,
+  failureReason: r.status === "failed" ? (r.failureReason ?? "N-am putut salva o copie a video-ului.") : null,
 });
 
 export async function listArchive(artistId: string) {
@@ -48,9 +48,9 @@ export async function startRefresh(artistId: string, body: RefreshRequest) {
     .from(archiveItems)
     .where(and(eq(archiveItems.artistId, artistId), eq(archiveItems.status, "ready"), body.archiveItemIds?.length ? inArray(archiveItems.id, body.archiveItemIds) : undefined));
   if (body.archiveItemIds?.length && ready.length !== new Set(body.archiveItemIds).size) {
-    throw badRequest("archive_not_ready", "Some of those videos aren't in your archive yet. Import them first.");
+    throw badRequest("archive_not_ready", "Unele video-uri nu sunt încă în arhivă. Importă-le întâi.");
   }
-  if (!ready.length) throw conflict("archive_empty", "Your archive is empty. Import your videos or upload a live clip first.");
+  if (!ready.length) throw conflict("archive_empty", "Arhiva e goală. Importă video-urile tale sau încarcă un clip live.");
   return {
     jobId: await startJob({
       type: "refresh.generate",

@@ -21,8 +21,8 @@ export function QuestionsSheet({ open, onClose, questions, sending, error, onSub
   const setAnswer = (id: string, value: string) => setAnswers((a) => ({ ...a, [id]: value }));
 
   return (
-    <Sheet open={open} onClose={onClose} title={questions.length > 1 ? "A few questions first" : "One question first"}>
-      <p className="-mt-2 text-subhead text-muted">Your manager needs this to finish the plan.</p>
+    <Sheet open={open} onClose={onClose} title={questions.length > 1 ? "Câteva întrebări" : "O întrebare"}>
+      <p className="-mt-2 text-subhead text-muted">Ca să terminăm planul.</p>
       <div className="flex flex-col gap-6">
         {questions.map((q) => {
           const value = answers[q.id] ?? "";
@@ -43,8 +43,8 @@ export function QuestionsSheet({ open, onClose, questions, sending, error, onSub
                 type="text"
                 value={picked ? "" : value}
                 onChange={(e) => setAnswer(q.id, e.target.value)}
-                placeholder={q.options?.length ? "Or write your own" : "Your answer"}
-                aria-label={q.options?.length ? `Other answer to: ${q.question}` : `Answer to: ${q.question}`}
+                placeholder={q.options?.length ? "Sau scrie tu" : "Răspunsul tău"}
+                aria-label={q.options?.length ? `Alt răspuns la: ${q.question}` : `Răspuns la: ${q.question}`}
                 autoComplete="off"
                 enterKeyHint="send"
                 className="h-12 w-full rounded-inner bg-card px-4 text-body outline-none placeholder:text-dim"
@@ -63,10 +63,10 @@ export function QuestionsSheet({ open, onClose, questions, sending, error, onSub
         disabled={!complete || sending}
         className="mt-1"
       >
-        {sending ? "Sending…" : questions.length > 1 ? "Send answers" : "Send answer"}
+        {sending ? "Se trimite…" : "Trimite"}
       </Button>
       <Button variant="ghost" onClick={onClose} className="-mt-3">
-        Not now
+        Nu acum
       </Button>
     </Sheet>
   );

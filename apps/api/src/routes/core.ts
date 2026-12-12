@@ -29,6 +29,6 @@ export const core = new Hono<AppEnv>()
   .get("/me", async (c) => reply(c, Me, await getMe(c.get("viewer"))))
   .get("/jobs/:id", async (c) => {
     const viewer = c.get("viewer");
-    if (!viewer) throw new ServiceError(401, "unauthorized", "Please sign in first.");
+    if (!viewer) throw new ServiceError(401, "unauthorized", "Intră în cont mai întâi.");
     return reply(c, Job, await getJob(viewer, c.req.param("id")));
   });

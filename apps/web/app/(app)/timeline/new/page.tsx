@@ -37,12 +37,12 @@ function initialDraft(): Draft {
 
 /** What blocks the current step, as a sentence the artist can act on. Null when it's fine. */
 function stepProblem(step: number, d: Draft): string | null {
-  if (step === 0 && !d.type) return "Pick the kind of plan.";
-  if (step === 1 && d.goal.trim().length < 3) return "Write your goal in a few words.";
+  if (step === 0 && !d.type) return "Alege tipul de plan.";
+  if (step === 1 && d.goal.trim().length < 3) return "Scrie obiectivul în câteva cuvinte.";
   if (step === 2) {
-    if (d.type === "release_campaign" && !d.releaseDate) return "Tell me when the release comes out.";
-    if (!d.periodStart || !d.periodEnd) return "Pick a start and an end date.";
-    if (d.periodStart > d.periodEnd) return "The plan has to end after it starts.";
+    if (d.type === "release_campaign" && !d.releaseDate) return "Spune-mi când iese lansarea.";
+    if (!d.periodStart || !d.periodEnd) return "Alege data de început și de sfârșit.";
+    if (d.periodStart > d.periodEnd) return "Planul trebuie să se termine după ce începe.";
   }
   return null;
 }
@@ -96,12 +96,12 @@ function Wizard() {
           </p>
         ) : null}
         <Button onClick={submit} disabled={create.isPending || create.isSuccess}>
-          {create.isPending || create.isSuccess ? "Making your plan…" : "Make my plan"}
+          {create.isPending || create.isSuccess ? "Facem planul…" : "Fă planul"}
         </Button>
       </>
     ) : (
       <Button onClick={next} disabled={Boolean(problem)}>
-        Continue
+        Continuă
       </Button>
     );
 
@@ -124,8 +124,8 @@ type StepProps = { draft: Draft; set: (patch: Partial<Draft>) => void };
 function TypeStep({ draft, set }: StepProps) {
   return (
     <>
-      <StepHeading step={1} of={QUESTION_STEPS} title="What is this plan for?" />
-      <div role="radiogroup" aria-label="Plan type" className="flex flex-col gap-2.5">
+      <StepHeading title="Pentru ce e planul?" />
+      <div role="radiogroup" aria-label="Tipul de plan" className="flex flex-col gap-2.5">
         {PLAN_TYPES.map((t) => (
           <OptionRow key={t.value} label={t.label} hint={t.hint} selected={draft.type === t.value} onSelect={() => set({ type: t.value })} />
         ))}
@@ -138,10 +138,10 @@ function GoalStep({ draft, set, onSubmit }: StepProps & { onSubmit: () => void }
   const suggestions = draft.type ? GOAL_SUGGESTIONS[draft.type] : [];
   return (
     <>
-      <StepHeading step={2} of={QUESTION_STEPS} title="What should it get you?" hint="One goal. Your manager plans every post around it." />
+      <StepHeading title="Care e obiectivul?" />
       <div className="flex flex-col gap-3">
         <label className="sr-only" htmlFor="goal">
-          Goal
+          Obiectiv
         </label>
         <textarea
           id="goal"
@@ -156,7 +156,7 @@ function GoalStep({ draft, set, onSubmit }: StepProps & { onSubmit: () => void }
           rows={3}
           maxLength={160}
           enterKeyHint="next"
-          placeholder="e.g. 50K streams in the first month"
+          placeholder="ex. 50K stream-uri în prima lună"
           className="w-full resize-none rounded-card bg-card px-4 py-3.5 text-body outline-none placeholder:text-dim focus-visible:outline-2 focus-visible:outline-line"
         />
         <div className="flex flex-wrap gap-2">
@@ -178,16 +178,11 @@ function PeriodStep({ draft, set, problem }: StepProps & { problem: string | nul
   const rangeBad = Boolean(draft.periodStart && draft.periodEnd && draft.periodStart > draft.periodEnd);
   return (
     <>
-      <StepHeading
-        step={3}
-        of={QUESTION_STEPS}
-        title={isRelease ? "When does it come out?" : "When should it run?"}
-        hint={isRelease ? "Release deadlines are counted back from this date." : undefined}
-      />
+      <StepHeading title={isRelease ? "Când iese?" : "Când să meargă?"} />
       {isRelease ? (
         <FieldGroup>
-          <TextRow label="Title" value={draft.releaseTitle} placeholder="Optional" onChange={(releaseTitle) => set({ releaseTitle })} />
-          <DateRow label="Release date" value={draft.releaseDate} min={isoToday()} onChange={setRelease} />
+          <TextRow label="Titlu" value={draft.releaseTitle} placeholder="Opțional" onChange={(releaseTitle) => set({ releaseTitle })} />
+          <DateRow label="Data lansării" value={draft.releaseDate} min={isoToday()} onChange={setRelease} />
         </FieldGroup>
       ) : null}
       <FieldGroup
@@ -197,12 +192,12 @@ function PeriodStep({ draft, set, problem }: StepProps & { problem: string | nul
               {problem}
             </span>
           ) : (
-            `${plural(daySpan(draft.periodStart, draft.periodEnd), "day")} of posts.`
+            `${plural(daySpan(draft.periodStart, draft.periodEnd), "zi", "zile")} de postări.`
           )
         }
       >
-        <DateRow label="Starts" value={draft.periodStart} onChange={(periodStart) => set({ periodStart })} invalid={rangeBad} />
-        <DateRow label="Ends" value={draft.periodEnd} min={draft.periodStart} onChange={(periodEnd) => set({ periodEnd, endTouched: true })} invalid={rangeBad} />
+        <DateRow label="Începe" value={draft.periodStart} onChange={(periodStart) => set({ periodStart })} invalid={rangeBad} />
+        <DateRow label="Se termină" value={draft.periodEnd} min={draft.periodStart} onChange={(periodEnd) => set({ periodEnd, endTouched: true })} invalid={rangeBad} />
       </FieldGroup>
     </>
   );
@@ -211,11 +206,11 @@ function PeriodStep({ draft, set, problem }: StepProps & { problem: string | nul
 function CountStep({ draft, set }: StepProps) {
   const weeks = Math.max(1, daySpan(draft.periodStart, draft.periodEnd) / 7);
   const perWeek = draft.postsCount / weeks;
-  const pace = perWeek >= 1 ? `About ${Math.round(perWeek)} a week` : `About one every ${Math.round(7 / perWeek)} days`;
+  const pace = perWeek >= 1 ? `Cam ${Math.round(perWeek)} pe săptămână` : `Cam una la ${Math.round(7 / perWeek)} zile`;
   return (
     <>
-      <StepHeading step={4} of={QUESTION_STEPS} title="How many posts?" hint="Pick what you can actually film. Fewer posts done well beat a full calendar." />
-      <div role="radiogroup" aria-label="Number of posts" className="grid grid-cols-4 gap-2.5">
+      <StepHeading title="Câte postări?" hint="Alege cât poți filma de fapt." />
+      <div role="radiogroup" aria-label="Număr de postări" className="grid grid-cols-4 gap-2.5">
         {POST_COUNTS.map((n) => {
           const selected = draft.postsCount === n;
           return (
@@ -231,13 +226,13 @@ function CountStep({ draft, set }: StepProps) {
               )}
             >
               <span className="text-title1 font-bold tracking-title tabular-nums">{n}</span>
-              <span className="text-caption text-dim">posts</span>
+              <span className="text-caption text-dim">postări</span>
             </button>
           );
         })}
       </div>
       <p className="text-subhead text-muted tabular-nums">
-        {pace} over {plural(Math.round(weeks), "week")}.
+        {pace}, timp de {plural(Math.round(weeks), "săptămână", "săptămâni")}.
       </p>
     </>
   );
@@ -245,27 +240,27 @@ function CountStep({ draft, set }: StepProps) {
 
 function Summary({ draft, edit }: { draft: Draft; edit: (step: number) => void }) {
   const rows: { label: string; value: string; step: number }[] = [
-    { label: "Plan", value: draft.type ? planTypeLabel(draft.type) : "Not set", step: 0 },
-    { label: "Goal", value: draft.goal.trim(), step: 1 },
+    { label: "Plan", value: draft.type ? planTypeLabel(draft.type) : "Nesetat", step: 0 },
+    { label: "Obiectiv", value: draft.goal.trim(), step: 1 },
     ...(draft.type === "release_campaign"
-      ? [{ label: "Release", value: `${draft.releaseTitle.trim() || "New release"}, ${draft.releaseDate ? shortDate(draft.releaseDate) : "no date"}`, step: 2 }]
+      ? [{ label: "Lansare", value: `${draft.releaseTitle.trim() || "Lansare nouă"}, ${draft.releaseDate ? shortDate(draft.releaseDate) : "fără dată"}`, step: 2 }]
       : []),
-    { label: "Runs", value: `${shortDate(draft.periodStart)} – ${shortDate(draft.periodEnd)}`, step: 2 },
-    { label: "Posts", value: String(draft.postsCount), step: 3 },
+    { label: "Perioadă", value: `${shortDate(draft.periodStart)} – ${shortDate(draft.periodEnd)}`, step: 2 },
+    { label: "Postări", value: String(draft.postsCount), step: 3 },
   ];
   return (
     <>
       <div className="flex flex-col gap-2.5">
-        <h1 className="text-title1 font-bold tracking-title">Ready to plan</h1>
-        <p className="text-body font-medium text-muted text-pretty">Your manager writes every post from your rider and your own best posts, then cuts what doesn&apos;t sound like you.</p>
+        <h1 className="text-title1 font-bold tracking-title">Gata de plan</h1>
+        <p className="text-body font-medium text-muted text-pretty">Scriem postările din profilul tău și tăiem ce nu sună a tine.</p>
       </div>
       <dl className="overflow-hidden rounded-card bg-card [&>*+*]:border-t [&>*+*]:border-raised">
         {rows.map((r) => (
           <div key={r.label} className="flex min-h-[52px] items-center gap-3 py-2.5 pl-4 pr-1.5">
             <dt className="w-[72px] shrink-0 text-subhead text-dim">{r.label}</dt>
             <dd className="min-w-0 flex-1 text-body tabular-nums text-pretty">{r.value}</dd>
-            <button type="button" onClick={() => edit(r.step)} aria-label={`Edit ${r.label.toLowerCase()}`} className="h-11 shrink-0 rounded-full px-3 text-subhead text-muted active:bg-raised">
-              Edit
+            <button type="button" onClick={() => edit(r.step)} aria-label={`Modifică: ${r.label.toLowerCase()}`} className="h-11 shrink-0 rounded-full px-3 text-subhead text-muted active:bg-raised">
+              Modifică
             </button>
           </div>
         ))}

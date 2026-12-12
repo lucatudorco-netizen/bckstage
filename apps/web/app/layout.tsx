@@ -5,7 +5,7 @@ import { Providers } from "./providers";
 // Design system v2: plan/07-track-a.md. One dark theme, SF Pro (system font).
 export const metadata: Metadata = {
   title: "Backstage",
-  description: "Your AI marketing manager, in your pocket.",
+  description: "Managerul tău de marketing AI, în buzunar.",
   applicationName: "Backstage",
   appleWebApp: { capable: true, title: "Backstage", statusBarStyle: "black-translucent" },
 };
@@ -19,7 +19,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
+    <html lang="ro">
       <body className="min-h-dvh bg-bg text-fg antialiased">
         <Providers>{children}</Providers>
       </body>

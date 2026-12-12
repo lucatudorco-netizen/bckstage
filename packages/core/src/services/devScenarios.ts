@@ -74,8 +74,8 @@ async function needsInput(today: string): Promise<Result> {
   const { id } = await newTrapTimeline(artistId, today, "needs_input");
   await db.insert(t.pipelineQuestions).values({
     timelineId: id,
-    question: "Is the music video ready before release day?",
-    options: ["Yes, it's ready", "No, it comes after"],
+    question: "Videoclipul e gata înainte de lansare?",
+    options: ["Da, e gata", "Nu, iese după"],
   });
   const steps = stepsFor("timeline.generate").map((s) => (["brief", "ideas"].includes(s.key) ? { ...s, status: "done" as const } : s));
   const [job] = await db
@@ -87,9 +87,9 @@ async function needsInput(today: string): Promise<Result> {
 }
 
 const REJECTED = [
-  { format: "dance_challenge", title: "Beton dance challenge", reason: "Dance challenges aren't something you do. You said so in onboarding.", script: "Teach a 4-move dance on the hook." },
-  { format: "skit", title: "Studio skit: producer vs. rapper", reason: "Skits aren't in your posts. Your studio clips are what works.", script: "Two-person comedy bit in the studio." },
-  { format: "fit_check", title: "Fit check before the shoot", reason: "Fit checks don't fit your rider: you never post outfits.", script: "Outfit reveal, mirror shot." },
+  { format: "dance_challenge", title: "Provocare de dans pe Beton", reason: "„Provocări de dans” nu e pentru tine: ai spus-o la început.", script: "Un dans din 4 mișcări pe hook." },
+  { format: "skit", title: "Scenetă în studio: producător vs. rapper", reason: "Scenetele nu apar în postările tale. Clipurile din studio merg.", script: "Scenetă comică în doi, în studio." },
+  { format: "fit_check", title: "Fit check înainte de filmare", reason: "Fit check-urile nu sunt stilul tău: nu postezi outfit-uri.", script: "Outfit în oglindă." },
 ];
 
 async function review(today: string): Promise<Result> {
@@ -107,7 +107,7 @@ async function review(today: string): Promise<Result> {
       time: idea.time,
       platforms: idea.platforms,
       format: idea.format,
-      title: i < ideas.length ? idea.title : `${idea.title} (part ${Math.floor(i / ideas.length) + 1})`,
+      title: i < ideas.length ? idea.title : `${idea.title} (partea ${Math.floor(i / ideas.length) + 1})`,
       script: idea.script,
       caption: idea.caption,
       hashtags: idea.hashtags,
@@ -131,7 +131,7 @@ async function review(today: string): Promise<Result> {
     script: r.script,
     caption: "",
     hashtags: [],
-    why: "Trending in the genre.",
+    why: "E în trend în genul tău.",
     dataRefs: [],
     servesGoal: demoArtists.trap.goal.title,
     kind: "content" as const,
@@ -199,8 +199,8 @@ async function posted(today: string): Promise<Result> {
       format: p.format ?? "other",
       title: p.caption.slice(0, 60) || (p.format ?? "post").replace(/_/g, " "),
       caption: p.caption,
-      why: "Published from your plan.",
-      dataRefs: [{ type: "post" as const, id: p.id, label: `${(p.views ?? 0).toLocaleString("en-US")} views` }],
+      why: "Publicat din planul tău.",
+      dataRefs: [{ type: "post" as const, id: p.id, label: `${(p.views ?? 0).toLocaleString("ro-RO")} vizualizări` }],
       servesGoal: demoArtists.pop.goal.title,
       kind: "content" as const,
       status: "posted" as const,
@@ -235,7 +235,7 @@ async function missed(today: string): Promise<Result> {
     await db.update(t.plannedPosts).set({ status: "missed", date: yesterday }).where(eq(t.plannedPosts.id, id));
     await db.delete(t.publishJobs).where(eq(t.publishJobs.plannedPostId, id));
   } else {
-    await db.insert(t.plannedPosts).values({ id, artistId, date: yesterday, time: "19:00", platforms: ["instagram"], format: "live_session", title: "Porch session, one song", kind: "content", status: "missed" });
+    await db.insert(t.plannedPosts).values({ id, artistId, date: yesterday, time: "19:00", platforms: ["instagram"], format: "live_session", title: "Sesiune pe prispă, o piesă", kind: "content", status: "missed" });
   }
   const [post] = await db.select().from(t.plannedPosts).where(eq(t.plannedPosts.id, id));
   await db
@@ -243,8 +243,8 @@ async function missed(today: string): Promise<Result> {
     .values({
       artistId,
       type: "missed_post",
-      title: "You missed a post",
-      body: `${post!.title} didn't go out. Move it to tomorrow?`,
+      title: "Ai ratat o postare",
+      body: `„${post!.title}” n-a ieșit. O muți pe mâine?`,
       deepLink: `/post/${id}`,
       plannedPostId: id,
       dueAt: zonedInstant(today, "10:00", DEFAULT_TZ),
@@ -272,6 +272,6 @@ const SCENARIOS: Record<DevScenario, (today: string) => Promise<Result>> = {
 };
 
 export async function runDevScenario(id: DevScenario): Promise<Result> {
-  if (!config.demoEnabled) throw new ServiceError(403, "demo_disabled", "Dev scenarios are turned off here.");
+  if (!config.demoEnabled) throw new ServiceError(403, "demo_disabled", "Scenariile de test sunt oprite aici.");
   return SCENARIOS[id](todayIn(DEFAULT_TZ));
 }

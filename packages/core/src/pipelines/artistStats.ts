@@ -11,9 +11,9 @@ import { bestSlots, multiplesVsMedian, postsPerWeek, statsByFormat } from "../ru
 const OLDER_PER_QUIET_PLATFORM = 10;
 
 const KNOWN_GAPS: { platform: string; what: string }[] = [
-  { platform: "instagram", what: "Instagram reach and saves" },
-  { platform: "tiktok", what: "TikTok watch time" },
-  { platform: "spotify", what: "Spotify streams per track" },
+  { platform: "instagram", what: "Acoperirea și salvările pe Instagram" },
+  { platform: "tiktok", what: "Timpul de vizionare pe TikTok" },
+  { platform: "spotify", what: "Stream-uri Spotify pe fiecare piesă" },
 ];
 
 export async function buildArtistStats(artistId: string, days = 90): Promise<ArtistStats> {
@@ -60,10 +60,10 @@ export async function buildArtistStats(artistId: string, days = 90): Promise<Art
 
   const platformsWithPosts = new Set(rows.map((r) => r.platform));
   const missing = [
-    ...accounts.filter((a) => a.platform !== "spotify" && !platformsWithPosts.has(a.platform)).map((a) => `${platformName(a.platform as Platform)} posts`),
+    ...accounts.filter((a) => a.platform !== "spotify" && !platformsWithPosts.has(a.platform)).map((a) => `Postările de pe ${platformName(a.platform as Platform)}`),
     ...KNOWN_GAPS.filter((g) => accounts.some((a) => a.platform === g.platform)).map((g) => g.what),
   ];
-  if (!rows.length) missing.unshift("Your posts");
+  if (!rows.length) missing.unshift("Postările tale");
 
   return {
     artist: { id: artist.id, name: artist.name, genre: artist.genre, city: artist.city, isDemo: artist.isDemo, demoKey: artist.demoKey },

@@ -11,10 +11,10 @@ export function StatTile({ label, metric, missing, className, format = compact }
       {metric ? (
         <>
           <span className="text-large-title font-bold leading-[1.05] tracking-title tabular-nums">{format(metric.value)}</span>
-          {d ? <span className={cn("text-footnote tabular-nums", (metric.delta7d ?? 0) >= 0 ? "text-ok" : "text-bad")}>{d} this week</span> : <span className="text-footnote text-dim">No change data yet</span>}
+          {d ? <span className={cn("text-footnote tabular-nums", (metric.delta7d ?? 0) >= 0 ? "text-ok" : "text-bad")}>{d} săptămâna asta</span> : <span className="text-footnote text-dim">Încă nu vedem schimbări</span>}
         </>
       ) : (
-        <span className="text-subhead text-muted">{missing ?? "We don't have this yet"}</span>
+        <span className="text-subhead text-muted">{missing ?? "Încă nu avem cifra asta"}</span>
       )}
     </div>
   );

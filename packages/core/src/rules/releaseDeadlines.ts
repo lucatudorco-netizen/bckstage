@@ -2,15 +2,15 @@ import { addDays } from "../lib/dates";
 
 /** Release checklist, counted back from release day R (plan/01-flow.md). */
 export const RELEASE_DEADLINES = [
-  { offset: -28, key: "distributor", title: "Send the track to your distributor" },
-  { offset: -21, key: "announce", title: "Announce the date, pre-save link and first snippet" },
-  { offset: -14, key: "pitch", title: "Spotify for Artists editorial pitch (7+ days before)" },
-  { offset: -10, key: "canvas", title: "Upload Canvas and lyrics" },
-  { offset: -7, key: "teaser", title: "Second snippet or teaser" },
-  { offset: -1, key: "countdown", title: "Countdown post" },
-  { offset: 0, key: "release", title: "Release post, Artist Pick and link in bio" },
-  { offset: 3, key: "sustain-3", title: "Keep it going: first sustain post" },
-  { offset: 7, key: "sustain-7", title: "Keep it going: don't drop the track while it grows" },
+  { offset: -28, key: "distributor", title: "Trimite piesa la distribuitor" },
+  { offset: -21, key: "announce", title: "Anunță data, pre-save-ul și primul fragment" },
+  { offset: -14, key: "pitch", title: "Pitch editorial în Spotify for Artists (cu 7+ zile înainte)" },
+  { offset: -10, key: "canvas", title: "Încarcă Canvas și versurile" },
+  { offset: -7, key: "teaser", title: "Al doilea fragment sau teaser" },
+  { offset: -1, key: "countdown", title: "Postare cu numărătoare inversă" },
+  { offset: 0, key: "release", title: "Postarea de lansare, Artist Pick și link în bio" },
+  { offset: 3, key: "sustain-3", title: "Ține piesa vie: prima postare după lansare" },
+  { offset: 7, key: "sustain-7", title: "Ține piesa vie: n-o lăsa cât încă crește" },
 ] as const;
 
 export type ReleaseDeadline = { key: string; date: string; title: string; offset: number };

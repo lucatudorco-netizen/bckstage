@@ -7,7 +7,7 @@ import { JobFailure } from "../jobs/run";
 
 export async function requireArtistRow(artistId: string) {
   const [a] = await db.select().from(artists).where(eq(artists.id, artistId));
-  if (!a) throw new JobFailure("no_artist", "We couldn't find this artist.");
+  if (!a) throw new JobFailure("no_artist", "N-am găsit artistul.");
   return a;
 }
 

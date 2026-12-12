@@ -35,7 +35,7 @@ export async function refreshGenerate(job: JobRun) {
     .select()
     .from(archiveItems)
     .where(and(eq(archiveItems.artistId, artistId), eq(archiveItems.status, "ready"), inArray(archiveItems.id, input.archiveItemIds)));
-  if (!items.length) throw new JobFailure("archive_empty", "Your archive is empty. Import your videos or upload a live clip first.");
+  if (!items.length) throw new JobFailure("archive_empty", "Arhiva e goală. Importă video-urile tale sau încarcă un clip live.");
   const count = Math.max(1, Math.min(5, input.count));
 
   // 1. Best moments per archive video (6–10 s each), strongest first.
@@ -49,11 +49,11 @@ export async function refreshGenerate(job: JobRun) {
     }
     return out.filter((m) => m.length);
   });
-  if (!byItem?.length) throw new JobFailure("no_moments", "We couldn't find good moments in these videos. Try longer clips.");
+  if (!byItem?.length) throw new JobFailure("no_moments", "N-am găsit momente bune în video-urile astea. Încearcă clipuri mai lungi.");
 
   // 2. Pair moments: clip i = moment i of video A + moment i of video B (rotating through the videos).
   const outputIds: string[] = [];
-  await job.setLabel("render", `Cutting ${count} new vertical clip${count > 1 ? "s" : ""}`);
+  await job.setLabel("render", `Tai ${count === 1 ? "un clip vertical nou" : `${count} clipuri verticale noi`}`);
   await job.step("render", async () => {
     for (let i = 0; i < count; i++) {
       const a = byItem[i % byItem.length]!;
@@ -84,7 +84,7 @@ export async function refreshGenerate(job: JobRun) {
           width: meta.width,
           height: meta.height,
           parentMediaId: items.find((it) => it.id === first.itemId)?.mediaId ?? null,
-          description: `Refresh: ${titles.join(" + ")}`,
+          description: `Clip nou din: ${titles.join(" + ")}`,
           sourceItems: sources,
         });
         outputIds.push(out.id);

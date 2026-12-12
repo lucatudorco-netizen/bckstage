@@ -9,8 +9,8 @@ import { SegmentedControl } from "./SegmentedControl";
 
 type Range = "7" | "30";
 const RANGES = [
-  { value: "7", label: "7 days" },
-  { value: "30", label: "30 days" },
+  { value: "7", label: "7 zile" },
+  { value: "30", label: "30 de zile" },
 ] as const;
 
 const seriesKey = (s: Pick<Series, "platform" | "metric">) => `${s.platform}:${s.metric}`;
@@ -30,7 +30,7 @@ export function GrowthCard({ series, preferredKey }: { series: Series[]; preferr
 
   return (
     <div className="flex flex-col gap-3">
-      <SegmentedControl label="Time range" value={range} options={RANGES} onChange={(r) => { setRange(r); setActive(null); }} />
+      <SegmentedControl label="Perioadă" value={range} options={RANGES} onChange={(r) => { setRange(r); setActive(null); }} />
       {series.length > 1 ? (
         <ChipRow>
           {series.map((s) => (
@@ -61,12 +61,12 @@ export function GrowthCard({ series, preferredKey }: { series: Series[]; preferr
                 />
               </>
             ) : (
-              <p className="text-subhead text-muted">We only have one day of {current.label.toLowerCase()} so far. The line starts tomorrow.</p>
+              <p className="text-subhead text-muted">Avem doar o zi de date. Graficul începe mâine.</p>
             )}
             <SourceBadge source={current.source} capturedAt={current.capturedAt} />
           </>
         ) : (
-          <p className="text-subhead text-muted">We don&apos;t have any {current.label.toLowerCase()} numbers yet.</p>
+          <p className="text-subhead text-muted">Nu avem încă cifre pentru {current.label}.</p>
         )}
       </Card>
     </div>
@@ -76,16 +76,16 @@ export function GrowthCard({ series, preferredKey }: { series: Series[]; preferr
 function ChangeLine({ view, range, active }: { view: RangeView; range: Range; active: number | null }) {
   if (active !== null) {
     const before = view.comparison?.[active];
-    return <span className="text-footnote text-dim tabular-nums">{before ? `${full(before.value)} the week before` : "Drag to see each day"}</span>;
+    return <span className="text-footnote text-dim tabular-nums">{before ? `${full(before.value)} în perioada dinainte` : "Trage ca să vezi fiecare zi"}</span>;
   }
-  if (view.change === null) return <span className="text-footnote text-dim">Not enough history to compare yet</span>;
+  if (view.change === null) return <span className="text-footnote text-dim">Încă nu avem destul istoric pentru comparație</span>;
   const { abs, pct } = view.change;
   const up = abs >= 0;
   const sign = up ? "+" : "−";
   const pctText = `${sign}${Math.abs(pct * 100).toFixed(Math.abs(pct) >= 0.1 ? 0 : 1)}%`;
   return (
     <span className={cn("text-footnote tabular-nums", up ? "text-ok" : "text-bad")}>
-      {sign}{full(Math.abs(abs))} ({pctText}) <span className="text-dim">{view.days === Number(range) ? `in ${range} days` : `since ${shortDate(view.since)}`}</span>
+      {sign}{full(Math.abs(abs))} ({pctText}) <span className="text-dim">{view.days === Number(range) ? `în ${range === "30" ? "30 de" : range} zile` : `din ${shortDate(view.since)}`}</span>
     </span>
   );
 }
@@ -93,8 +93,8 @@ function ChangeLine({ view, range, active }: { view: RangeView; range: Range; ac
 function Legend({ range }: { range: Range }) {
   return (
     <div className="flex gap-4 text-caption text-muted" aria-hidden="true">
-      <span className="flex items-center gap-1.5"><span className="h-0.5 w-3 rounded-full bg-fg" />Last {range} days</span>
-      <span className="flex items-center gap-1.5"><span className="h-0.5 w-3 rounded-full bg-dim" />The {range} days before</span>
+      <span className="flex items-center gap-1.5"><span className="h-0.5 w-3 rounded-full bg-fg" />Ultimele {range === "30" ? "30 de" : range} zile</span>
+      <span className="flex items-center gap-1.5"><span className="h-0.5 w-3 rounded-full bg-dim" />Perioada dinainte</span>
     </div>
   );
 }
@@ -126,6 +126,6 @@ function sliceRange(all: ChartPoint[], days: number): RangeView {
 function summarise(label: string, points: ChartPoint[], range: Range) {
   const first = points[0];
   const last = points[points.length - 1];
-  const dir = last.value >= first.value ? "up" : "down";
-  return `${label}, last ${range} days: ${full(first.value)} on ${shortDate(first.date)}, ${dir} to ${full(last.value)} on ${shortDate(last.date)}.`;
+  const dir = last.value >= first.value ? "a crescut" : "a scăzut";
+  return `${label}, ultimele ${range} zile: ${full(first.value)} pe ${shortDate(first.date)}, ${dir} la ${full(last.value)} pe ${shortDate(last.date)}.`;
 }
