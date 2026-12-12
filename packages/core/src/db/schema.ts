@@ -18,12 +18,15 @@ import {
   pgTable,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import type {
   DataRef,
   DataGap,
+  IdeaPool,
   JobStatus,
   JobStep,
   JobType,
@@ -146,8 +149,15 @@ export const metricSnapshots = pgTable(
     value: doublePrecision("value").notNull(),
     source: source(),
     capturedAt: capturedAt(),
+    /** Local day of the snapshot; one row per artist/platform/metric/subject/day (reruns update it). */
+    day: date("day")
+      .generatedAlwaysAs(sql`(timezone('Europe/Bucharest', captured_at))::date`)
+      .notNull(),
   },
-  (t) => [index("metric_snapshots_lookup_idx").on(t.artistId, t.metric, t.capturedAt)],
+  (t) => [
+    index("metric_snapshots_lookup_idx").on(t.artistId, t.metric, t.capturedAt),
+    unique("metric_snapshots_daily_uq").on(t.artistId, t.platform, t.metric, t.subject, t.day).nullsNotDistinct(),
+  ],
 );
 
 export const trends = pgTable(
@@ -234,6 +244,8 @@ export const timelines = pgTable("timelines", {
   postsCount: integer("posts_count").notNull(),
   answers: jsonb("answers").$type<Record<string, unknown>>().default({}).notNull(),
   brief: jsonb("brief").$type<TimelineBrief>(),
+  /** Agent 1's idea pool, kept so a resumed pipeline (after needs_input) starts at the planner. */
+  ideas: jsonb("ideas").$type<IdeaPool>(),
   status: text("status").$type<TimelineStatus>().default("draft").notNull(),
   /** The job currently working on this timeline. */
   jobId: uuid("job_id"),
@@ -274,6 +286,9 @@ export const plannedPosts = pgTable(
     criticReason: text("critic_reason"),
     status: text("status").$type<PlannedPostStatus>().default("proposed").notNull(),
     rejectReason: text("reject_reason"),
+    /** Set when the artist approves (decision or accept-all). post.publish refuses without it. */
+    approvedAt: timestamp("approved_at", { withTimezone: true }),
+    approvedBy: text("approved_by"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -332,7 +347,11 @@ export const publishJobs = pgTable(
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [index("publish_jobs_planned_post_idx").on(t.plannedPostId)],
+  (t) => [
+    index("publish_jobs_planned_post_idx").on(t.plannedPostId),
+    // One record per platform: a double tap or retry reuses it instead of publishing twice.
+    uniqueIndex("publish_jobs_post_platform_uq").on(t.plannedPostId, t.platform),
+  ],
 );
 
 // ---------------------------------------------------------------------------
@@ -345,6 +364,8 @@ export const notifications = pgTable(
     id: id(),
     artistId: uuid("artist_id").notNull().references(() => artists.id, { onDelete: "cascade" }),
     type: text("type").$type<NotificationType>().notNull(),
+    /** One notification per event (e.g. "post_day:<plannedPostId>"), so reminders.tick can run every 15 min. */
+    dedupeKey: text("dedupe_key").unique(),
     title: text("title").notNull(),
     body: text("body").notNull(),
     deepLink: text("deep_link").notNull(),

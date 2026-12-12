@@ -9,7 +9,7 @@ import * as t from "../db/schema";
 import { addDays, DEFAULT_TZ, todayIn, zonedInstant } from "../lib/dates";
 import { demoId, seededRandom } from "../lib/demo-id";
 import { releaseDeadlines } from "../rules/releaseDeadlines";
-import { buildContext, metricSeries, plannedPostId } from "./build";
+import { buildContext, median, metricSeries, plannedPostId } from "./build";
 import { DEMO_ARTIST_KEYS, demoArtists, demoUserFor } from "./index";
 import { demoLabel, demoTrends, shadowArtists, shapeFactor } from "./label";
 import type { DemoArtistKey } from "./types";
@@ -17,6 +17,8 @@ import type { DemoArtistKey } from "./types";
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 const at = (day: string, time = "06:00") => zonedInstant(day, time, DEFAULT_TZ);
+/** Seeded timestamps never lie in the future (seeding early in the day). */
+const clampToNow = (d: Date) => (d.getTime() > Date.now() ? new Date() : d);
 
 /** Label (organization), its admin user and the members' rows. */
 async function seedLabel(tx: Tx) {
@@ -76,7 +78,7 @@ export async function seedDemoArtist(tx: Tx, key: DemoArtistKey, today: string) 
     { artistId: ctx.artistId, platform: "spotify" as const, handle: fx.name, connection: "manual" as const, providerAccountId: null, status: "connected" as const },
   ]);
 
-  const capturedAt = at(today);
+  const capturedAt = clampToNow(at(today));
   await tx.insert(t.posts).values(
     ctx.posts.map((p) => ({
       id: p.id,
@@ -86,7 +88,7 @@ export async function seedDemoArtist(tx: Tx, key: DemoArtistKey, today: string) 
       url: p.url,
       caption: p.caption,
       format: p.format,
-      postedAt: p.postedAt,
+      postedAt: clampToNow(p.postedAt),
       views: p.views,
       likes: p.likes,
       comments: p.comments,
@@ -106,7 +108,7 @@ export async function seedDemoArtist(tx: Tx, key: DemoArtistKey, today: string) 
         subject: series.subject ?? null,
         value: point.value,
         source: "demo" as const,
-        capturedAt: at(point.day),
+        capturedAt: clampToNow(at(point.day)),
       })),
     ),
   );
@@ -170,6 +172,8 @@ export async function seedDemoArtist(tx: Tx, key: DemoArtistKey, today: string) 
     kind: "content" as const,
     criticVerdict: "approve" as const,
     status: idea.status,
+    approvedAt: ["approved", "media_ready", "publishing", "posted", "missed"].includes(idea.status) ? at(addDays(today, Math.min(idea.offset, 0) - 3)) : null,
+    approvedBy: ["approved", "media_ready", "publishing", "posted", "missed"].includes(idea.status) ? u.id : null,
   }));
 
   const showDeadlines = fx.release.offset >= -14;
@@ -182,7 +186,8 @@ export async function seedDemoArtist(tx: Tx, key: DemoArtistKey, today: string) 
         title: d.title,
         dataRefs: [ctx.releaseRef(`${fx.release.title}: release day ${ctx.releaseDate}`)],
         kind: "deadline" as const,
-        status: (d.date < today ? "posted" : "approved") as "posted" | "approved",
+        // Markers, not posts: never "posted" without a publish record (status rules only apply to content).
+        status: "approved" as const,
       }))
     : [];
 
@@ -199,21 +204,51 @@ export async function seedDemoArtist(tx: Tx, key: DemoArtistKey, today: string) 
 
   await tx.insert(t.plannedPosts).values([...contentRows, ...deadlineRows, ...momentRows]);
 
-  // Published posts have a publish record per platform.
+  // Published posts have a publish record per platform, pointing at a real (seeded) post:
+  // publish_jobs.external_post_id = posts.external_id, so analytics can show its stats.
   const posted = contentRows.filter((r) => r.status === "posted");
   if (posted.length) {
-    await tx.insert(t.publishJobs).values(
-      posted.flatMap((r) =>
-        r.platforms.map((platform) => ({
-          plannedPostId: r.id,
-          platform,
-          provider: "demo" as const,
-          status: "posted" as const,
-          externalPostId: `demo-${r.id}-${platform}`,
-          url: `https://example.com/demo/${platform}/${r.id}`,
-        })),
-      ),
-    );
+    const seededPosts = ctx.posts.map((p) => ({ ...p, day: todayIn(DEFAULT_TZ, p.postedAt), externalId: `demo-${p.key}` }));
+    const used = new Set<string>();
+    const records: (typeof t.publishJobs.$inferInsert)[] = [];
+    const extraPosts: (typeof t.posts.$inferInsert)[] = [];
+    for (const r of posted) {
+      for (const platform of r.platforms) {
+        const match = seededPosts.find((p) => p.platform === platform && p.day === r.date && !used.has(p.externalId));
+        let externalId: string;
+        let url: string;
+        if (match) {
+          used.add(match.externalId);
+          externalId = match.externalId;
+          url = match.url ?? `https://example.com/demo/${platform}/${match.id}`;
+        } else {
+          // No organic post that day: create the one this plan item published, with typical numbers for its format.
+          externalId = `demo-planned-${r.id}-${platform}`;
+          url = `https://example.com/demo/${platform}/${r.id}`;
+          const sameFormat = ctx.posts.filter((p) => p.platform === platform && p.format === r.format);
+          const pool = sameFormat.length ? sameFormat : ctx.posts.filter((p) => p.platform === platform);
+          const views = Math.round(median(pool.map((p) => p.views)) || 1000);
+          extraPosts.push({
+            artistId: ctx.artistId,
+            platform,
+            externalId,
+            url,
+            caption: r.caption,
+            format: r.format,
+            postedAt: clampToNow(zonedInstant(r.date, r.time ?? "19:00", DEFAULT_TZ)),
+            views,
+            likes: Math.round(views * 0.08),
+            comments: Math.round(views * 0.006),
+            shares: Math.round(views * 0.01),
+            source: "demo",
+            capturedAt,
+          });
+        }
+        records.push({ plannedPostId: r.id, platform, provider: "demo", status: "posted", externalPostId: externalId, url });
+      }
+    }
+    if (extraPosts.length) await tx.insert(t.posts).values(extraPosts);
+    await tx.insert(t.publishJobs).values(records);
   }
 
   // Inbox: derived from the plan so it always matches the calendar.
@@ -268,7 +303,7 @@ async function seedShadowArtists(tx: Tx, today: string) {
           metric: m.metric,
           value: Math.round(m.today * shapeFactor(s.shape, d) * (d === 0 ? 1 : 1 + (rand() - 0.5) * 0.006)),
           source: "demo" as const,
-          capturedAt: at(addDays(today, -d)),
+          capturedAt: clampToNow(at(addDays(today, -d))),
         })),
       ),
     );
@@ -286,16 +321,17 @@ async function seedShadowArtists(tx: Tx, today: string) {
         externalId: `demo-${s.key}-${i}`,
         caption: format.replace(/_/g, " "),
         format,
-        postedAt: at(addDays(today, -d), "19:00"),
+        postedAt: clampToNow(at(addDays(today, -d), "19:00")),
+        day: addDays(today, -d),
         views,
         likes: Math.round(views * 0.08),
         comments: Math.round(views * 0.006),
         shares: Math.round(views * 0.01),
         source: "demo" as const,
-        capturedAt: at(today),
+        capturedAt: clampToNow(at(today)),
       });
     }
-    if (posts.length) await tx.insert(t.posts).values(posts);
+    if (posts.length) await tx.insert(t.posts).values(posts.map(({ day: _day, ...p }) => p));
 
     const recent = posts.filter((p) => p.postedAt >= at(addDays(today, -14)));
     const missedCount = s.shape === "cooling" ? 3 : s.shape === "flat" ? 1 : 0;
@@ -303,11 +339,12 @@ async function seedShadowArtists(tx: Tx, today: string) {
       ...recent.map((p, i) => ({
         id: demoId(`${s.key}/planned/${i}`),
         artistId,
-        date: addDays(today, -Math.round((at(today).getTime() - p.postedAt.getTime()) / 86_400_000)),
+        date: p.day,
         title: p.caption,
         format: p.format,
         kind: "content" as const,
         status: "posted" as const,
+        approvedAt: at(addDays(today, -20)),
       })),
       ...Array.from({ length: missedCount }, (_, i) => ({
         id: demoId(`${s.key}/missed/${i}`),
@@ -317,6 +354,7 @@ async function seedShadowArtists(tx: Tx, today: string) {
         format: s.formats[0]!,
         kind: "content" as const,
         status: "missed" as const,
+        approvedAt: at(addDays(today, -20)),
       })),
     ];
     if (planned.length) await tx.insert(t.plannedPosts).values(planned);
@@ -325,7 +363,7 @@ async function seedShadowArtists(tx: Tx, today: string) {
 
 async function seedTrends(tx: Tx, today: string) {
   await tx.delete(t.trends).where(eq(t.trends.source, "demo"));
-  await tx.insert(t.trends).values(demoTrends.map((tr) => ({ ...tr, source: "demo" as const, capturedAt: at(today) })));
+  await tx.insert(t.trends).values(demoTrends.map((tr) => ({ ...tr, source: "demo" as const, capturedAt: clampToNow(at(today)) })));
 }
 
 /** Everything: label, 3 demo artists, 5 shadow artists, trends. */

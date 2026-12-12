@@ -85,7 +85,7 @@ export function buildContext(fx: ArtistFixture, today: string): FixtureContext {
     top,
     postRef,
     pillarRefs: (key, n = 2) => [
-      { type: "metric", id: `${demoId(`${fx.key}/artist`)}:format:${key}`, label: `${pillarName(key)} avg ${x(multiple(key))} your median views` },
+      { type: "metric", id: `${demoId(`${fx.key}/artist`)}:format:${key}`, label: `${pillarName(key)}: ${x(multiple(key))} your typical post's views` },
       ...top(n, key).map((p) => postRef(p)),
     ],
     metricRef: (metric, label, subject) => ({
@@ -95,6 +95,15 @@ export function buildContext(fx: ArtistFixture, today: string): FixtureContext {
     }),
     releaseRef: (label) => ({ type: "release", id: demoId(`${fx.key}/release`), label }),
     x,
+    growth: (metric, subject) => {
+      const def = fx.metrics.find((m) => m.metric === metric && (m.subject ?? undefined) === subject);
+      const series = def ? metricSeries(fx, def, today) : [];
+      const last = series[series.length - 1]?.value ?? 0;
+      const weekAgo = series.find((p) => p.day === addDays(today, -7))?.value ?? null;
+      return { today: last, weekAgo, change: weekAgo ? (last - weekAgo) / weekAgo : null };
+    },
+    pct: (change) => (change == null ? "n/a" : `${change >= 0 ? "+" : "−"}${Math.round(Math.abs(change) * 100)}%`),
+    short: (n) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : n >= 1_000 ? `${(n / 1_000).toFixed(1)}K` : String(n)),
   };
 }
 

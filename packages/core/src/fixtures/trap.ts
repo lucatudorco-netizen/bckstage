@@ -151,14 +151,22 @@ export const trap: ArtistFixture = {
       { offset: 14, time: "23:30", platforms: ["instagram"], format: "dark_visual", title: "Teaser: cover reveal", script: "Static cover, slow zoom, 6s of the intro.", caption: "7.", hashtags: [], why: "R−7 teaser; visuals carry the countdown.", refs: [ctx.releaseRef("Beton out in 7 days")], status: "approved" },
     ];
   },
-  keyMoments: () => [
-    { offset: -1, title: "Passed 18K followers on TikTok", description: "Up 4% this week. Your studio snippets drove most of it." },
-  ],
+  keyMoments: (ctx) => {
+    const tt = ctx.growth("followers");
+    return [
+      {
+        offset: -3,
+        title: "Passed 18K followers on TikTok",
+        description: `Now ${ctx.short(tt.today)}, ${ctx.pct(tt.change)} this week. Your studio snippets drove most of it.`,
+      },
+    ];
+  },
   daily: (ctx) => ({
     mascotMessage: {
-      text: `Snippet day. 15 seconds in the studio, one take. Your studio clips do ${ctx.x(ctx.multiple("studio_snippet"))} your average.`,
+      text: `Snippet day. 15 seconds in the studio, one take. Your studio clips do ${ctx.x(ctx.multiple("studio_snippet"))} your typical post.`,
       pose: "nudge",
       deepLink: `/post/${plannedPostId("trap", 0)}`,
+      dataRefs: ctx.pillarRefs("studio_snippet", 0),
     },
     recommendations: [
       {

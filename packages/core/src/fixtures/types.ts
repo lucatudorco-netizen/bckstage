@@ -72,6 +72,12 @@ export type FixtureContext = {
   releaseRef: (label: string) => DataRef;
   /** "2.1×" */
   x: (value: number) => string;
+  /** Latest value and change vs 7 days ago, computed from the fixture's own series. */
+  growth: (metric: string, subject?: string) => { today: number; weekAgo: number | null; change: number | null };
+  /** "+18%" / "−4%" */
+  pct: (change: number | null) => string;
+  /** "52.4K" */
+  short: (n: number) => string;
 };
 
 export type PlannedIdea = {

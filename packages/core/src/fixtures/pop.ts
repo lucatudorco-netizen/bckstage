@@ -149,7 +149,8 @@ export const pop: ArtistFixture = {
   planned: (ctx) => {
     const acoustic = ctx.pillarRefs("acoustic");
     const fans = ctx.pillarRefs("fan_talk");
-    const neon = ctx.metricRef("streams", "Neon: 52.4K streams, +18% week over week", "Neon");
+    const neonGrowth = ctx.growth("streams", "Neon");
+    const neon = ctx.metricRef("streams", `Neon: ${ctx.short(neonGrowth.today)} streams, ${ctx.pct(neonGrowth.change)} week over week`, "Neon");
     return [
       { offset: -8, time: "19:00", platforms: ["tiktok"], format: "fan_talk", title: "Thank you for week one", script: "Selfie cam, 20s.", caption: "you made Neon happen. thank you", hashtags: [], why: "Fans respond when you talk to them.", refs: fans, status: "posted" },
       { offset: -5, time: "12:00", platforms: ["instagram", "youtube"], format: "acoustic", title: "Acoustic Neon, first chorus", script: "Piano, one take.", caption: "piano version, one take", hashtags: ["#neon"], why: "Acoustic versions are your best format.", refs: acoustic, status: "posted" },
@@ -174,20 +175,30 @@ export const pop: ArtistFixture = {
       { offset: 8, time: "19:00", platforms: ["youtube", "instagram"], format: "acoustic", title: "Full acoustic Neon", script: "Full song, piano, one take, upload as a Short + Reel cut.", caption: "the full acoustic one", hashtags: ["#neon"], why: "Your acoustic versions are your top posts.", refs: acoustic, status: "approved" },
     ];
   },
-  keyMoments: () => [
-    { offset: -1, title: "Neon passed 50K streams", description: "10 days after release, still +18% week over week." },
-  ],
-  daily: (ctx) => ({
-    mascotMessage: { text: "“Neon” just passed 50K streams. Thank the fans while it's hot.", pose: "hype", deepLink: `/post/${plannedPostId("pop", 1)}` },
-    recommendations: [
-      {
-        title: "Don't drop Neon yet",
-        body: "It's still growing week over week. Keep 3 of your next 5 posts on Neon.",
-        why: "Neon streams are up 18% this week, and acoustic versions are your strongest format.",
-        dataRefs: [ctx.metricRef("streams", "Neon: 52.4K streams, +18% week over week", "Neon"), ...ctx.pillarRefs("acoustic", 1)],
-        action: { label: "Open today's post", deepLink: `/post/${plannedPostId("pop", 0)}` },
+  keyMoments: (ctx) => {
+    const neon = ctx.growth("streams", "Neon");
+    return [{ offset: -1, title: "Neon passed 50K streams", description: `10 days after release, ${ctx.pct(neon.change)} week over week.` }];
+  },
+  daily: (ctx) => {
+    const neon = ctx.growth("streams", "Neon");
+    const neonRef = ctx.metricRef("streams", `Neon: ${ctx.short(neon.today)} streams, ${ctx.pct(neon.change)} week over week`, "Neon");
+    return {
+      mascotMessage: {
+        text: "“Neon” just passed 50K streams. Thank the fans while it's hot.",
+        pose: "hype",
+        deepLink: `/post/${plannedPostId("pop", 1)}`,
+        dataRefs: [neonRef],
       },
-    ],
-  }),
+      recommendations: [
+        {
+          title: "Don't drop Neon yet",
+          body: "It's still growing week over week. Keep 3 of your next 5 posts on Neon.",
+          why: `Neon streams are ${ctx.pct(neon.change)} this week, and acoustic versions are your strongest format.`,
+          dataRefs: [neonRef, ...ctx.pillarRefs("acoustic", 1)],
+          action: { label: "Open today's post", deepLink: `/post/${plannedPostId("pop", 0)}` },
+        },
+      ],
+    };
+  },
   preferences: [{ kind: "rejected_format", value: "Fit checks", learnedFrom: 1 }],
 };

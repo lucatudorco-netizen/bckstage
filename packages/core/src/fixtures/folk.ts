@@ -1,5 +1,8 @@
 import type { ArtistFixture } from "./types";
 import { median, plannedPostId } from "./build";
+import { addDays, weekdayOf } from "../lib/dates";
+
+const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 import type { FixtureContext, GeneratedPost } from "./types";
 
 const medianViews = (ctx: FixtureContext, pick: (p: GeneratedPost) => boolean) =>
@@ -153,7 +156,7 @@ export const folk: ArtistFixture = {
     return [
       { offset: -7, time: "20:00", platforms: ["instagram"], format: "song_story", title: "Story: the rewritten verse", script: "Guitar on lap, tell the story, play the verse.", caption: "Piesa nouă are un vers pe care l-am rescris de unsprezece ori.", hashtags: [], why: "Stories behind songs do well on Tuesday evenings.", refs: story, status: "posted" },
       { offset: -5, time: "19:00", platforms: ["instagram", "facebook"], format: "concert", title: "Iași concert clip", script: "60s from the crowd, chorus.", caption: "Aseară la Iași. Sala a cântat refrenul mai tare decât mine.", hashtags: [], why: "Concert clips sell the next shows.", refs: ctx.pillarRefs("concert", 1), status: "posted" },
-      { offset: -2, time: "11:00", platforms: ["instagram", "youtube"], format: "guitar_outdoors", title: "Sunday on the hill", script: "Outdoors, full song, wide shot then close.", caption: "Duminică pe deal, o piesă veche.", hashtags: [], why: `Guitar outdoors does ${ctx.x(ctx.multiple("guitar_outdoors"))} your median on Sunday mornings.`, refs: outdoors, status: "missed" },
+      { offset: -2, time: "11:00", platforms: ["instagram", "youtube"], format: "guitar_outdoors", title: "Morning on the hill", script: "Outdoors, full song, wide shot then close.", caption: "Duminică pe deal, o piesă veche.", hashtags: [], why: `Guitar outdoors does ${ctx.x(ctx.multiple("guitar_outdoors"))} your median on Sunday mornings.`, refs: outdoors, status: "missed" },
       {
         offset: 0,
         time: "20:00",
@@ -178,9 +181,10 @@ export const folk: ArtistFixture = {
   ],
   daily: (ctx) => ({
     mascotMessage: {
-      text: `You missed Sunday's post. One guitar video outdoors brings it back: they do ${ctx.x(ctx.multiple("guitar_outdoors"))} your average.`,
+      text: `You missed ${DAY_NAMES[weekdayOf(addDays(ctx.today, -2))]}'s post. One guitar video outdoors brings it back: they do ${ctx.x(ctx.multiple("guitar_outdoors"))} your typical post.`,
       pose: "worried",
       deepLink: `/post/${plannedPostId("folk", -2)}`,
+      dataRefs: ctx.pillarRefs("guitar_outdoors", 0),
     },
     recommendations: [
       {
