@@ -67,11 +67,6 @@ export const trap: ArtistFixture = {
     { platform: "youtube", metric: "subscribers", today: 3_150, dailyGrowth: 0.002 },
     { platform: "tiktok", metric: "views_7d", today: 61_000, dailyGrowth: 0.01 },
   ],
-  homeStats: [
-    { key: "tiktok_followers", label: "TikTok followers", platform: "tiktok", metric: "followers" },
-    { key: "monthly_listeners", label: "Monthly listeners", platform: "spotify", metric: "monthly_listeners" },
-    { key: "tiktok_views_7d", label: "TikTok views, 7 days", platform: "tiktok", metric: "views_7d" },
-  ],
   release: { title: "Beton", type: "single", offset: 21 },
   goal: { title: "Beton → 50K streams in its first month", metric: "spotify:streams", subject: "Beton", target: 50_000, deadlineOffset: 51 },
   answers: (ctx) => ({

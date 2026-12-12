@@ -108,8 +108,6 @@ export type ArtistFixture = {
   /** Post indices that went over the typical range (×2.5). */
   hits: number[];
   metrics: MetricSeriesFixture[];
-  /** The three numbers on Home, in order. */
-  homeStats: { key: string; label: string; platform: Platform; metric: string; subject?: string }[];
   release: { title: string; type: "single" | "ep" | "album"; offset: number };
   goal: { title: string; metric: string; target: number; subject?: string; deadlineOffset: number };
   answers: (ctx: FixtureContext) => OnboardingAnswers;

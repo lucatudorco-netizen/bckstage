@@ -5,6 +5,8 @@ import type { NextConfig } from "next";
 const API_URL = process.env.API_URL ?? "http://localhost:4000";
 
 const nextConfig: NextConfig = {
+  // The shared Zod contracts are TypeScript source in the workspace.
+  transpilePackages: ["@bckstage/core"],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

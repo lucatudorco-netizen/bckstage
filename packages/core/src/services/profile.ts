@@ -1,0 +1,85 @@
+import { desc, eq } from "drizzle-orm";
+import type { AccountsRequest, OnboardingAnswers, PersonaSheet, Profile, ProfilePatch, PublishPlatform } from "../contracts";
+import type { z } from "zod";
+import { config, isLive } from "../config";
+import { db } from "../db/client";
+import { artists, personas, posts, preferences, socialAccounts } from "../db/schema";
+import { stepsFor } from "../jobs/definitions";
+import { getArtist, latestPersona } from "./artist";
+import { conflict } from "./errors";
+import { startJob } from "./jobs";
+import { toArtistSummary, toSocialAccount } from "./mappers";
+
+export async function getProfile(artistId: string): Promise<Profile> {
+  const [artist, persona, prefs, accounts] = await Promise.all([
+    getArtist(artistId),
+    latestPersona(artistId),
+    db.select().from(preferences).where(eq(preferences.artistId, artistId)).orderBy(desc(preferences.createdAt)),
+    db.select().from(socialAccounts).where(eq(socialAccounts.artistId, artistId)),
+  ]);
+  return {
+    artist: toArtistSummary(artist),
+    persona: persona?.sheet ?? null,
+    personaVersion: persona?.version ?? null,
+    dataGaps: persona?.dataGaps ?? [],
+    preferences: prefs.map((p) => ({ id: p.id, kind: p.kind, value: p.value, learnedFrom: p.learnedFrom, createdAt: p.createdAt.toISOString() })),
+    accounts: accounts.map(toSocialAccount),
+  };
+}
+
+/** The artist edits the rider: saved as a new persona version (history kept). */
+export async function patchProfile(artistId: string, patch: ProfilePatch): Promise<Profile> {
+  const current = await latestPersona(artistId);
+  if (!current) throw conflict("no_persona", "Your rider isn't ready yet. Finish the analysis first.");
+  const sheet: PersonaSheet = { ...current.sheet, ...patch.persona };
+  await db.insert(personas).values({ artistId, version: current.version + 1, sheet, dataGaps: sheet.dataGaps });
+  return getProfile(artistId);
+}
+
+/** Zernio connect link (B6). In demo mode it just comes back to our own connect screen. */
+export async function connectUrl(platform: PublishPlatform) {
+  if (isLive("zernio")) {
+    throw conflict("not_implemented", "Real account connection arrives with B6. Use the demo for now.");
+  }
+  return { url: `${config.appUrl}/onboarding/connect?connected=${platform}&demo=1` };
+}
+
+export async function saveAccounts(artistId: string, body: z.infer<typeof AccountsRequest>) {
+  const artist = await getArtist(artistId);
+  const handles = { ...artist.handles };
+  for (const acc of body.accounts) {
+    if (acc.handle) handles[acc.platform] = acc.handle.replace(/^@/, "");
+    await db
+      .insert(socialAccounts)
+      .values({
+        artistId,
+        platform: acc.platform,
+        handle: acc.handle,
+        connection: acc.connection,
+        status: acc.connection === "provider" ? "pending" : "connected",
+      })
+      .onConflictDoUpdate({
+        target: [socialAccounts.artistId, socialAccounts.platform],
+        set: { handle: acc.handle, connection: acc.connection },
+      });
+  }
+  const spotifyId = body.spotifyArtistUrl?.match(/artist\/([A-Za-z0-9]+)/)?.[1] ?? artist.spotifyArtistId;
+  await db.update(artists).set({ handles, spotifyArtistId: spotifyId }).where(eq(artists.id, artistId));
+  const rows = await db.select().from(socialAccounts).where(eq(socialAccounts.artistId, artistId));
+  return rows.map(toSocialAccount);
+}
+
+export async function startAnalysis(artistId: string) {
+  const postRows = await db.select({ id: posts.id }).from(posts).where(eq(posts.artistId, artistId));
+  const jobId = await startJob({
+    type: "persona.build",
+    steps: stepsFor("persona.build", { postCount: postRows.length || undefined }),
+    artistId,
+  });
+  return { jobId };
+}
+
+export async function saveAnswers(artistId: string, answers: OnboardingAnswers) {
+  await db.update(artists).set({ onboardingAnswers: answers }).where(eq(artists.id, artistId));
+  return { ok: true as const };
+}

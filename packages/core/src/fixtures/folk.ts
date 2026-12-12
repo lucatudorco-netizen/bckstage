@@ -91,11 +91,6 @@ export const folk: ArtistFixture = {
     { platform: "tiktok", metric: "followers", today: 2_100, dailyGrowth: 0.001 },
     { platform: "facebook", metric: "followers", today: 5_400, dailyGrowth: 0.001 },
   ],
-  homeStats: [
-    { key: "instagram_followers", label: "Instagram followers", platform: "instagram", metric: "followers" },
-    { key: "monthly_listeners", label: "Monthly listeners", platform: "spotify", metric: "monthly_listeners" },
-    { key: "youtube_subscribers", label: "YouTube subscribers", platform: "youtube", metric: "subscribers" },
-  ],
   release: { title: "Pe drum", type: "single", offset: -360 },
   goal: { title: "Instagram → 25K followers before the spring tour", metric: "instagram:followers", target: 25_000, deadlineOffset: 60 },
   answers: () => ({

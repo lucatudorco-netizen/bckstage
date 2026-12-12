@@ -94,11 +94,6 @@ export const pop: ArtistFixture = {
     { platform: "instagram", metric: "followers", today: 41_300, dailyGrowth: 0.003 },
     { platform: "youtube", metric: "subscribers", today: 12_100, dailyGrowth: 0.002 },
   ],
-  homeStats: [
-    { key: "neon_streams", label: "Neon streams", platform: "spotify", metric: "streams", subject: "Neon" },
-    { key: "monthly_listeners", label: "Monthly listeners", platform: "spotify", metric: "monthly_listeners" },
-    { key: "tiktok_followers", label: "TikTok followers", platform: "tiktok", metric: "followers" },
-  ],
   release: { title: "Neon", type: "single", offset: -10 },
   goal: { title: "Neon → 100K streams", metric: "spotify:streams", subject: "Neon", target: 100_000, deadlineOffset: 20 },
   answers: () => ({

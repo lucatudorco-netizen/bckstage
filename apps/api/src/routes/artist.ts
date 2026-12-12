@@ -1,0 +1,79 @@
+import { Hono } from "hono";
+import {
+  AccountsRequest,
+  AccountsResponse,
+  Analytics,
+  CalendarQuery,
+  CalendarResponse,
+  ConnectUrlQuery,
+  ConnectUrlResponse,
+  CreateTimelineRequest,
+  CreateTimelineResponse,
+  DecisionRequest,
+  Home,
+  JobAccepted,
+  Ok,
+  OnboardingAnswers,
+  PlannedPost,
+  PlannedPostPatch,
+  Profile,
+  ProfilePatch,
+  RescheduleRequest,
+  Timeline,
+  TimelineAnswersRequest,
+} from "@bckstage/core/contracts";
+import * as svc from "@bckstage/core/services";
+import type { Context } from "hono";
+import type { AppEnv } from "../env";
+import { reply, validate } from "../lib/http";
+
+const artistOf = (c: Context<AppEnv>) => svc.requireArtist(c.get("viewer"));
+
+/** Everything the artist app reads and writes (plan/08). */
+export const artist = new Hono<AppEnv>()
+  // ---- Onboarding and profile
+  .get("/onboarding/connect-url", validate("query", ConnectUrlQuery), async (c) => {
+    artistOf(c);
+    return reply(c, ConnectUrlResponse, await svc.connectUrl(c.req.valid("query").platform));
+  })
+  .post("/onboarding/accounts", validate("json", AccountsRequest), async (c) =>
+    reply(c, AccountsResponse, await svc.saveAccounts(artistOf(c), c.req.valid("json"))),
+  )
+  .post("/onboarding/analyze", async (c) => reply(c, JobAccepted, await svc.startAnalysis(artistOf(c)), 202))
+  .post("/onboarding/answers", validate("json", OnboardingAnswers), async (c) =>
+    reply(c, Ok, await svc.saveAnswers(artistOf(c), c.req.valid("json"))),
+  )
+  .get("/artist/profile", async (c) => reply(c, Profile, await svc.getProfile(artistOf(c))))
+  .patch("/artist/profile", validate("json", ProfilePatch), async (c) =>
+    reply(c, Profile, await svc.patchProfile(artistOf(c), c.req.valid("json"))),
+  )
+  // ---- Home and calendar
+  .get("/home", async (c) => reply(c, Home, await svc.getHome(artistOf(c))))
+  .get("/calendar", validate("query", CalendarQuery), async (c) => {
+    const { from, to } = c.req.valid("query");
+    return reply(c, CalendarResponse, { items: await svc.getCalendar(artistOf(c), from, to) });
+  })
+  // ---- Planner
+  .post("/timelines", validate("json", CreateTimelineRequest), async (c) =>
+    reply(c, CreateTimelineResponse, await svc.createTimeline(artistOf(c), c.req.valid("json")), 202),
+  )
+  .get("/timelines/:id", async (c) => reply(c, Timeline, await svc.getTimeline(artistOf(c), c.req.param("id"))))
+  .post("/timelines/:id/answers", validate("json", TimelineAnswersRequest), async (c) =>
+    reply(c, JobAccepted, await svc.answerTimeline(artistOf(c), c.req.param("id"), c.req.valid("json").answers), 202),
+  )
+  .post("/timelines/:id/accept-all", async (c) => reply(c, Timeline, await svc.acceptAll(artistOf(c), c.req.param("id"))))
+  // ---- Planned posts (Review + Daily)
+  .get("/planned-posts/:id", async (c) => reply(c, PlannedPost, await svc.getPlannedPost(artistOf(c), c.req.param("id"))))
+  .patch("/planned-posts/:id", validate("json", PlannedPostPatch), async (c) =>
+    reply(c, PlannedPost, await svc.patchPlannedPost(artistOf(c), c.req.param("id"), c.req.valid("json"))),
+  )
+  .post("/planned-posts/:id/decision", validate("json", DecisionRequest), async (c) =>
+    reply(c, PlannedPost, await svc.decide(artistOf(c), c.req.param("id"), c.req.valid("json"))),
+  )
+  .post("/planned-posts/:id/reschedule", validate("json", RescheduleRequest), async (c) =>
+    reply(c, PlannedPost, await svc.reschedule(artistOf(c), c.req.param("id"), c.req.valid("json").date)),
+  )
+  .post("/planned-posts/:id/caption", async (c) => reply(c, JobAccepted, await svc.startCaption(artistOf(c), c.req.param("id")), 202))
+  .post("/planned-posts/:id/publish", async (c) => reply(c, JobAccepted, await svc.startPublish(artistOf(c), c.req.param("id")), 202))
+  // ---- Analytics
+  .get("/analytics", async (c) => reply(c, Analytics, await svc.getAnalytics(artistOf(c))));
