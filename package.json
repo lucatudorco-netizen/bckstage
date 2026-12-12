@@ -2,6 +2,9 @@
   "name": "bckstage",
   "private": true,
   "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "dev": "concurrently -n web,api,worker -c magenta,green,cyan \"pnpm --filter @bckstage/web dev\" \"pnpm --filter @bckstage/api dev\" \"pnpm --filter @bckstage/worker dev\"",
     "build": "pnpm -r build",
