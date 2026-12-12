@@ -1,0 +1,29 @@
+node_modules/
+.next/
+dist/
+build/
+out/
+coverage/
+*.tsbuildinfo
+.turbo/
+
+# env & secrets
+.env
+.env.*
+!.env.example
+
+# local data, uploads, generated media
+.data/
+uploads/
+*.mp4
+*.mov
+!packages/core/src/fixtures/**/*.mp4
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Claude Code local settings
+.claude/settings.local.json
