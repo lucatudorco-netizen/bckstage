@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import {
+  AnswersResponse,
   PublishRequestBody,
   ShowList,
   ShowRequest,
@@ -50,7 +51,7 @@ export const artist = new Hono<AppEnv>()
   )
   .post("/onboarding/analyze", async (c) => reply(c, JobAccepted, await svc.startAnalysis(artistOf(c)), 202))
   .post("/onboarding/answers", validate("json", OnboardingAnswers), async (c) =>
-    reply(c, Ok, await svc.saveAnswers(artistOf(c), c.req.valid("json"))),
+    reply(c, AnswersResponse, await svc.saveAnswers(artistOf(c), c.req.valid("json"))),
   )
   .get("/artist/profile", async (c) => reply(c, Profile, await svc.getProfile(artistOf(c))))
   .patch("/artist/profile", validate("json", ProfilePatch), async (c) =>
@@ -79,6 +80,7 @@ export const artist = new Hono<AppEnv>()
   .post("/planned-posts/:id/decision", validate("json", DecisionRequest), async (c) =>
     reply(c, PlannedPost, await svc.decide(artistOf(c), c.req.param("id"), c.req.valid("json"))),
   )
+  .post("/planned-posts/:id/undo", async (c) => reply(c, PlannedPost, await svc.undoDecision(artistOf(c), c.req.param("id"))))
   .post("/planned-posts/:id/reschedule", validate("json", RescheduleRequest), async (c) =>
     reply(c, PlannedPost, await svc.reschedule(artistOf(c), c.req.param("id"), c.req.valid("json").date)),
   )

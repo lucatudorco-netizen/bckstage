@@ -8,6 +8,29 @@ import { getArtist, getPlannedPost, getPlannedPostRow } from "./artist";
 import { badRequest, conflict } from "./errors";
 import { startJob } from "./jobs";
 
+/** "live_crew" → "Live crew": the format as the artist (and the agents) read it. */
+const formatName = (format: string) => {
+  const s = format.replace(/[_-]+/g, " ").trim();
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
+
+/** POST /api/planned-posts/:id/undo: back to Review (pending_artist), and forget what this reject taught. */
+export async function undoDecision(artistId: string, id: string): Promise<PlannedPost> {
+  const row = await getPlannedPostRow(artistId, id);
+  if (!["approved", "rejected"].includes(row.status)) throw conflict("bad_status", "This post can't be undone any more.");
+  await db
+    .update(plannedPosts)
+    .set({ status: "pending_artist", rejectReason: null, approvedAt: null, approvedBy: null })
+    .where(eq(plannedPosts.id, row.id));
+  if (row.status !== "rejected") return getPlannedPost(artistId, id);
+  await db.delete(preferences).where(and(eq(preferences.artistId, artistId), eq(preferences.sourcePlannedPostId, row.id), eq(preferences.kind, "note")));
+  const value = row.format ? formatName(row.format) : row.title;
+  const [counter] = await db.select().from(preferences).where(and(eq(preferences.artistId, artistId), eq(preferences.kind, "rejected_format"), eq(preferences.value, value)));
+  if (counter && counter.learnedFrom > 1) await db.update(preferences).set({ learnedFrom: counter.learnedFrom - 1 }).where(eq(preferences.id, counter.id));
+  else if (counter) await db.delete(preferences).where(eq(preferences.id, counter.id));
+  return getPlannedPost(artistId, id);
+}
+
 /** Artist decision in Review. Reject is learned as a preference (principle 7). */
 export async function decide(artistId: string, id: string, body: DecisionRequest): Promise<PlannedPost> {
   const row = await getPlannedPostRow(artistId, id);
@@ -18,7 +41,11 @@ export async function decide(artistId: string, id: string, body: DecisionRequest
   } else {
     const reason = body.reason?.trim() || "Not for me";
     await db.update(plannedPosts).set({ status: "rejected", rejectReason: reason }).where(eq(plannedPosts.id, id));
-    const value = row.format || row.title;
+    // The artist's own words are kept too: the agents read notes next to rejected formats.
+    if (body.reason?.trim()) {
+      await db.insert(preferences).values({ artistId, kind: "note", value: `Rejected “${row.title}”: ${reason}`, sourcePlannedPostId: id });
+    }
+    const value = row.format ? formatName(row.format) : row.title;
     const [existing] = await db
       .select()
       .from(preferences)

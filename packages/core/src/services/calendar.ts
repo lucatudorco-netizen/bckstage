@@ -28,8 +28,15 @@ export async function reschedule(artistId: string, id: string, date: string): Pr
   const artist = await getArtist(artistId);
   if (row.kind !== "content") throw conflict("not_movable", "Only posts can be moved.");
   if (["posted", "publishing"].includes(row.status)) throw conflict("already_posted", "This post already went out.");
-  if (date < todayIn(artist.timezone)) throw badRequest("past_date", "Pick today or a later day.");
-  const status = row.status === "missed" || row.status === "approved" ? "approved" : row.status;
-  await db.update(plannedPosts).set({ date, status }).where(eq(plannedPosts.id, id));
+  const today = todayIn(artist.timezone);
+  // Undo: moving back to the day it had before the last move is allowed even if that day has passed.
+  const isUndo = row.rescheduledFrom !== null && date === row.rescheduledFrom;
+  if (date < today && !isUndo) throw badRequest("past_date", "Pick today or a later day.");
+  const movable = row.status === "missed" || row.status === "approved";
+  const status = movable ? (date < today ? "missed" : "approved") : row.status;
+  await db
+    .update(plannedPosts)
+    .set({ date, status, rescheduledFrom: isUndo ? null : row.date })
+    .where(eq(plannedPosts.id, id));
   return getPlannedPost(artistId, id);
 }

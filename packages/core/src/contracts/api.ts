@@ -463,6 +463,23 @@ export const TimelineAnswersRequest = z.object({
   answers: z.array(z.object({ questionId: z.string(), answer: z.string() })).min(1),
 });
 
+/** GET /api/releases: the artist's releases, newest first (additive). */
+export const ReleaseItem = z.object({
+  id: z.string(),
+  title: z.string(),
+  type: z.enum(["single", "ep", "album"]),
+  releaseDate: IsoDate,
+  status: z.enum(["planned", "released"]),
+  coverMediaId: z.string().nullable(),
+});
+export type ReleaseItem = z.infer<typeof ReleaseItem>;
+export const ReleasesResponse = z.object({ items: z.array(ReleaseItem) });
+export type ReleasesResponse = z.infer<typeof ReleasesResponse>;
+
+/** POST /api/onboarding/answers: `jobId` when the rider is being rewritten with the answers (additive). */
+export const AnswersResponse = z.object({ ok: z.literal(true), jobId: z.string().optional() });
+export type AnswersResponse = z.infer<typeof AnswersResponse>;
+
 export const DecisionRequest = z.object({
   decision: z.enum(["approve", "reject"]),
   /** Required in the UI for reject: quick chips ("not my style") and/or free text. */

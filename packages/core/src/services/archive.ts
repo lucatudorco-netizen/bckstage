@@ -3,9 +3,9 @@
  * clips cut from them. Import and generation run in the worker.
  */
 import { and, desc, eq, inArray } from "drizzle-orm";
-import type { ArchiveItem, RefreshRequest } from "../contracts";
+import type { ArchiveItem, RefreshRequest, ReleasesResponse } from "../contracts";
 import { db } from "../db/client";
-import { archiveItems, jobs } from "../db/schema";
+import { archiveItems, jobs, releases } from "../db/schema";
 import { stepsFor } from "../jobs/definitions";
 import { badRequest, conflict } from "./errors";
 import { startJob } from "./jobs";
@@ -58,4 +58,10 @@ export async function startRefresh(artistId: string, body: RefreshRequest) {
       artistId,
     }),
   };
+}
+
+/** GET /api/releases: lets Tools pick a release for a cover without digging in dataRefs. */
+export async function listReleases(artistId: string): Promise<ReleasesResponse> {
+  const rows = await db.select().from(releases).where(eq(releases.artistId, artistId)).orderBy(desc(releases.releaseDate));
+  return { items: rows.map((r) => ({ id: r.id, title: r.title, type: r.type, releaseDate: r.releaseDate, status: r.status, coverMediaId: r.coverMediaId })) };
 }
