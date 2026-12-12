@@ -74,7 +74,7 @@ export function personaFromStats(stats: ArtistStats): PersonaDraft {
 
   return {
     who: [
-      `${a.name} is a ${a.genre.toLowerCase()} artist${a.city ? ` from ${a.city}` : ""}.`,
+      `${a.name} is ${a.genre.trim() ? `a ${a.genre.trim().toLowerCase()}` : "an"} artist${a.city ? ` from ${a.city}` : ""}.`,
       formatsText.length ? `Most posts are ${formatsText.join(", ")}.` : "We don't have enough posts to see a pattern yet.",
       best ? `${formatName(best.format)} does best: ${times(best.medianMultiple)} the median views.` : "",
     ]

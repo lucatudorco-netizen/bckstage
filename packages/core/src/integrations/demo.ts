@@ -178,10 +178,17 @@ export class DemoPostingProvider implements PostingProvider {
     let handles: Partial<Record<Platform, string>> = d ? handlesOf(d) : {};
     if (!d) {
       try {
-        // Real (non-demo) artist in demo mode: read the handles they entered.
-        const [{ db }, { artists }, { eq }] = await Promise.all([import("../db/client"), import("../db/schema"), import("drizzle-orm")]);
-        const [row] = await db.select({ handles: artists.handles }).from(artists).where(eq(artists.id, ref));
-        handles = row?.handles ?? {};
+        // Real (non-demo) artist in demo mode: only the platforms that went through the
+        // connect link count as connected (a typed handle is not a connection).
+        const [{ db }, { socialAccounts }, { and, eq }] = await Promise.all([import("../db/client"), import("../db/schema"), import("drizzle-orm")]);
+        const rows = await db
+          .select({ platform: socialAccounts.platform, handle: socialAccounts.handle })
+          .from(socialAccounts)
+          .where(and(eq(socialAccounts.artistId, ref), eq(socialAccounts.connection, "provider")));
+        const owner = ref;
+        return rows
+          .filter((r) => (PUBLISH_PLATFORMS as readonly string[]).includes(r.platform))
+          .map((r) => ({ platform: r.platform as PublishPlatform, accountId: `demo-${owner}-${r.platform}`, username: r.handle, active: true }));
       } catch {
         handles = {};
       }

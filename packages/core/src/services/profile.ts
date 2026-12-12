@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type { AccountsRequest, OnboardingAnswers, PersonaSheet, Profile, ProfilePatch, PublishPlatform } from "../contracts";
 import type { z } from "zod";
-import { config } from "../config";
+import { config, isLive } from "../config";
 import { getPostingProvider } from "../integrations";
 import { db } from "../db/client";
 import { artists, jobs, personas, posts, preferences, socialAccounts } from "../db/schema";
@@ -10,6 +10,14 @@ import { getArtist, latestPersona } from "./artist";
 import { conflict } from "./errors";
 import { startJob } from "./jobs";
 import { toArtistSummary, toSocialAccount } from "./mappers";
+
+/** A new account has everything missing: say so instead of "nothing missing". */
+function gapsBeforeRider(hasAccounts: boolean): Profile["dataGaps"] {
+  const gaps: Profile["dataGaps"] = [];
+  if (!hasAccounts) gaps.push({ what: "Your social accounts", impact: "We can't read what you post yet", fix: "Connect TikTok, Instagram or YouTube" });
+  gaps.push({ what: "Your rider", impact: "We haven't read your posts yet, so we can't plan for you", fix: "Finish onboarding and we'll write it from your posts" });
+  return gaps;
+}
 
 export async function getProfile(artistId: string): Promise<Profile> {
   const [artist, persona, prefs, accounts] = await Promise.all([
@@ -22,7 +30,7 @@ export async function getProfile(artistId: string): Promise<Profile> {
     artist: toArtistSummary(artist),
     persona: persona?.sheet ?? null,
     personaVersion: persona?.version ?? null,
-    dataGaps: persona?.dataGaps ?? [],
+    dataGaps: persona?.dataGaps ?? gapsBeforeRider(accounts.length > 0),
     preferences: prefs.map((p) => ({ id: p.id, kind: p.kind, value: p.value, learnedFrom: p.learnedFrom, createdAt: p.createdAt.toISOString() })),
     accounts: accounts.map(toSocialAccount),
   };
@@ -44,7 +52,15 @@ export async function connectUrl(artistId: string, platform: PublishPlatform) {
   const provider = getPostingProvider();
   const profileId = await ensureProviderProfile(artistId, artist.name, artist.providerProfileId);
   const redirect = `${config.appUrl}/onboarding/connect?connected=${platform}`;
-  return { url: await provider.connectUrl(profileId, platform, redirect) };
+  const url = await provider.connectUrl(profileId, platform, redirect);
+  // Demo provider: remember which platform went through the connect link, so sync marks only that one.
+  if (!isLive("zernio")) {
+    await db
+      .insert(socialAccounts)
+      .values({ artistId, platform, handle: artist.handles[platform] ?? null, connection: "provider", status: "pending" })
+      .onConflictDoUpdate({ target: [socialAccounts.artistId, socialAccounts.platform], set: { connection: "provider", status: "pending" } });
+  }
+  return { url };
 }
 
 async function ensureProviderProfile(artistId: string, name: string, current: string | null) {
@@ -128,8 +144,10 @@ export async function saveAnswers(artistId: string, answers: OnboardingAnswers) 
     .from(jobs)
     .where(and(eq(jobs.artistId, artistId), eq(jobs.type, "persona.build"), inArray(jobs.status, ["queued", "running"])))
     .limit(1);
-  if (persona && !running) {
-    await startJob({ type: "persona.build", steps: stepsFor("persona.build"), input: { mode: "finalize" }, artistId });
+  if (running) return { ok: true as const, jobId: running.id };
+  if (persona) {
+    const jobId = await startJob({ type: "persona.build", steps: stepsFor("persona.build"), input: { mode: "finalize" }, artistId });
+    return { ok: true as const, jobId };
   }
   return { ok: true as const };
 }

@@ -1,6 +1,8 @@
 /** Builds the numbers agents receive (computed in code, never by the LLM). */
 import { and, desc, eq, gte } from "drizzle-orm";
 import type { ArtistStats } from "../agents/types";
+import type { Platform } from "../contracts";
+import { platformName } from "../services/metrics";
 import { db } from "../db/client";
 import { artists, metricSnapshots, posts, socialAccounts } from "../db/schema";
 import { bestSlots, multiplesVsMedian, postsPerWeek, statsByFormat } from "../rules/stats";
@@ -44,10 +46,10 @@ export async function buildArtistStats(artistId: string, days = 90): Promise<Art
 
   const platformsWithPosts = new Set(rows.map((r) => r.platform));
   const missing = [
-    ...accounts.filter((a) => a.platform !== "spotify" && !platformsWithPosts.has(a.platform)).map((a) => `${a.platform} posts`),
+    ...accounts.filter((a) => a.platform !== "spotify" && !platformsWithPosts.has(a.platform)).map((a) => `${platformName(a.platform as Platform)} posts`),
     ...KNOWN_GAPS.filter((g) => accounts.some((a) => a.platform === g.platform)).map((g) => g.what),
   ];
-  if (!rows.length) missing.unshift("Any posts at all");
+  if (!rows.length) missing.unshift("Your posts");
 
   return {
     artist: { id: artist.id, name: artist.name, genre: artist.genre, city: artist.city, isDemo: artist.isDemo, demoKey: artist.demoKey },
@@ -63,6 +65,8 @@ export async function buildArtistStats(artistId: string, days = 90): Promise<Art
       shares: p.shares,
       sound: p.sound,
       multiple: multiples.has(p.id) ? Number(multiples.get(p.id)!.toFixed(2)) : null,
+      source: p.source,
+      capturedAt: p.capturedAt.toISOString(),
     })),
     formats: statsByFormat(forStats),
     postsPerWeek: Number(postsPerWeek(forStats).toFixed(2)),
