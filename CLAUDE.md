@@ -24,6 +24,10 @@ The plan docs are in Romanian; code, comments, commit messages and the UI are in
 5. **The app must run end-to-end with zero API keys** through the `demo` implementation of every integration. Real keys only swap implementations.
 6. **Secrets live only in `.env`** (gitignored). Never commit, log or print them. Never ask for keys in chat.
 
+## Current split (from 12 Dec evening until the submission)
+
+**Dennis owns the live version alone** (all app screens, backend, integrations, bug fixes, deploys). **Track A works only on the guided demo mode** (`apps/web/app/demo/**`, `apps/web/components/demo/**`) and the pitch (`plan/17`, `plan/18`). Track A doesn't change app screens, backend or integrations; it asks Dennis instead. See `plan/19-decizie-demo-vs-live.md`. This overrides the ownership table below until the submission.
+
 ## Ownership (avoid conflicts)
 
 - **Track A (UI):** all of `apps/web/**`. It is a pure frontend with no server code.
