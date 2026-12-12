@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { Pause, Play } from "lucide-react";
 import type { Media } from "@bckstage/core/contracts";
 import { Button, ButtonLink, Chip, EmptyState, ErrorState, NavBar, Screen, Skeleton, buttonClass } from "@/components/app";
@@ -13,7 +14,7 @@ import { TrimTrack } from "@/components/tools/editor/TrimTrack";
 import { useVideoPlayback, type Range, type VideoMeta } from "@/components/tools/editor/useVideoPlayback";
 import { clock, isVideo, resultMediaIds, safeReturn, withParams } from "@/components/tools/lib";
 import { api } from "@/lib/api-client";
-import { useEdit, useJob, useMedia } from "@/lib/queries";
+import { keys, useEdit, useJob, useMedia } from "@/lib/queries";
 
 type Mode = "trim" | "crop" | "text";
 const MODES: { value: Mode; label: string }[] = [
@@ -69,7 +70,8 @@ function Editor({ item, back }: { item: Media; back: string }) {
   const router = useRouter();
   const params = useSearchParams();
   const returnTo = safeReturn(params.get("return"));
-  const plannedPostId = params.get("post") ?? undefined;
+  // Coming from a post: the export replaces that post's video. `?post=` wins; `?return=/post/<id>` is the fallback.
+  const plannedPostId = params.get("post") ?? returnTo?.match(/^\/post\/([^/?#]+)/)?.[1] ?? undefined;
   const jobId = params.get("job");
 
   const [mode, setMode] = useState<Mode>("trim");
@@ -90,9 +92,14 @@ function Editor({ item, back }: { item: Media; back: string }) {
   const job = useJob(jobId);
   const status = job.data?.status;
 
+  const qc = useQueryClient();
   useEffect(() => {
-    if (status === "done" && returnTo) router.push(returnTo);
-  }, [status, returnTo, router]);
+    if (status !== "done") return;
+    // The post and the library changed on the server; don't show cached copies.
+    void qc.invalidateQueries({ queryKey: ["media"] });
+    if (plannedPostId) void Promise.all([qc.invalidateQueries({ queryKey: keys.plannedPost(plannedPostId) }), qc.invalidateQueries({ queryKey: keys.home })]);
+    if (returnTo) router.push(returnTo);
+  }, [status, returnTo, router, qc, plannedPostId]);
 
   const exportVideo = () => {
     if (!range) return;

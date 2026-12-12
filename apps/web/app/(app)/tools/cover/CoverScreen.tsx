@@ -148,7 +148,7 @@ function CoverResults({ ids, picked, onPick, onEdit }: { ids: string[]; picked: 
                 aria-pressed={on}
                 aria-label={`Cover ${i + 1}, AI-generated`}
                 onClick={() => onPick(id)}
-                className={cn("relative block aspect-square w-full overflow-hidden rounded-inner bg-card transition-transform active:scale-[0.97]", on && "ring-2 ring-fg ring-offset-2 ring-offset-bg")}
+                className={cn("relative block aspect-square w-full overflow-hidden rounded-inner bg-card transition-transform active:scale-[0.97]", on && "after:absolute after:inset-0 after:rounded-inner after:border-[3px] after:border-fg")}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={api.mediaUrl(id)} alt="" className="size-full object-cover" />

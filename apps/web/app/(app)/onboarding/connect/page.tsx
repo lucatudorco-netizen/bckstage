@@ -8,9 +8,8 @@ import { AccountRow, PillButton, StatusLabel } from "@/components/onboarding/Acc
 import { FormMessage } from "@/components/onboarding/Field";
 import { InputSheet } from "@/components/onboarding/InputSheet";
 import { connectCopy as copy, socialPlatforms } from "@/components/onboarding/copy";
-import { useAnalyze, useSaveAccounts } from "@/components/onboarding/hooks";
 import { api, ApiError } from "@/lib/api-client";
-import { useProfile } from "@/lib/queries";
+import { useAnalyze, useProfile, useSaveAccounts, useSyncAccounts } from "@/lib/queries";
 
 type SheetTarget = PublishPlatform | "spotify" | null;
 
@@ -24,6 +23,7 @@ function Connect() {
   const toast = useToast();
   const profile = useProfile();
   const save = useSaveAccounts();
+  const sync = useSyncAccounts();
   const analyze = useAnalyze();
   const [sheet, setSheet] = useState<SheetTarget>(null);
   const [connecting, setConnecting] = useState<PublishPlatform | null>(null);
@@ -32,12 +32,19 @@ function Connect() {
   const accounts = profile.data?.accounts ?? [];
   const accountFor = (p: string): SocialAccount | undefined => accounts.find((a) => a.platform === p);
 
-  useProviderReturn(params.get("connected"), Boolean(profile.data || profile.isError), accountFor, (platform, handle) =>
-    save.mutateAsync({ accounts: [{ platform, handle, connection: "provider" }] }).then(
-      () => toast({ text: copy.connectedToast(labelOf(platform)) }),
-      (e: Error) => setConnectError(e.message),
-    ).finally(() => router.replace("/onboarding/connect")),
-  );
+  // Ask the provider what it connected. If it doesn't list the platform yet, keep it as pending.
+  useProviderReturn(params.get("connected"), Boolean(profile.data || profile.isError), accountFor, async (platform, handle) => {
+    try {
+      const synced = await sync.mutateAsync();
+      const confirmed = synced.some((a) => a.platform === platform && a.connection === "provider" && a.status === "connected");
+      if (!confirmed) await save.mutateAsync({ accounts: [{ platform, handle, connection: "provider" }] });
+      toast({ text: confirmed ? copy.connectedToast(labelOf(platform)) : copy.pendingToast(labelOf(platform)) });
+    } catch (e) {
+      setConnectError(e instanceof Error ? e.message : "That didn't work. Try again.");
+    } finally {
+      router.replace("/onboarding/connect");
+    }
+  });
 
   async function connect(platform: PublishPlatform) {
     setConnecting(platform);

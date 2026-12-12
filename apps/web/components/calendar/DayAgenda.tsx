@@ -2,12 +2,10 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import type { CalendarItem } from "@bckstage/core/contracts";
-import { Pill, useToast } from "@/components/app";
+import { Pill } from "@/components/app";
 import { cn } from "@/lib/utils";
-import { ApiError } from "@/lib/api-client";
-import { platforms, shortDate } from "@/lib/format";
-import { usePlannedPost, useReschedule } from "@/lib/queries";
-import { addDays, todayIso } from "./dates";
+import { platforms } from "@/lib/format";
+import { usePlannedPost } from "@/lib/queries";
 import { Marker, markerOf } from "./markers";
 
 /** All-day items (deadlines, moments) first, then by time. */
@@ -15,17 +13,18 @@ export function sortItems(items: CalendarItem[]): CalendarItem[] {
   return [...items].sort((a, b) => (a.time ?? "").localeCompare(b.time ?? ""));
 }
 
-export function DayAgenda({ items }: { items: CalendarItem[] }) {
+/** `onMove` offers "Move to tomorrow" on missed posts (the calendar owns the undo window). */
+export function DayAgenda({ items, onMove }: { items: CalendarItem[]; onMove?: (plannedPostId: string) => void }) {
   return (
     <ul className="overflow-hidden rounded-card bg-card [&>*+*]:border-t [&>*+*]:border-raised">
       {sortItems(items).map((item) => (
-        <AgendaRow key={item.id} item={item} />
+        <AgendaRow key={item.id} item={item} onMove={onMove} />
       ))}
     </ul>
   );
 }
 
-function AgendaRow({ item }: { item: CalendarItem }) {
+function AgendaRow({ item, onMove }: { item: CalendarItem; onMove?: (plannedPostId: string) => void }) {
   const kind = markerOf(item);
   const href = item.plannedPostId ? `/post/${item.plannedPostId}` : null;
   const body = (
@@ -43,6 +42,7 @@ function AgendaRow({ item }: { item: CalendarItem }) {
     </>
   );
   const rowClass = "flex w-full items-start gap-3 px-4 py-3.5 text-left";
+  const plannedPostId = item.plannedPostId;
   return (
     <li>
       {href ? (
@@ -52,7 +52,17 @@ function AgendaRow({ item }: { item: CalendarItem }) {
       ) : (
         <div className={rowClass}>{body}</div>
       )}
-      {kind === "missed" && item.plannedPostId ? <MoveToTomorrow id={item.plannedPostId} originalDate={item.date} /> : null}
+      {kind === "missed" && plannedPostId && onMove ? (
+        <div className="px-4 pb-3.5 pl-[76px]">
+          <button
+            type="button"
+            onClick={() => onMove(plannedPostId)}
+            className="h-11 rounded-full bg-raised px-4 text-subhead font-semibold transition-transform active:scale-[0.96]"
+          >
+            Move to tomorrow
+          </button>
+        </div>
+      ) : null}
     </li>
   );
 }
@@ -87,36 +97,4 @@ function KindLabel({ item }: { item: CalendarItem }) {
   const word = item.status ? STATUS_WORD[item.status] : null;
   if (!word) return null;
   return <span className={cn("text-footnote", item.status === "missed" ? "text-bad" : "text-dim")}>{word}</span>;
-}
-
-function MoveToTomorrow({ id, originalDate }: { id: string; originalDate: string }) {
-  const toast = useToast();
-  const reschedule = useReschedule();
-  const tomorrow = addDays(todayIso(), 1);
-
-  const move = () =>
-    reschedule.mutate(
-      { id, date: tomorrow },
-      {
-        onSuccess: () =>
-          toast({
-            text: `Moved to tomorrow, ${shortDate(tomorrow)}`,
-            action: { label: "Undo", onClick: () => reschedule.mutate({ id, date: originalDate }) },
-          }),
-        onError: (e) => toast({ text: e instanceof ApiError ? e.message : "Couldn't move this post. Try again." }),
-      },
-    );
-
-  return (
-    <div className="px-4 pb-3.5 pl-[76px]">
-      <button
-        type="button"
-        onClick={move}
-        disabled={reschedule.isPending}
-        className="h-11 rounded-full bg-raised px-4 text-subhead font-semibold transition-transform active:scale-[0.96] disabled:opacity-50"
-      >
-        {reschedule.isPending ? "Moving…" : "Move to tomorrow"}
-      </button>
-    </div>
-  );
 }

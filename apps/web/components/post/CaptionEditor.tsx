@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Check, PenLine } from "lucide-react";
 import type { PlannedPost } from "@bckstage/core/contracts";
@@ -27,13 +27,20 @@ export function CaptionEditor({ post, locked, hasMedia }: { post: PlannedPost; l
   const [tags, setTags] = useState(post.hashtags.join(" "));
   const [dirty, setDirty] = useState(false);
   const [saved, setSaved] = useState(false);
+  // Bumped on every keystroke: a save that lands after more typing must not mark the fields clean.
+  const editRev = useRef(0);
 
-  // Fresh server text (after a caption job or a save elsewhere) replaces the field unless the artist is mid-edit.
-  useEffect(() => {
-    if (dirty) return;
-    setText(post.caption);
-    setTags(post.hashtags.join(" "));
-  }, [post.caption, post.hashtags, dirty]);
+  // Fresh server text (after a caption job or a save elsewhere) replaces the fields unless the artist is mid-edit.
+  // Only when the server values change: re-syncing on a `dirty` flip would paste stale props over new typing.
+  const serverText = `${post.caption}\u0000${post.hashtags.join(" ")}`;
+  const [syncedText, setSyncedText] = useState(serverText);
+  if (serverText !== syncedText) {
+    setSyncedText(serverText);
+    if (!dirty) {
+      setText(post.caption);
+      setTags(post.hashtags.join(" "));
+    }
+  }
 
   const jobStatus = job.data?.status;
   useEffect(() => {
@@ -43,15 +50,21 @@ export function CaptionEditor({ post, locked, hasMedia }: { post: PlannedPost; l
     }
   }, [jobStatus, post.id, qc]);
 
+  const writing = caption.isPending || jobStatus === "queued" || jobStatus === "running";
+  // While the manager writes, the job's text replaces the fields when it lands: lock them so no edit gets lost.
+  const readOnly = locked || writing;
+
   const save = () => {
+    if (writing) return;
     const hashtags = parseTags(tags);
     const changed = text !== post.caption || hashtags.join(" ") !== post.hashtags.join(" ");
     if (!changed) return setDirty(false);
+    const rev = editRev.current;
     patch.mutate(
       { caption: text, hashtags },
       {
         onSuccess: () => {
-          setDirty(false);
+          if (editRev.current === rev) setDirty(false);
           setSaved(true);
           setTimeout(() => setSaved(false), 2000);
         },
@@ -59,7 +72,6 @@ export function CaptionEditor({ post, locked, hasMedia }: { post: PlannedPost; l
     );
   };
 
-  const writing = caption.isPending || jobStatus === "queued" || jobStatus === "running";
   const write = () =>
     caption.mutate(undefined, {
       onSuccess: ({ jobId: next }) => setJobId(next),
@@ -82,16 +94,18 @@ export function CaptionEditor({ post, locked, hasMedia }: { post: PlannedPost; l
         <textarea
           id="caption"
           value={text}
-          readOnly={locked}
+          readOnly={readOnly}
+          aria-busy={writing || undefined}
           onChange={(e) => {
             setText(e.target.value);
+            editRev.current += 1;
             setDirty(true);
           }}
           onBlur={save}
           rows={3}
           maxLength={2200}
           placeholder={hasMedia ? "Write it yourself, or let your manager write it" : "Add your video and your manager writes this"}
-          className="w-full resize-none bg-transparent px-4 pt-3.5 pb-2 text-body outline-none placeholder:text-dim"
+          className="w-full resize-none bg-transparent px-4 pt-3.5 pb-2 text-body outline-none transition-opacity placeholder:text-dim aria-busy:opacity-50"
         />
         <label className="sr-only" htmlFor="hashtags">
           Hashtags
@@ -99,9 +113,11 @@ export function CaptionEditor({ post, locked, hasMedia }: { post: PlannedPost; l
         <input
           id="hashtags"
           value={tags}
-          readOnly={locked}
+          readOnly={readOnly}
+          aria-busy={writing || undefined}
           onChange={(e) => {
             setTags(e.target.value);
+            editRev.current += 1;
             setDirty(true);
           }}
           onBlur={save}
@@ -109,7 +125,7 @@ export function CaptionEditor({ post, locked, hasMedia }: { post: PlannedPost; l
           autoCorrect="off"
           spellCheck={false}
           placeholder="#hashtags"
-          className="min-h-11 w-full border-t border-raised bg-transparent px-4 text-subhead text-muted outline-none placeholder:text-dim"
+          className="min-h-11 w-full border-t border-raised bg-transparent px-4 text-subhead text-muted outline-none transition-opacity placeholder:text-dim aria-busy:opacity-50"
         />
       </div>
 

@@ -9,6 +9,7 @@ import { addMonths, monthGrid, monthOf, monthTitle, todayIso } from "./dates";
 import { DayAgenda, sortItems } from "./DayAgenda";
 import { MarkerLegend } from "./markers";
 import { MonthGrid } from "./MonthGrid";
+import { useMoveToTomorrow } from "./useMoveToTomorrow";
 import { withoutRetryHint } from "@/components/home/copy";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -22,12 +23,23 @@ export function CalendarView({ initialDate }: { initialDate: string | null }) {
   const from = grid[0];
   const to = grid[grid.length - 1];
   const { data, isPending, isError, error, refetch } = useCalendar(from, to);
+  const { moved, move } = useMoveToTomorrow();
+
+  // A post moved a moment ago shows on its new day right away (the request waits out the undo window).
+  const items = useMemo(
+    () =>
+      (data?.items ?? []).map((item): CalendarItem => {
+        const date = item.plannedPostId ? moved[item.plannedPostId] : undefined;
+        return date ? { ...item, date, kind: "post", status: "approved" } : item;
+      }),
+    [data, moved],
+  );
 
   const itemsByDate = useMemo(() => {
     const map = new Map<string, CalendarItem[]>();
-    for (const item of data?.items ?? []) map.set(item.date, [...(map.get(item.date) ?? []), item]);
+    for (const item of items) map.set(item.date, [...(map.get(item.date) ?? []), item]);
     return map;
-  }, [data]);
+  }, [items]);
 
   const changeMonth = (delta: 1 | -1) => {
     const next = addMonths(month, delta);
@@ -95,13 +107,25 @@ export function CalendarView({ initialDate }: { initialDate: string | null }) {
           }
         />
       ) : (
-        <SelectedDay date={selected} items={itemsByDate.get(selected) ?? []} allItems={data.items} onSelect={select} />
+        <SelectedDay date={selected} items={itemsByDate.get(selected) ?? []} allItems={items} onSelect={select} onMove={move} />
       )}
     </>
   );
 }
 
-function SelectedDay({ date, items, allItems, onSelect }: { date: string; items: CalendarItem[]; allItems: CalendarItem[]; onSelect: (d: string) => void }) {
+function SelectedDay({
+  date,
+  items,
+  allItems,
+  onSelect,
+  onMove,
+}: {
+  date: string;
+  items: CalendarItem[];
+  allItems: CalendarItem[];
+  onSelect: (d: string) => void;
+  onMove: (plannedPostId: string) => void;
+}) {
   const rel = relativeDay(date);
   const heading = rel === "Today" || rel === "Tomorrow" || rel === "Yesterday" ? `${rel}, ${shortDate(date)}` : longDate(date);
   const next = sortItems(allItems.filter((i) => i.date > date)).sort((a, b) => a.date.localeCompare(b.date))[0];
@@ -110,7 +134,7 @@ function SelectedDay({ date, items, allItems, onSelect }: { date: string; items:
     <section aria-label={heading} className="flex flex-col gap-2">
       <h2 className="px-1 text-subhead font-semibold">{heading}</h2>
       {items.length > 0 ? (
-        <DayAgenda items={items} />
+        <DayAgenda items={items} onMove={onMove} />
       ) : (
         <div className="flex flex-col gap-1 rounded-card bg-card px-4 py-4">
           <p className="text-subhead text-muted">Nothing on this day</p>

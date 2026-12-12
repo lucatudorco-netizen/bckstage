@@ -1,5 +1,5 @@
 "use client";
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ButtonLink, EmptyState, ErrorState, LargeTitle, NavBar, Screen, ScreenSkeleton } from "@/components/app";
 import { riderCopy as copy } from "@/components/onboarding/copy";
@@ -11,8 +11,10 @@ import { useProfile } from "@/lib/queries";
  * `?from=profile` opens it from the Profile tab: back to /profile, no onboarding progress, no reveal.
  */
 function Rider() {
-  const fromProfile = useSearchParams().get("from") === "profile";
-  const profile = useProfile();
+  const params = useSearchParams();
+  const fromProfile = params.get("from") === "profile";
+  const updating = useUpdateWindow(params.get("updating") === "1");
+  const profile = useProfile(updating ? UPDATE_POLL_MS : false);
   const persona = profile.data?.persona ?? null;
 
   return (
@@ -39,11 +41,33 @@ function Rider() {
       ) : (
         <div className="flex flex-col gap-6 pb-6">
           <LargeTitle title={copy.title} subtitle={copy.sub} className={fromProfile ? undefined : "animate-in fade-in duration-500 motion-reduce:animate-none"} />
+          {updating ? (
+            <p aria-live="polite" className="-mt-3 text-subhead text-dim">
+              {copy.updating}
+            </p>
+          ) : null}
           <PersonaSheetView profile={profile.data} persona={persona} reveal={!fromProfile} />
         </div>
       )}
     </Screen>
   );
+}
+
+/**
+ * Saving the answers after the analysis finished rewrites the rider in the background
+ * (the API doesn't return that job's id yet), so keep reading it for a short while.
+ */
+const UPDATE_POLL_MS = 1500;
+const UPDATE_WINDOW_MS = 12_000;
+
+function useUpdateWindow(requested: boolean) {
+  const [open, setOpen] = useState(requested);
+  useEffect(() => {
+    if (!requested) return;
+    const t = setTimeout(() => setOpen(false), UPDATE_WINDOW_MS);
+    return () => clearTimeout(t);
+  }, [requested]);
+  return requested && open;
 }
 
 export default function RiderPage() {

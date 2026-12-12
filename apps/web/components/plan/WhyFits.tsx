@@ -1,5 +1,6 @@
 import type { PlannedPost } from "@bckstage/core/contracts";
 import { cn } from "@/lib/utils";
+import { namePlatforms } from "./labels";
 
 /** "Why this fits you": the reason plus the artist's own data it rests on. */
 export function WhyFits({ why, className }: { why: PlannedPost["why"]; className?: string }) {
@@ -12,7 +13,7 @@ export function WhyFits({ why, className }: { why: PlannedPost["why"]; className
         <ul aria-label="Based on" className="flex flex-wrap gap-1.5">
           {why.dataRefs.map((ref) => (
             <li key={`${ref.type}:${ref.id}`} className="rounded-full border border-line px-2.5 py-1 text-caption font-medium text-muted tabular-nums">
-              {ref.label}
+              {namePlatforms(ref.label)}
             </li>
           ))}
         </ul>

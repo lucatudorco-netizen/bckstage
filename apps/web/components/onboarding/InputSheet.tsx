@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button, Sheet } from "@/components/app";
 import { Field, FieldGroup, FormMessage } from "./Field";
 
@@ -20,17 +20,20 @@ type Props = {
 };
 
 /** Bottom sheet with one text field and a save button. The sheet closes only when the save succeeds. */
-export function InputSheet({ open, onClose, title, body, label, initial = "", prefix, placeholder, saveLabel, inputProps, validate, onSave }: Props) {
+export function InputSheet({ open, onClose, title, body, ...form }: Props) {
+  return (
+    <Sheet open={open} onClose={onClose} title={title}>
+      {body ? <p className="-mt-2 text-subhead text-muted">{body}</p> : null}
+      {/* Mounted only while open, so every opening starts from `initial` with no stale error. */}
+      {open ? <InputForm onClose={onClose} {...form} /> : null}
+    </Sheet>
+  );
+}
+
+function InputForm({ onClose, label, initial = "", prefix, placeholder, saveLabel, inputProps, validate, onSave }: Omit<Props, "open" | "title" | "body">) {
   const [value, setValue] = useState(initial);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    if (open) {
-      setValue(initial);
-      setError(null);
-    }
-  }, [open, initial]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -51,35 +54,32 @@ export function InputSheet({ open, onClose, title, body, label, initial = "", pr
   }
 
   return (
-    <Sheet open={open} onClose={onClose} title={title}>
-      {body ? <p className="-mt-2 text-subhead text-muted">{body}</p> : null}
-      <form onSubmit={submit} className="flex flex-col gap-3">
-        <FieldGroup>
-          <Field
-            label={label}
-            prefix={prefix}
-            placeholder={placeholder}
-            value={value}
-            onChange={(e) => {
-              setValue(e.target.value);
-              setError(null);
-            }}
-            autoFocus
-            enterKeyHint="done"
-            className="bg-bg/40"
-            {...inputProps}
-          />
-        </FieldGroup>
-        {error ? <FormMessage>{error}</FormMessage> : null}
-        <div className="flex flex-col gap-1 pt-1">
-          <Button type="submit" disabled={!value.trim() || saving} aria-busy={saving}>
-            {saveLabel}
-          </Button>
-          <Button variant="ghost" onClick={onClose} className="h-11">
-            Cancel
-          </Button>
-        </div>
-      </form>
-    </Sheet>
+    <form onSubmit={submit} noValidate className="flex flex-col gap-3">
+      <FieldGroup>
+        <Field
+          label={label}
+          prefix={prefix}
+          placeholder={placeholder}
+          value={value}
+          onChange={(e) => {
+            setValue(e.target.value);
+            setError(null);
+          }}
+          autoFocus
+          enterKeyHint="done"
+          className="bg-bg/40"
+          {...inputProps}
+        />
+      </FieldGroup>
+      {error ? <FormMessage>{error}</FormMessage> : null}
+      <div className="flex flex-col gap-1 pt-1">
+        <Button type="submit" disabled={!value.trim() || saving} aria-busy={saving}>
+          {saveLabel}
+        </Button>
+        <Button variant="ghost" onClick={onClose} className="h-11">
+          Cancel
+        </Button>
+      </div>
+    </form>
   );
 }

@@ -4,7 +4,8 @@ import { useSearchParams } from "next/navigation";
 import { AuthForm } from "@/components/onboarding/AuthForm";
 
 function LogIn() {
-  return <AuthForm mode="login" invite={useSearchParams().get("invite")} />;
+  const params = useSearchParams();
+  return <AuthForm mode="login" invite={params.get("invite")} next={params.get("next")} />;
 }
 
 /** `/login`: back to Today (or onboarding, or the label roster). */

@@ -18,10 +18,12 @@ import { CaptionEditor } from "@/components/post/CaptionEditor";
 import { PlatformPicker } from "@/components/post/PlatformPicker";
 import { PublishResults } from "@/components/post/PublishResults";
 import { Section } from "@/components/post/Section";
+import { TikTokConsent } from "@/components/post/TikTokConsent";
+import { usePublishPost } from "@/components/post/usePublishPost";
 import { VIDEO_INPUT_ID, VideoSlot, currentMedia } from "@/components/post/VideoSlot";
 import { ApiError } from "@/lib/api-client";
 import { PLATFORM_LABEL, platforms, relativeDay } from "@/lib/format";
-import { keys, useJob, usePlannedPost, usePublish, useReschedule } from "@/lib/queries";
+import { keys, useJob, usePlannedPost, useReschedule } from "@/lib/queries";
 
 /** ["TikTok", "Instagram", "YouTube"] → "TikTok, Instagram and YouTube". */
 const joinAnd = (xs: string[]) => (xs.length < 2 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
@@ -58,7 +60,9 @@ function PostRoute() {
 function DaySheet({ post, refetch }: { post: PlannedPost; refetch: () => void }) {
   const qc = useQueryClient();
   const toast = useToast();
-  const publish = usePublish(post.id);
+  const publish = usePublishPost(post.id);
+  const [tiktokConsent, setTiktokConsent] = useState(false);
+  const needsTiktokConsent = post.platforms.includes("tiktok");
   const reschedule = useReschedule();
   const [publishJobId, setPublishJobId] = useState<string | null>(null);
   const job = useJob(publishJobId);
@@ -80,7 +84,7 @@ function DaySheet({ post, refetch }: { post: PlannedPost; refetch: () => void })
   }, [jobStatus, post.id, qc]);
 
   const startPublish = () =>
-    publish.mutate(undefined, {
+    publish.mutate(needsTiktokConsent ? { tiktok: { contentPreviewConfirmed: tiktokConsent, expressConsentGiven: tiktokConsent } } : {}, {
       onSuccess: ({ jobId }) => {
         setPublishJobId(jobId);
         void qc.invalidateQueries({ queryKey: keys.plannedPost(post.id) });
@@ -108,7 +112,13 @@ function DaySheet({ post, refetch }: { post: PlannedPost; refetch: () => void })
                 {publish.error.message}
               </p>
             ) : null}
-            <Button onClick={startPublish} disabled={publish.isPending || n === 0}>
+            {needsTiktokConsent ? (
+              // Solid behind the row: the bottom bar's fade would let the video show through the text.
+              <div className="-mx-5 bg-bg px-5">
+                <TikTokConsent checked={tiktokConsent} onChange={setTiktokConsent} disabled={publish.isPending} />
+              </div>
+            ) : null}
+            <Button onClick={startPublish} disabled={publish.isPending || n === 0 || (needsTiktokConsent && !tiktokConsent)}>
               {publish.isPending ? "Publishing…" : n === 1 ? `Publish to ${PLATFORM_LABEL[post.platforms[0]!]}` : `Publish to ${n} platforms`}
             </Button>
           </>
@@ -188,7 +198,7 @@ function DaySheet({ post, refetch }: { post: PlannedPost; refetch: () => void })
 
       {post.status !== "posted" && post.status !== "publishing" && post.publish.some((r) => r.status === "failed") ? (
         <Section title="Last attempt">
-          <PublishResults results={post.publish} onRetry={post.status === "media_ready" ? startPublish : undefined} retrying={publish.isPending} />
+          <PublishResults results={post.publish} onRetry={post.status === "media_ready" && (!needsTiktokConsent || tiktokConsent) ? startPublish : undefined} retrying={publish.isPending} />
         </Section>
       ) : null}
 
@@ -246,7 +256,7 @@ function Published({ post }: { post: PlannedPost }) {
       <div className="flex flex-col gap-2">
         <h1 className="text-title1 font-bold tracking-title">Published</h1>
         <p className="text-body font-medium text-muted text-balance">
-          &ldquo;{post.title}&rdquo; {live.length ? `is live on ${live.join(" and ")}.` : "went out."}
+          &ldquo;{post.title}&rdquo; {live.length ? `is live on ${joinAnd(live)}.` : "went out."}
           {failed ? ` ${plural(failed, "platform")} didn't take it.` : ""}
         </p>
       </div>

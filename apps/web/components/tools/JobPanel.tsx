@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import type { Job } from "@bckstage/core/contracts";
 import { ErrorState, ProgressBar, Skeleton, StepsList } from "@/components/app";
 import { useJob } from "@/lib/queries";
@@ -17,6 +19,13 @@ type Props = {
 /** Polls a tools job and shows its real steps until it's done. */
 export function JobPanel({ jobId, what, leaveNote, children }: Props) {
   const job = useJob(jobId);
+  const qc = useQueryClient();
+  const done = job.data?.status === "done";
+
+  // Every tools job adds files: the library (and the editor/picker lists) must not show a cached copy.
+  useEffect(() => {
+    if (done) void qc.invalidateQueries({ queryKey: ["media"] });
+  }, [done, qc]);
 
   if (job.isPending) {
     return (

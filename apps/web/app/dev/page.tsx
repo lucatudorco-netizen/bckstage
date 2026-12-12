@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import type { DemoPersona, DevScenario } from "@bckstage/core/contracts";
@@ -51,7 +51,11 @@ function DevInner() {
     }
   }
 
+  // Dev mode mounts effects twice: run the shortcut once, or the scenario resets twice in parallel.
+  const started = useRef(false);
   useEffect(() => {
+    if (started.current) return;
+    started.current = true;
     const login = params.get("login") as DemoPersona | null;
     const scenario = params.get("scenario") as DevScenario | null;
     const next = params.get("next");

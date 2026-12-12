@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,
+  // Dev only: music videos go through the /api rewrite (prod uses Caddy, 500 MB).
+  experimental: { proxyClientMaxBodySize: "500mb" },
   turbopack: {
     rules: {
       "*.css": {

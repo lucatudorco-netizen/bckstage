@@ -4,10 +4,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Button, Chip, NavBar, Screen, Skeleton } from "@/components/app";
 import { Field, FieldGroup, FormMessage } from "@/components/onboarding/Field";
 import { OptionRow } from "@/components/onboarding/OptionRow";
-import { useSaveAnswers } from "@/components/onboarding/hooks";
 import { goalOptions, isAnswered, neverOptions, QUESTION_COUNT, questionTitles, toAnswers, yearsOptions, type Draft } from "@/components/onboarding/questions";
 import { useAnswerDraft } from "@/components/onboarding/useAnswerDraft";
-import { useJob } from "@/lib/queries";
+import { useJob, useSaveAnswers } from "@/lib/queries";
 
 const FORM_ID = "question-form";
 
@@ -38,10 +37,12 @@ function Questions() {
     if (!canContinue || save.isPending) return;
     if (!isLast) return router.push(href(index + 1));
     save.mutate(toAnswers(draft), {
-      onSuccess: () => {
+      onSuccess: ({ jobId: finalizeJob }) => {
         clear();
-        const done = job.data?.status === "done";
-        router.replace(done ? "/onboarding/profile" : `/onboarding/analyzing?${new URLSearchParams({ ...(jobId ? { job: jobId } : {}), answered: "1" })}`);
+        // A finished rider gets rewritten with the answers: follow that job if the API names it.
+        const follow = finalizeJob ?? (job.data?.status === "done" ? null : jobId);
+        if (follow) return router.replace(`/onboarding/analyzing?${new URLSearchParams({ job: follow, answered: "1" })}`);
+        router.replace(job.data?.status === "done" ? "/onboarding/profile?updating=1" : "/onboarding/analyzing?answered=1");
       },
     });
   }

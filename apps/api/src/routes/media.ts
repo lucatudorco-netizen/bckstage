@@ -22,6 +22,10 @@ function receiveUpload(c: Context<AppEnv>, artistId: string) {
     let saving: Promise<void> | null = null;
     let saved: { id: string; rel: string; abs: string; mime: string } | null = null;
     let tooBig = false;
+    // An error while saving (e.g. a file type we don't accept) is kept here and returned on
+    // "close". Rethrowing it from the handler left a rejected promise nobody awaited yet, and
+    // Node stopped the whole API on that unhandled rejection.
+    let failure: unknown = null;
     const bb = Busboy({ headers: c.env.incoming.headers, limits: { files: 1, fileSize: svc.MAX_UPLOAD_BYTES } });
     bb.on("field", (name, value) => (fields[name] = value));
     bb.on("file", (_name, stream, info) => {
@@ -32,13 +36,14 @@ function receiveUpload(c: Context<AppEnv>, artistId: string) {
         saved = { ...target, mime: info.mimeType };
       })().catch((err) => {
         stream.resume();
-        throw err;
+        failure = err;
       });
     });
     bb.on("error", reject);
     bb.on("close", async () => {
       try {
         await saving;
+        if (failure) return reject(failure);
         if (tooBig && saved) {
           await unlink((saved as { abs: string }).abs).catch(() => {});
           return reject(new svc.ServiceError(400, "too_big", "That file is over 500 MB."));

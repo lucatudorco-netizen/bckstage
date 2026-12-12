@@ -5,10 +5,9 @@ import type { Job } from "@bckstage/core/contracts";
 import { Button, ButtonLink, ErrorState, Mascot, NavBar, Screen, Skeleton, StepsList } from "@/components/app";
 import { FormMessage } from "@/components/onboarding/Field";
 import { analyzingCopy as copy } from "@/components/onboarding/copy";
-import { useAnalyze } from "@/components/onboarding/hooks";
 import { QUESTION_COUNT } from "@/components/onboarding/questions";
 import { ApiError } from "@/lib/api-client";
-import { useJob } from "@/lib/queries";
+import { useAnalyze, useJob, useRefreshArtist } from "@/lib/queries";
 
 type Phase = "none" | "loading" | "unreachable" | Job["status"];
 
@@ -28,9 +27,13 @@ function Analyzing() {
   const jobMissing = job.error instanceof ApiError && job.error.status === 404;
   const phase: Phase = !jobId || jobMissing ? "none" : job.isPending ? "loading" : job.isError ? "unreachable" : job.data.status;
 
+  const refreshArtist = useRefreshArtist();
   useEffect(() => {
-    if (phase === "done" && answered) router.replace("/onboarding/profile");
-  }, [phase, answered, router]);
+    if (phase !== "done") return;
+    void refreshArtist().then(() => {
+      if (answered) router.replace("/onboarding/profile");
+    });
+  }, [phase, answered, router, refreshArtist]);
 
   function restart() {
     analyze.mutate(undefined, { onSuccess: ({ jobId: id }) => router.replace(`/onboarding/analyzing?job=${id}${answered ? "&answered=1" : ""}`) });
@@ -104,7 +107,7 @@ function BottomActions({
   if (!answered) {
     return (
       <div className="flex flex-col gap-3">
-        <p className="text-center text-subhead text-muted">{copy.whileYouWait}</p>
+        <p className="text-center text-subhead text-muted">{phase === "done" ? copy.lastStep : copy.whileYouWait}</p>
         <ButtonLink href={questionsHref}>{copy.answer(QUESTION_COUNT)}</ButtonLink>
       </div>
     );

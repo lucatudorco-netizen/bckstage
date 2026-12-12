@@ -110,7 +110,7 @@ function PermissionGroup() {
         <ListRow
           title="Push notifications"
           trailing={<PermissionState permission={env.permission} />}
-          {...(env.permission === "default" ? { onClick: () => void requestPermission() } : {})}
+          {...(env.permission === "default" || env.permission === "unavailable" ? { onClick: () => void requestPermission() } : {})}
         />
       )}
     </ListGroup>
@@ -121,6 +121,7 @@ function PermissionState({ permission }: { permission: PushPermission }) {
   if (permission === "granted") return <span>On</span>;
   if (permission === "denied") return <span>Blocked</span>;
   if (permission === "unsupported") return <span>Not supported</span>;
+  if (permission === "unavailable") return <span className="font-semibold text-fg">Try again</span>;
   return <span className="font-semibold text-fg">Turn on</span>;
 }
 
@@ -129,5 +130,6 @@ function permissionFooter(permission: PushPermission, needsInstall: boolean) {
   if (permission === "denied") return "Notifications are blocked for Backstage. Allow them in your phone's Settings, or in this browser's site settings.";
   if (permission === "unsupported") return "This browser can't show notifications. Your inbox on Today still gets everything.";
   if (permission === "granted") return "Choose below which ones reach your lock screen.";
+  if (permission === "unavailable") return "Couldn't turn notifications on for this device. Your inbox on Today still gets everything.";
   return "I only nudge you about things that need you: post days, deadlines and finished plans.";
 }

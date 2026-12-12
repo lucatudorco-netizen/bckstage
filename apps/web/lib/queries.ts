@@ -4,8 +4,9 @@
  * TanStack Query hooks, one per resource. Screens use these, never fetch().
  * Mutations invalidate what they change, so screens refresh on their own.
  */
+import { useCallback } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { CreateTimelineRequest, DecisionRequest, MediaKind, NotificationSettings, PlannedPostPatch, ProfilePatch } from "@bckstage/core/contracts";
+import type { CreateTimelineRequest, DecisionRequest, MediaKind, NotificationSettings, OnboardingAnswers, PlannedPostPatch, ProfilePatch } from "@bckstage/core/contracts";
 import { api } from "./api-client";
 
 export const keys = {
@@ -22,6 +23,7 @@ export const keys = {
   roster: ["roster"] as const,
   labelArtist: (id: string) => ["label-artist", id] as const,
   invites: ["invites"] as const,
+  inviteInfo: (id: string) => ["invite-info", id] as const,
   job: (id: string) => ["job", id] as const,
 };
 
@@ -29,7 +31,8 @@ export const keys = {
 export const useMe = () => useQuery({ queryKey: keys.me, queryFn: api.me });
 export const useHome = () => useQuery({ queryKey: keys.home, queryFn: api.home });
 export const useCalendar = (from: string, to: string) => useQuery({ queryKey: keys.calendar(from, to), queryFn: () => api.calendar(from, to) });
-export const useProfile = () => useQuery({ queryKey: keys.profile, queryFn: api.profile });
+/** `pollMs` keeps it fresh while a job rewrites the rider in the background. */
+export const useProfile = (pollMs: number | false = false) => useQuery({ queryKey: keys.profile, queryFn: api.profile, refetchInterval: pollMs });
 export const useTimeline = (id: string) => useQuery({ queryKey: keys.timeline(id), queryFn: () => api.timeline(id) });
 export const usePlannedPost = (id: string) => useQuery({ queryKey: keys.plannedPost(id), queryFn: () => api.plannedPost(id) });
 export const useMedia = (kind?: MediaKind) => useQuery({ queryKey: keys.media(kind), queryFn: () => api.media(kind) });
@@ -39,6 +42,8 @@ export const useNotificationSettings = () => useQuery({ queryKey: keys.notificat
 export const useRoster = () => useQuery({ queryKey: keys.roster, queryFn: api.roster });
 export const useLabelArtist = (id: string) => useQuery({ queryKey: keys.labelArtist(id), queryFn: () => api.labelArtist(id) });
 export const useInvites = () => useQuery({ queryKey: keys.invites, queryFn: api.invites });
+/** Public: who sent the invite and whether it still works. A 404 won't fix itself, so no retries. */
+export const useInviteInfo = (id: string) => useQuery({ queryKey: keys.inviteInfo(id), queryFn: () => api.inviteInfo(id), retry: false });
 
 /** Polls a long job every 1.5 s until it is done, failed or waiting for the artist. */
 export const useJob = (id: string | null | undefined) =>
@@ -58,6 +63,40 @@ function useInvalidate() {
 export function useDemoLogin() {
   const qc = useQueryClient();
   return useMutation({ mutationFn: api.demo, onSuccess: () => qc.clear() });
+}
+
+/** Ends the session and drops every cached query, even when the request fails (offline). */
+export function useLogout() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: api.logout, onSettled: () => qc.clear() });
+}
+
+// ---------- Onboarding
+export function useSaveAccounts() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (body: Parameters<typeof api.saveAccounts>[0]) => api.saveAccounts(body),
+    onSuccess: () => invalidate(keys.profile),
+  });
+}
+
+/** Back from the connect provider: read what it actually connected. */
+export function useSyncAccounts() {
+  const invalidate = useInvalidate();
+  return useMutation({ mutationFn: () => api.syncAccounts(), onSuccess: () => invalidate(keys.profile) });
+}
+
+export const useAnalyze = () => useMutation({ mutationFn: () => api.analyze() });
+
+export function useSaveAnswers() {
+  const invalidate = useInvalidate();
+  return useMutation({ mutationFn: (body: OnboardingAnswers) => api.saveAnswers(body), onSuccess: () => invalidate(keys.me, keys.profile) });
+}
+
+/** A job that rewrote the rider just finished: drop the cached artist so every screen reads the new one. */
+export function useRefreshArtist() {
+  const qc = useQueryClient();
+  return useCallback(() => Promise.all([keys.profile, keys.me, keys.home].map((queryKey) => qc.invalidateQueries({ queryKey }))), [qc]);
 }
 
 export function usePatchProfile() {

@@ -134,7 +134,7 @@ export function VideoSlot({ post, locked }: { post: PlannedPost; locked: boolean
           </span>
           {locked ? null : (
             <Link
-              href={`/tools/editor/${media.id}?return=${encodeURIComponent(`/post/${post.id}`)}`}
+              href={`/tools/editor/${media.id}?post=${post.id}&return=${encodeURIComponent(`/post/${post.id}`)}`}
               className={buttonClass("secondary", "sm", "shrink-0")}
             >
               <SlidersHorizontal className="size-4" aria-hidden="true" />

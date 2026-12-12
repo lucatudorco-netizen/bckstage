@@ -24,9 +24,18 @@ export const POST_COUNTS = [4, 6, 8, 12] as const;
 /** Reasons the artist can tap when turning an idea down. Saved to their preferences. */
 export const REJECT_REASONS = ["Not my style", "No footage", "Wrong timing", "Too much work"] as const;
 
+const PLATFORM_NAMES: Record<string, string> = { tiktok: "TikTok", instagram: "Instagram", youtube: "YouTube", spotify: "Spotify", facebook: "Facebook" };
+
+/** Agent text says "tiktok"; the artist reads "TikTok". */
+export const namePlatforms = (text: string) => text.replace(/\b(tiktok|instagram|youtube|spotify|facebook)\b/gi, (m) => PLATFORM_NAMES[m.toLowerCase()] ?? m);
+
 /** "studio_snippet" → "Studio snippet". */
+const FORMAT_NAMES: Record<string, string> = { bts: "Behind the scenes", pov: "POV", grwm: "GRWM", qa: "Q&A", ama: "Q&A" };
+
 export function formatLabel(format: string): string {
-  const s = format.replace(/[_-]+/g, " ").trim();
+  const known = FORMAT_NAMES[format.toLowerCase()];
+  if (known) return known;
+  const s = format.replace(/[_-]+/g, " ").replace(/\bbts\b/gi, "behind the scenes").trim();
   return s ? s[0]!.toUpperCase() + s.slice(1) : "Post";
 }
 

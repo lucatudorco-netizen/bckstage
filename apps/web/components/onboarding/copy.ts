@@ -50,6 +50,16 @@ export const inviteCopy = {
   body: "Join to share your stats and posting calendar with your label. They can see your plan, but they can't post for you or change it.",
   join: "Join",
   login: "I already have an account",
+  deadTitle: "This invite doesn't work",
+  dead: {
+    missing: "The link is wrong or was canceled. Ask your label to send a new one.",
+    accepted: "Someone already used this link. If it was you, log in.",
+    expired: "This link has expired. Ask your label to send a new one.",
+    canceled: "Your label canceled this invite. Ask them to send a new one.",
+    full: "Your label has no free seats right now. Ask them to free one up, then open the link again.",
+  },
+  deadAction: "Go to Backstage",
+  acceptFailed: (message: string) => `You're in, but we couldn't join the label. ${message}`,
 };
 
 export const socialPlatforms: { id: PublishPlatform; label: string; reads: string }[] = [
@@ -81,7 +91,8 @@ export const connectCopy = {
   spotifyInvalid: "That doesn't look like a Spotify artist link. It should contain open.spotify.com/artist/.",
   spotifySave: "Save link",
   savedToast: (what: string) => `${what} saved`,
-  connectedToast: (platform: string) => `${platform} sent for connection`,
+  connectedToast: (platform: string) => `${platform} connected`,
+  pendingToast: (platform: string) => `${platform} is still connecting. We'll pick it up when it's done.`,
 };
 
 export const analyzingCopy = {
@@ -96,6 +107,7 @@ export const analyzingCopy = {
   start: "Start the analysis",
   retry: "Try again",
   whileYouWait: "While you wait, tell us a bit about you.",
+  lastStep: "One last step: tell us a bit about you.",
   answer: (n: number) => `Answer ${n} quick questions`,
   answered: "Answers saved. We'll finish your rider in the background.",
   seeRider: "See your rider",
@@ -105,6 +117,7 @@ export const analyzingCopy = {
 export const riderCopy = {
   title: "Your rider",
   sub: "Built from your posts and your answers. Remove anything that isn't you.",
+  updating: "Adding your answers…",
   who: "Who you are",
   pillars: "What you post",
   pillarsFoot: "Share of your posts, with the posts each one is based on.",

@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import { enablePush, getPushState } from "@/lib/push";
 
-export type PushPermission = "default" | "granted" | "denied" | "unsupported";
+export type PushPermission = "default" | "granted" | "denied" | "unsupported" | "unavailable";
 
 type PwaEnv = {
   /** Running from the Home Screen icon (display-mode: standalone). */
@@ -22,6 +23,10 @@ export function usePwaEnv() {
       permission: readPermission(),
     });
     setEnv(read());
+    // "granted" alone isn't enough: only a saved push subscription counts as on.
+    void getPushState().then((state) => {
+      if (state === "default" && readPermission() === "granted") setEnv((e) => (e ? { ...e, permission: "default" } : e));
+    });
     const mq = window.matchMedia("(display-mode: standalone)");
     const onChange = () => setEnv(read());
     mq.addEventListener("change", onChange);
@@ -32,10 +37,13 @@ export function usePwaEnv() {
     };
   }, []);
 
+  /** Asks permission, subscribes this device and saves it on the server (lib/push.ts). */
   const requestPermission = useCallback(async () => {
     if (readPermission() === "unsupported") return;
-    const result = await Notification.requestPermission();
-    setEnv((e) => (e ? { ...e, permission: result } : e));
+    const state = await enablePush();
+    const permission: PushPermission =
+      state === "subscribed" ? "granted" : state === "denied" ? "denied" : state === "unavailable" ? "unavailable" : state === "unsupported" || state === "needs-install" ? "unsupported" : "default";
+    setEnv((e) => (e ? { ...e, permission } : e));
   }, []);
 
   return { env, requestPermission };

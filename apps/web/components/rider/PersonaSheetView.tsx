@@ -4,6 +4,7 @@ import { ChevronRight } from "lucide-react";
 import type { DataGap, PersonaSheet, Profile } from "@bckstage/core/contracts";
 import { Pill, ProgressBar } from "@/components/app";
 import { riderCopy as copy } from "@/components/onboarding/copy";
+import { namePlatforms } from "@/components/plan/labels";
 import { cn } from "@/lib/utils";
 import { PLATFORM_LABEL } from "@/lib/format";
 import { NeverDoesSection } from "./NeverDoesSection";
@@ -204,7 +205,7 @@ function GapsSection({ gaps, reveal, order }: { gaps: DataGap[]; reveal: boolean
             return (
               <div key={g.what} className="flex flex-col gap-2 px-4 pt-3.5 pb-2">
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-body font-medium">We don&apos;t have your {lowerFirst(g.what)}</span>
+                  <span className="text-body font-medium">{gapTitle(g.what)}</span>
                   <span className="text-footnote text-dim">{g.impact}</span>
                 </div>
                 {canConnect ? (
@@ -225,9 +226,8 @@ function GapsSection({ gaps, reveal, order }: { gaps: DataGap[]; reveal: boolean
   );
 }
 
-/** "Instagram reach" stays capitalised; "Spotify streams" too. Only lowercase plain words. */
-function lowerFirst(s: string) {
-  const first = s.split(" ")[0] ?? "";
-  return /^[A-Z][a-z]+$/.test(first) && !PROPER.has(first) ? s.charAt(0).toLowerCase() + s.slice(1) : s;
+/** "tiktok posts" → "TikTok posts". The section is titled "Missing data", so the item reads on its own. */
+function gapTitle(what: string) {
+  const named = namePlatforms(what);
+  return named.charAt(0).toUpperCase() + named.slice(1);
 }
-const PROPER = new Set(["Instagram", "TikTok", "YouTube", "Spotify", "Facebook", "Chartmetric"]);

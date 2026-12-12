@@ -47,7 +47,7 @@ import {
   type ProfilePatch,
   type PublishPlatform,
 } from "@bckstage/core/contracts";
-import type { z } from "zod";
+import { z } from "zod";
 
 /** Error from the API: `message` is safe to show to the artist. */
 export class ApiError extends Error {
@@ -105,6 +105,8 @@ const patch = <S extends z.ZodType>(schema: S, path: string, body: unknown) => r
 export const api = {
   // Demo, session, dev
   login: (body: { email: string; password: string }) => post(LoginResponse, "/login", body),
+  /** Ends the Better Auth session (clears the cookie). */
+  logout: () => request(z.unknown(), "POST", "/auth/sign-out", { body: {} }),
   demo: (persona: DemoPersona) => post(DemoResponse, `/demo/${persona}`),
   me: () => get(Me, "/me"),
   devScenario: (id: DevScenario) => post(DevScenarioResponse, `/dev/scenario/${id}`),
@@ -115,7 +117,8 @@ export const api = {
   saveAccounts: (body: { accounts: { platform: string; handle: string | null; connection: "provider" | "manual" }[]; spotifyArtistUrl?: string | null }) =>
     post(AccountsResponse, "/onboarding/accounts", body),
   analyze: () => post(JobAccepted, "/onboarding/analyze"),
-  saveAnswers: (body: OnboardingAnswers) => post(Ok, "/onboarding/answers", body),
+  /** `jobId` once the API returns the finalize job it starts when a rider already exists (asked of Track B). */
+  saveAnswers: (body: OnboardingAnswers) => post(Ok.extend({ jobId: z.string().nullish() }), "/onboarding/answers", body),
   profile: () => get(Profile, "/artist/profile"),
   patchProfile: (body: ProfilePatch) => patch(Profile, "/artist/profile", body),
 

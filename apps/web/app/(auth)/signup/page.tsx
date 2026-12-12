@@ -4,7 +4,8 @@ import { useSearchParams } from "next/navigation";
 import { AuthForm } from "@/components/onboarding/AuthForm";
 
 function SignUp() {
-  return <AuthForm mode="signup" invite={useSearchParams().get("invite")} />;
+  const params = useSearchParams();
+  return <AuthForm mode="signup" invite={params.get("invite")} next={params.get("next")} />;
 }
 
 /** `/signup`: new artist account, then onboarding. */

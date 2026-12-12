@@ -3,9 +3,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { Button, LargeTitle, NavBar, Screen } from "@/components/app";
+import { Button, LargeTitle, NavBar, Screen, useToast } from "@/components/app";
 import { api, ApiError } from "@/lib/api-client";
-import { authCopy, welcomeCopy } from "./copy";
+import { authCopy, inviteCopy, welcomeCopy } from "./copy";
 import { DemoSheet } from "./DemoSheet";
 import { Field, FieldGroup, FormMessage } from "./Field";
 
@@ -17,11 +17,12 @@ const FORM_ID = "auth-form";
  * Email + password. Sign up goes through Better Auth (`/api/auth/sign-up/email`).
  * Log in goes through `POST /api/login`, which also creates the account when the
  * email is new (demo: email + password is enough). Same-origin, so the session
- * cookie just works. `invite` is carried along for B1 to accept.
+ * cookie just works. With an `invite`, the label seat is accepted right after.
  */
-export function AuthForm({ mode, invite }: { mode: Mode; invite?: string | null }) {
+export function AuthForm({ mode, invite, next }: { mode: Mode; invite?: string | null; next?: string | null }) {
   const router = useRouter();
   const qc = useQueryClient();
+  const toast = useToast();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -44,7 +45,9 @@ export function AuthForm({ mode, invite }: { mode: Mode; invite?: string | null 
     else if (result.kind === "error") setError(result.message);
     else {
       qc.clear();
-      router.push(result.redirectTo ?? (await nextRoute(mode)));
+      const joined = invite ? await joinLabel(invite) : null;
+      if (joined?.kind === "error") toast({ text: inviteCopy.acceptFailed(joined.message) });
+      router.replace(joined?.kind === "ok" ? joined.redirectTo : resumeOr(next, result.redirectTo ?? (await nextRoute(mode))));
       return;
     }
     setBusy(false);
@@ -152,6 +155,16 @@ async function quickLogin(body: { email: string; password: string }): Promise<Au
   }
 }
 
+/** Signed in with an invite link: take the label seat. A failure never blocks the login. */
+async function joinLabel(invite: string): Promise<{ kind: "ok"; redirectTo: string } | { kind: "error"; message: string }> {
+  try {
+    const { redirectTo } = await api.acceptInvite(invite);
+    return { kind: "ok", redirectTo };
+  } catch (err) {
+    return { kind: "error", message: err instanceof ApiError ? err.message : authCopy.offline };
+  }
+}
+
 function friendlyAuthError(json: { message?: string; code?: string } | null): string {
   switch (json?.code) {
     case "INVALID_EMAIL_OR_PASSWORD":
@@ -166,6 +179,16 @@ function friendlyAuthError(json: { message?: string; code?: string } | null): st
     default:
       return json?.message?.replace(/^\[[^\]]+\]\s*/, "") ?? "That didn't work. Try again.";
   }
+}
+
+/**
+ * The guard sends people to `/login?next=/calendar`: go back there once signed in, but only
+ * when the server would send them to Today anyway (not mid-onboarding, not a label admin),
+ * and only to a path inside the app.
+ */
+function resumeOr(next: string | null | undefined, target: string): string {
+  const safe = next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/login") && !next.startsWith("/signup");
+  return safe && target === "/home" ? next : target;
 }
 
 /** After login: label admins go to the roster, artists without a rider to onboarding, everyone else to Today. */

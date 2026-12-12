@@ -39,3 +39,18 @@ UI-ul e construit pe toate rutele (prima versiune funcțională, pe datele demo)
 - Hook-urile de onboarding (salvarea conturilor, pornirea analizei, salvarea răspunsurilor) stau în `components/onboarding/hooks.ts`; le mutăm în `lib/queries.ts`.
 - Progresul la upload (procente) îl facem cu XHR în client.
 - Service worker + abonarea la push: pe partea noastră, după ce pui cheile VAPID.
+
+## Teste cap-coadă (12 dec, seara): ce a mai ieșit pentru Track B
+
+Am rulat 16 fluxuri prin UI, cu worker-ul tău în demo; toate trec acum. Detaliile complete sunt în `plan/15-audit-fluxuri.md`.
+
+- **Am reparat eu în `apps/api/src/routes/media.ts`**: un upload cu tip greșit (ex. `text/plain`) arunca o eroare dintr-un `.catch` → unhandled rejection → API-ul cădea de tot (și ar fi căzut și în producție). Acum eroarea e păstrată și întoarsă la `close` ca 400. Verifică te rog că ești ok cu fixul.
+- **Sync conturi**: după ce conectezi doar TikTok, `POST /onboarding/sync-accounts` marchează și Instagram/YouTube ca „connected” și transformă un handle tastat în conexiune „provider”. Demo `listAccounts` ar trebui să întoarcă doar ce a trecut prin connect-url.
+- **`POST /onboarding/answers`** pornește un job ascuns de rescriere a rider-ului fără să întoarcă id-ul. Te rog `{ ok, jobId }`; UI-ul îl folosește dacă există.
+- **Motivele de respingere**: „No footage. I only film…” se salvează ca `{kind:"rejected_format", value:"live_crew"}`. Textul motivului nu e învățat, iar valoarea e un slug brut.
+- **Cont nou**: `dataGaps: []` (profilul zice „Nothing missing”), etichete inconsistente („Any posts at all”, „instagram posts”), rider „X is a artist.”
+- **`DataRef`** n-are `source`/`capturedAt`, deci chip-urile din „Why this fits you” nu pot arăta sursa sau „Simulated”.
+- **`GET /api/invites/<rău>`** întoarce „We couldn't find that This invite link doesn't exist..” (`notFound()` înfășoară o propoziție întreagă).
+- **Reschedule** înapoi la data originală (trecută) dă 400 `past_date`, deci un undo real nu se poate face. UI-ul ocolește problema trimițând mutarea abia după 5 s.
+- Scenariul `today` e descris „no video” dar are deja descriere; după reset, `/analytics` `updatedAt` = acum, iar seriile zic 06:00.
+- **Push**: frontend-ul are acum service worker + abonare (`public/sw.js`, `lib/push.ts`). Pe server am pus chei VAPID noi; folosește aceleași local, ca abonările să meargă în ambele medii.
