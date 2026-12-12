@@ -177,7 +177,6 @@ export const folk: ArtistFixture = {
   },
   keyMoments: () => [
     { offset: 5, title: "“Pe drum” turns 1", description: "One year since release. A good day to play it again." },
-    { offset: 14, title: "Concert in Cluj-Napoca", description: "Your #1 city by listeners." },
   ],
   daily: (ctx) => ({
     mascotMessage: {
@@ -196,6 +195,7 @@ export const folk: ArtistFixture = {
       },
     ],
   }),
+  shows: [{ offset: 14, city: "Cluj-Napoca", venue: "Form Space", ticketUrl: "https://example.com/tickets/cluj" }],
   preferences: [
     { kind: "rejected_format", value: "Trending sounds", learnedFrom: 1 },
     { kind: "rejected_format", value: "Talking-head storytime without the guitar", learnedFrom: 1 },

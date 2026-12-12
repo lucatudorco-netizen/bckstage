@@ -1,6 +1,9 @@
 import { Hono } from "hono";
 import {
   PublishRequestBody,
+  ShowList,
+  ShowRequest,
+  Show,
   AccountsRequest,
   AccountsResponse,
   Analytics,
@@ -37,6 +40,10 @@ export const artist = new Hono<AppEnv>()
     reply(c, ConnectUrlResponse, await svc.connectUrl(artistOf(c), c.req.valid("query").platform)),
   )
   // Called by the connect page after the OAuth redirect (additive, B6).
+  // ---- Shows (concerts become calendar key moments, B5)
+  .get("/shows", async (c) => reply(c, ShowList, await svc.listShows(artistOf(c))))
+  .post("/shows", validate("json", ShowRequest), async (c) => reply(c, Show, await svc.createShow(artistOf(c), c.req.valid("json")), 201))
+  .delete("/shows/:id", async (c) => reply(c, Ok, await svc.deleteShow(artistOf(c), c.req.param("id"))))
   .post("/onboarding/sync-accounts", async (c) => reply(c, AccountsResponse, await svc.syncAccounts(artistOf(c))))
   .post("/onboarding/accounts", validate("json", AccountsRequest), async (c) =>
     reply(c, AccountsResponse, await svc.saveAccounts(artistOf(c), c.req.valid("json"))),

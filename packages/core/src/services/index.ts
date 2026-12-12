@@ -17,3 +17,4 @@ export * from "./jobs";
 export { getPlannedPost } from "./artist";
 export { runDevScenario } from "./devScenarios";
 export { handleZernioWebhook } from "./webhooks";
+export * from "./shows";

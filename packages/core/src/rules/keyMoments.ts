@@ -51,3 +51,29 @@ export const isWithin = (date: string, from: string, days: number) => {
   const d = daysBetween(from, date);
   return d >= 0 && d <= days;
 };
+
+const normalizeCity = (c: string) =>
+  c
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z]/g, "");
+
+/** True when the show's city is one of the artist's top cities (accents and dashes ignored). */
+export function isTopCity(city: string, topCities: string[]) {
+  const c = normalizeCity(city);
+  return topCities.some((t) => {
+    const n = normalizeCity(t);
+    return n === c || n.startsWith(c) || c.startsWith(n);
+  });
+}
+
+/** Calendar text for a show (a key moment). */
+export function showMoment(show: { city: string; venue: string | null }, topCity: boolean) {
+  return {
+    title: `Concert in ${show.city}`,
+    why: topCity
+      ? `${show.city} is one of your top cities. Sell it with a rehearsal clip and the ticket link.`
+      : `Live${show.venue ? ` at ${show.venue}` : ""}. A good reason to post from rehearsal and from the night.`,
+  };
+}

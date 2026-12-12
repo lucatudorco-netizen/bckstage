@@ -9,6 +9,7 @@ import * as t from "../db/schema";
 import { addDays, DEFAULT_TZ, todayIn, zonedInstant } from "../lib/dates";
 import { demoId, seededRandom } from "../lib/demo-id";
 import { releaseDeadlines } from "../rules/releaseDeadlines";
+import { isTopCity, showMoment } from "../rules/keyMoments";
 import { buildContext, median, metricSeries, plannedPostId } from "./build";
 import { DEMO_ARTIST_KEYS, demoArtists, demoUserFor } from "./index";
 import { demoLabel, demoTrends, shadowArtists, shapeFactor } from "./label";
@@ -202,7 +203,22 @@ export async function seedDemoArtist(tx: Tx, key: DemoArtistKey, today: string) 
     status: "approved" as const,
   }));
 
-  await tx.insert(t.plannedPosts).values([...contentRows, ...deadlineRows, ...momentRows]);
+  // Concerts: a shows row plus its key moment (same text and id scheme as services/shows.ts).
+  const showRows = (fx.shows ?? []).map((sh, i) => ({
+    id: demoId(`${key}/show/${i}`),
+    artistId: ctx.artistId,
+    date: addDays(today, sh.offset),
+    city: sh.city,
+    venue: sh.venue ?? null,
+    ticketUrl: sh.ticketUrl ?? null,
+  }));
+  if (showRows.length) await tx.insert(t.shows).values(showRows);
+  const showMoments = showRows.map((sh) => {
+    const text = showMoment(sh, isTopCity(sh.city, sheet.audience.topCities));
+    return { id: demoId(`show/${sh.id}`), timelineId, artistId: ctx.artistId, date: sh.date, title: text.title, why: text.why, kind: "key_moment" as const, status: "approved" as const };
+  });
+
+  await tx.insert(t.plannedPosts).values([...contentRows, ...deadlineRows, ...momentRows, ...showMoments]);
 
   // Published posts have a publish record per platform, pointing at a real (seeded) post:
   // publish_jobs.external_post_id = posts.external_id, so analytics can show its stats.

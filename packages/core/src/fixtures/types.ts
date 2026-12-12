@@ -120,6 +120,8 @@ export type ArtistFixture = {
   persona: (ctx: FixtureContext) => PersonaSheet;
   planned: (ctx: FixtureContext) => PlannedIdea[];
   keyMoments: (ctx: FixtureContext) => { offset: number; title: string; description: string }[];
+  /** Live dates; each becomes a `shows` row plus its calendar key moment. */
+  shows?: { offset: number; city: string; venue?: string; ticketUrl?: string }[];
   daily: (ctx: FixtureContext) => { mascotMessage: MascotMessage; recommendations: Recommendation[] };
   preferences: { kind: "rejected_format" | "liked_format" | "note"; value: string; learnedFrom: number }[];
 };

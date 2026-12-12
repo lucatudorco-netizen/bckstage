@@ -68,7 +68,8 @@ export type PlannedPostStatus = z.infer<typeof PlannedPostStatus>;
 export const PlannedPostKind = z.enum(["content", "deadline", "key_moment"]);
 export type PlannedPostKind = z.infer<typeof PlannedPostKind>;
 
-export const MediaKind = z.enum(["raw", "edited", "short", "cover"]);
+/** `screenshot` = a stats screenshot the artist uploaded so we can read the numbers (B2). */
+export const MediaKind = z.enum(["raw", "edited", "short", "cover", "screenshot"]);
 export type MediaKind = z.infer<typeof MediaKind>;
 
 export const Media = z.object({
@@ -123,6 +124,24 @@ export const PlannedPost = z.object({
   results: z.array(z.lazy(() => PostSummary)).optional(),
 });
 export type PlannedPost = z.infer<typeof PlannedPost>;
+
+/** A concert or live date (additive, B5). `topCity` = the city is in the artist's top cities. */
+export const Show = z.object({
+  id: z.string(),
+  date: IsoDate,
+  city: z.string(),
+  venue: z.string().nullable(),
+  ticketUrl: z.string().nullable(),
+  topCity: z.boolean(),
+});
+export type Show = z.infer<typeof Show>;
+export const ShowList = z.array(Show);
+export const ShowRequest = z.object({
+  date: IsoDate,
+  city: z.string().min(1).max(80),
+  venue: z.string().max(120).nullable().optional(),
+  ticketUrl: z.url().nullable().optional(),
+});
 
 export const Goal = z.object({
   id: z.string(),

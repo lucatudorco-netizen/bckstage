@@ -216,6 +216,21 @@ export const releases = pgTable("releases", {
   createdAt: createdAt(),
 });
 
+/** Concerts and other live dates (D5 key moments). Each one shows on the calendar as a key moment. */
+export const shows = pgTable(
+  "shows",
+  {
+    id: id(),
+    artistId: uuid("artist_id").notNull().references(() => artists.id, { onDelete: "cascade" }),
+    date: date("date", { mode: "string" }).notNull(),
+    city: text("city").notNull(),
+    venue: text("venue"),
+    ticketUrl: text("ticket_url"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("shows_artist_date_idx").on(t.artistId, t.date)],
+);
+
 export const goals = pgTable("goals", {
   id: id(),
   artistId: uuid("artist_id").notNull().references(() => artists.id, { onDelete: "cascade" }),
