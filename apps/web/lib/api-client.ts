@@ -14,7 +14,11 @@ import {
   DemoResponse,
   DevScenarioResponse,
   Home,
+  InviteAcceptResponse,
+  InviteInfo,
   InviteList,
+  PublishRequestBody,
+  PushPublicKey,
   InviteResponse,
   Job,
   JobAccepted,
@@ -127,7 +131,8 @@ export const api = {
   plannedPost: (id: string) => get(PlannedPost, `/planned-posts/${id}`),
   patchPlannedPost: (id: string, body: PlannedPostPatch) => patch(PlannedPost, `/planned-posts/${id}`, body),
   caption: (id: string) => post(JobAccepted, `/planned-posts/${id}/caption`),
-  publish: (id: string) => post(JobAccepted, `/planned-posts/${id}/publish`),
+  /** TikTok needs the artist's explicit consent checkbox: pass `{ tiktok: { contentPreviewConfirmed, expressConsentGiven } }`. */
+  publish: (id: string, body: PublishRequestBody = {}) => post(JobAccepted, `/planned-posts/${id}/publish`, body),
   upload: (file: File, plannedPostId?: string) => {
     const form = new FormData();
     if (plannedPostId) form.append("plannedPostId", plannedPostId);
@@ -158,4 +163,8 @@ export const api = {
   labelArtist: (id: string) => get(LabelArtistDetail, `/label/artists/${id}`),
   invite: (email?: string) => post(InviteResponse, "/label/invites", email ? { email } : {}),
   invites: () => get(InviteList, "/label/invites"),
+  inviteInfo: (id: string) => get(InviteInfo, `/invites/${id}`),
+  acceptInvite: (id: string) => post(InviteAcceptResponse, `/invites/${id}/accept`),
+  syncAccounts: () => post(AccountsResponse, "/onboarding/sync-accounts"),
+  pushPublicKey: () => get(PushPublicKey, "/push/public-key"),
 };
