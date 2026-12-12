@@ -54,3 +54,15 @@ Am rulat 16 fluxuri prin UI, cu worker-ul tău în demo; toate trec acum. Detali
 - **Reschedule** înapoi la data originală (trecută) dă 400 `past_date`, deci un undo real nu se poate face. UI-ul ocolește problema trimițând mutarea abia după 5 s.
 - Scenariul `today` e descris „no video” dar are deja descriere; după reset, `/analytics` `updatedAt` = acum, iar seriile zic 06:00.
 - **Push**: frontend-ul are acum service worker + abonare (`public/sw.js`, `lib/push.ts`). Pe server am pus chei VAPID noi; folosește aceleași local, ca abonările să meargă în ambele medii.
+
+## Modul live pe server (12 dec, ~17:40)
+
+Pe server e acum `LIVE_INTEGRATIONS=anthropic,webpush,scrapecreators,youtube,apify,higgsfield,zernio`. Ca să schimbi lista: `ssh rambursuri-server '/srv/backstage/set-live.sh <lista>'` (repornește api + worker).
+
+Ce merge live: scrape ScrapeCreators (posts + metrici TikTok/IG, trenduri), YouTube Data API, coperți Higgsfield (4 × 2048², ~2 min, ~$0,14), link de conectare Zernio (duce la OAuth-ul TikTok), webhook Zernio (verifică semnătura).
+
+**De reparat (Track B):**
+- **Planner live:** pe trap, cu `postsCount: 5`, timeline-ul `03914929-b027-4b41-8f8b-4ce16fc2ca47` a ieșit cu **2 postări identice** (aceeași dată, oră, titlu), iar critic-ul n-a arătat nicio idee tăiată. În demo ieșeau corect. Rulările sunt în `agent_runs` (`analyst.ideaPool`, `planner.plan`, `critic.critique`, `planner.fix`). Pare că `planner.fix` dublează în loc să completeze până la `postsCount`.
+- **Durata:** planul a durat 101 s; `analyst.ideaPool` singur a luat 50 s. Cost ~$0,43 pe plan.
+- **Trenduri:** pentru `region: RO, genres: [hip hop]` vin hashtag-uri generice (`#ootd`). Verifică dacă filtrul prin rider le scoate înainte să ajungă la planner.
+- **Apify** e pornit, dar rulează doar în cron-ul de la 06:00; nu l-am testat.
