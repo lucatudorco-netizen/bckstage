@@ -87,6 +87,8 @@ export const media = new Hono<AppEnv>()
     return c.body(Readable.toWeb(createReadStream(file.abs)) as ReadableStream, 200, { ...headers, "Content-Length": String(file.size) });
   })
   // ---- Tools
+  // Stats screenshot → numbers (B2, additive). The image is uploaded first with POST /media.
+  .post("/media/:id/read-screenshot", async (c) => reply(c, JobAccepted, await svc.startScreenshotRead(artistOf(c), c.req.param("id")), 202))
   .post("/tools/shorts", validate("json", ShortsRequest), async (c) =>
     reply(c, JobAccepted, await svc.startShorts(artistOf(c), c.req.valid("json").mediaId), 202),
   )
