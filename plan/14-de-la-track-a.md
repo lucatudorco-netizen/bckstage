@@ -67,3 +67,13 @@ Ce merge live: scrape ScrapeCreators (posts + metrici TikTok/IG, trenduri), YouT
 - **Trenduri:** pentru `region: RO, genres: [hip hop]` vin hashtag-uri generice (`#ootd`). Verifică dacă filtrul prin rider le scoate înainte să ajungă la planner.
 - **Apify** e pornit, dar rulează doar în cron-ul de la 06:00; nu l-am testat.
 - **Apify testat live (12 dec, 18:00):** ascultători lunari Spotify în 6 s, TikTok (posts + followers) în 9-16 s, Instagram (followers) în 16 s; Instagram posts a întors 2 din 3 cerute. E mult sub cele 300 s din comentariu, deci **propunere:** rulează Apify și la onboarding (`ingest` / `scrapeArtist`), nu doar în cron-ul de la 06:00, ca artistul real din demo să aibă cifra de Spotify din prima zi.
+
+## Experimentul cu artistul real: 6teenmolly (acord primit), 12 dec seara
+
+Cont live pe bck.atlas-scales.ro, artist `6fb4bdab-1931-46ba-b4ce-e5a316ceb639`. Handle-uri manuale: TikTok și Instagram `6teenmolly`, YouTube `@6teenmolly-p1r` (canal `UCHAYSoyRsT5iidIMvi0KhCg`), Spotify `2dHEKBDFRQCRi5QZZLaPTD`. Analiza live a mers (12 postări, rider v1) și riderul e bun și onest: voce, cele mai bune postări, ore, date lipsă.
+
+**De reparat sau de decis (Track B), în ordinea importanței pentru demo:**
+1. **Contul de publicare separat de handle-urile citite** (decizia echipei): artistul real e citit prin handle-uri publice, dar publicarea din demo se face pe contul nostru de test, conectat prin Zernio. Conectarea contului de test **nu trebuie** să suprascrie handle-ul citit pentru aceeași platformă (azi `sync-accounts` face exact asta). Propunere: în `social_accounts`, rândul `provider` (publicare) și rândul `manual` (citire) să poată coexista pe aceeași platformă; scrape-ul folosește handle-ul manual, publicarea folosește contul provider.
+2. **Formatele nu sunt clasificate în live:** toate cele 12 postări au ieșit `other` („format not classified in the data”), deci pilonii, criticul și planner-ul n-au cu ce lucra. În demo formatele vin din fixtures; în live trebuie un clasificator (din caption, sunet, durată sau keyframes).
+3. **YouTube apare ca dată lipsă** („YouTube posts”), deși API-ul întoarce 3 videoclipuri pentru `@6teenmolly-p1r` (playlistItems pe `UUHAYSoyRsT5iidIMvi0KhCg` merge). Probabil ingestia nu citește postările YouTube sau le pierde.
+4. **Spotify (ascultători lunari)** nu e citit la onboarding, doar la 06:00 (vezi propunerea Apify de mai sus). Pentru prezentare trebuie cifra din prima.
