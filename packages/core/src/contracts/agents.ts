@@ -141,7 +141,8 @@ export const Recommendation = z.object({
   title: z.string().describe("e.g. \"Don't drop 'Neon' yet\""),
   body: z.string(),
   why: z.string(),
-  dataRefs: z.array(DataRef),
+  /** Every recommendation cites the artist's own data (non-negotiable 3). */
+  dataRefs: z.array(DataRef).min(1),
   action: z.object({ label: z.string(), deepLink: z.string() }).nullable(),
 });
 export type Recommendation = z.infer<typeof Recommendation>;
@@ -154,6 +155,8 @@ export const MascotMessage = z.object({
   text: z.string().describe("Calm tour-manager voice, short, next step + why"),
   pose: MascotPose,
   deepLink: z.string().nullable(),
+  /** Set when the text quotes a number. */
+  dataRefs: z.array(DataRef).optional(),
 });
 export type MascotMessage = z.infer<typeof MascotMessage>;
 
