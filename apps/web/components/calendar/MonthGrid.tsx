@@ -51,14 +51,12 @@ export function MonthGrid({ month, selected, itemsByDate, onSelect, onSwipe }: P
               aria-current={isToday ? "date" : undefined}
               aria-label={cellLabel(date, items, isToday)}
               onClick={() => onSelect(date)}
-              className="flex h-12 flex-col items-center justify-start gap-[3px] pt-1 transition-transform active:scale-[0.94]"
+              className="flex h-12 flex-col items-center justify-start gap-1 pt-0.5 transition-transform active:scale-[0.94]"
             >
               <span
                 className={cn(
                   "flex size-8 items-center justify-center rounded-full text-callout tabular-nums",
-                  isToday ? "bg-fg font-semibold text-bg" : inMonth ? "font-medium text-fg" : "font-medium text-line",
-                  isSelected && !isToday && "ring-[1.5px] ring-fg",
-                  isSelected && isToday && "ring-[1.5px] ring-fg ring-offset-2 ring-offset-bg",
+                  isSelected ? "bg-fg font-semibold text-bg" : isToday ? "bg-raised font-semibold text-fg" : inMonth ? "font-medium text-fg" : "font-medium text-line",
                 )}
               >
                 {dayNumber(date)}
