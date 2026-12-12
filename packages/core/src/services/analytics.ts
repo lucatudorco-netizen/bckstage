@@ -29,12 +29,15 @@ export async function growthSeries(artistId: string): Promise<Series[]> {
     .from(metricSnapshots)
     .where(and(eq(metricSnapshots.artistId, artistId), inArray(metricSnapshots.metric, ["followers", "subscribers", "monthly_listeners", "streams"])));
   const series = await Promise.all(
-    keys.map((k) =>
+    keys.filter(isAccountLevel).map((k) =>
       metricSeries({ artistId, platform: k.platform as Platform, metric: k.metric, subject: k.subject, label: metricLabel(k.platform as Platform, k.metric, k.subject) }),
     ),
   );
+  // Per-track streams belong to Best songs; Growth keeps account-level lines only.
   return series.filter((s): s is Series => s !== null);
 }
+
+const isAccountLevel = (k: { metric: string; subject: string | null }) => !(k.metric === "streams" && k.subject);
 
 /**
  * Read-side for GET /api/analytics. analytics.daily (B7) will precompute this
@@ -78,6 +81,8 @@ export async function getAnalytics(artistId: string): Promise<Analytics> {
     })
     .map((t) => ({ t, fits: trendFit(t, persona?.sheet ?? null, prefs, artist.genre) }))
     .filter((x): x is { t: (typeof trendRows)[number]; fits: string } => x.fits !== null)
+    // A real artist never sees simulated trends next to their own numbers; demo artists do (labelled).
+    .filter((x) => artist.isDemo || x.t.source !== "demo")
     .sort((a, b) => (b.t.growth ?? 0) - (a.t.growth ?? 0));
 
   const multiples = multiplesVsMedian(
