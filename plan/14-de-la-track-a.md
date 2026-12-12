@@ -77,3 +77,9 @@ Cont live pe bck.atlas-scales.ro, artist `6fb4bdab-1931-46ba-b4ce-e5a316ceb639`.
 2. **Formatele nu sunt clasificate în live:** toate cele 12 postări au ieșit `other` („format not classified in the data”), deci pilonii, criticul și planner-ul n-au cu ce lucra. În demo formatele vin din fixtures; în live trebuie un clasificator (din caption, sunet, durată sau keyframes).
 3. **YouTube apare ca dată lipsă** („YouTube posts”), deși API-ul întoarce 3 videoclipuri pentru `@6teenmolly-p1r` (playlistItems pe `UUHAYSoyRsT5iidIMvi0KhCg` merge). Probabil ingestia nu citește postările YouTube sau le pierde.
 4. **Spotify (ascultători lunari)** nu e citit la onboarding, doar la 06:00 (vezi propunerea Apify de mai sus). Pentru prezentare trebuie cifra din prima.
+
+## După deploy-ul `47e31eb` (12 dec, seara): pentru Dennis
+
+Măsurat live, pe un cont nou cu handle-urile lui 6teenmolly: onboarding **5 s** (din cache), întrebările planului la **6 s**, plan gata la **~40 s** după răspunsuri (înainte ~4 min); sfatul zilei apare la câteva secunde după onboarding; Best songs: 5 piese.
+
+**De reparat, important pentru review-ul din demo:** când criticul respinge o postare pentru o greșeală de fapt (dată, cifră) și planner-ul o corectează păstrând **același titlu și slot**, ambele rânduri ajung în timeline: vechea versiune ca `rejected_by_critic` și cea corectată ca `pending_artist`. În UI apare aceeași idee și în plan, și la „Ideas your manager cut”. Exemplu: timeline `<vezi ultimul plan al contului jury-test>`, cu „Second verse snippet”, „Hook snippet as the countdown” și „OUT NOW on release day”. Propunere: în `timelineGenerate.ts` (pasul critic), o respingere care primește un înlocuitor cu același titlu sau slot nu se mai salvează ca `rejected_by_critic` (e o corectură, nu o idee tăiată). La „cut” rămân doar ideile chiar scoase, ideal cele care încalcă formatele artistului.
