@@ -1,13 +1,19 @@
 import { Hono } from "hono";
 import { auth } from "@bckstage/core/auth";
-import { DemoPersona, DemoResponse, DevScenario, DevScenarioResponse, Job, Me } from "@bckstage/core/contracts";
-import { demoTarget, getJob, getMe, runDevScenario, ServiceError } from "@bckstage/core/services";
+import { DemoPersona, DemoResponse, DevScenario, DevScenarioResponse, Job, LoginRequest, LoginResponse, Me } from "@bckstage/core/contracts";
+import { demoTarget, emailLogin, getJob, getMe, runDevScenario, ServiceError } from "@bckstage/core/services";
 import { z } from "zod";
 import type { AppEnv } from "../env";
 import { reply, validate } from "../lib/http";
 
-/** Demo login, /me and job polling. */
+/** Login, demo login, /me and job polling. */
 export const core = new Hono<AppEnv>()
+  // Email + password; creates the account when the email is new.
+  .post("/login", validate("json", LoginRequest), async (c) => {
+    const { headers, response } = await emailLogin(c.req.valid("json"));
+    for (const cookie of headers.getSetCookie()) c.header("Set-Cookie", cookie, { append: true });
+    return reply(c, LoginResponse, response);
+  })
   .post("/demo/:persona", validate("param", z.object({ persona: DemoPersona })), async (c) => {
     const { userId, redirectTo } = demoTarget(c.req.valid("param").persona);
     const { headers } = await auth.api.demoSignIn({ body: { userId }, returnHeaders: true });

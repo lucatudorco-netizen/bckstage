@@ -231,6 +231,15 @@ export type Consistency = z.infer<typeof Consistency>;
 // Demo, session, dev
 // =====================================================================
 
+/** One-step login for the demo: signs in, or creates the account if the email is new (additive). */
+export const LoginRequest = z.object({
+  email: z.email().max(200),
+  password: z.string().min(8, "Use at least 8 characters.").max(128),
+});
+export type LoginRequest = z.infer<typeof LoginRequest>;
+export const LoginResponse = z.object({ created: z.boolean(), redirectTo: z.string() });
+export type LoginResponse = z.infer<typeof LoginResponse>;
+
 export const DemoPersona = z.enum(["trap", "pop", "folk", "label"]);
 export type DemoPersona = z.infer<typeof DemoPersona>;
 export const DemoResponse = z.object({ redirectTo: z.string() });

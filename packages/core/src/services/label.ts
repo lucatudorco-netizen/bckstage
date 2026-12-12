@@ -141,5 +141,5 @@ export async function acceptInvite(viewer: Viewer, id: string) {
     await tx.update(invitation).set({ status: "accepted" }).where(eq(invitation.id, id));
   });
   const [persona] = await db.select({ id: personas.id }).from(personas).where(eq(personas.artistId, artistId)).limit(1);
-  return { redirectTo: persona ? "/home" : "/onboarding" };
+  return { redirectTo: persona ? "/home" : "/onboarding/connect" };
 }

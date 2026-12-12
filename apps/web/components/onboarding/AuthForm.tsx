@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button, LargeTitle, NavBar, Screen } from "@/components/app";
-import { api } from "@/lib/api-client";
+import { api, ApiError } from "@/lib/api-client";
 import { authCopy, welcomeCopy } from "./copy";
 import { DemoSheet } from "./DemoSheet";
 import { Field, FieldGroup, FormMessage } from "./Field";
@@ -14,8 +14,10 @@ type Mode = "signup" | "login";
 const FORM_ID = "auth-form";
 
 /**
- * Email + password through Better Auth (`/api/auth/sign-up/email`, `/api/auth/sign-in/email`).
- * Same-origin, so the session cookie just works. `invite` is carried along for B1 to accept.
+ * Email + password. Sign up goes through Better Auth (`/api/auth/sign-up/email`).
+ * Log in goes through `POST /api/login`, which also creates the account when the
+ * email is new (demo: email + password is enough). Same-origin, so the session
+ * cookie just works. `invite` is carried along for B1 to accept.
  */
 export function AuthForm({ mode, invite }: { mode: Mode; invite?: string | null }) {
   const router = useRouter();
@@ -29,7 +31,7 @@ export function AuthForm({ mode, invite }: { mode: Mode; invite?: string | null 
   const [demoOpen, setDemoOpen] = useState(false);
 
   const isSignup = mode === "signup";
-  const canSubmit = email.includes("@") && password.length >= (isSignup ? 8 : 1) && (!isSignup || name.trim().length > 0);
+  const canSubmit = email.includes("@") && password.length >= 8 && (!isSignup || name.trim().length > 0);
   const query = invite ? `?invite=${encodeURIComponent(invite)}` : "";
 
   async function submit(e: React.FormEvent) {
@@ -42,7 +44,7 @@ export function AuthForm({ mode, invite }: { mode: Mode; invite?: string | null 
     else if (result.kind === "error") setError(result.message);
     else {
       qc.clear();
-      router.push(await nextRoute(mode));
+      router.push(result.redirectTo ?? (await nextRoute(mode)));
       return;
     }
     setBusy(false);
@@ -66,7 +68,7 @@ export function AuthForm({ mode, invite }: { mode: Mode; invite?: string | null 
       <LargeTitle title={isSignup ? authCopy.signupTitle : authCopy.loginTitle} subtitle={isSignup ? authCopy.signupSub : authCopy.loginSub} />
 
       <form id={FORM_ID} onSubmit={submit} noValidate className="flex flex-col gap-3 pt-4">
-        <FieldGroup footer={isSignup ? authCopy.passwordHint : undefined}>
+        <FieldGroup footer={isSignup ? authCopy.passwordHint : authCopy.loginHint}>
           {isSignup ? (
             <Field label={authCopy.name} name="name" type="text" autoComplete="name" autoCapitalize="words" enterKeyHint="next" value={name} onChange={(e) => setName(e.target.value)} />
           ) : null}
@@ -88,7 +90,7 @@ export function AuthForm({ mode, invite }: { mode: Mode; invite?: string | null 
             name="password"
             type="password"
             autoComplete={isSignup ? "new-password" : "current-password"}
-            minLength={isSignup ? 8 : undefined}
+            minLength={8}
             enterKeyHint="go"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -119,10 +121,11 @@ export function AuthForm({ mode, invite }: { mode: Mode; invite?: string | null 
   );
 }
 
-type AuthResult = { kind: "ok" } | { kind: "error"; message: string } | { kind: "unavailable" };
+type AuthResult = { kind: "ok"; redirectTo?: string } | { kind: "error"; message: string } | { kind: "unavailable" };
 
 async function callAuth(mode: Mode, body: { name: string; email: string; password: string }): Promise<AuthResult> {
-  const path = mode === "signup" ? "/api/auth/sign-up/email" : "/api/auth/sign-in/email";
+  if (mode === "login") return quickLogin(body);
+  const path = "/api/auth/sign-up/email";
   const payload = mode === "signup" ? body : { email: body.email, password: body.password };
   let res: Response;
   try {
@@ -136,6 +139,17 @@ async function callAuth(mode: Mode, body: { name: string; email: string; passwor
   const json = (await res.json().catch(() => null)) as { message?: string; code?: string } | null;
   if (json?.code === "EMAIL_PASSWORD_SIGN_UP_DISABLED" || json?.code === "EMAIL_PASSWORD_DISABLED") return { kind: "unavailable" };
   return { kind: "error", message: friendlyAuthError(json) };
+}
+
+/** `POST /api/login`: signs in, or creates the account when the email is new. */
+async function quickLogin(body: { email: string; password: string }): Promise<AuthResult> {
+  try {
+    const { redirectTo } = await api.login({ email: body.email, password: body.password });
+    return { kind: "ok", redirectTo };
+  } catch (err) {
+    if (err instanceof ApiError) return err.status === 404 ? { kind: "unavailable" } : { kind: "error", message: err.message };
+    return { kind: "error", message: authCopy.offline };
+  }
 }
 
 function friendlyAuthError(json: { message?: string; code?: string } | null): string {

@@ -29,6 +29,7 @@ import {
   NotificationList,
   NotificationSettings,
   Ok,
+  LoginResponse,
   Show,
   ShowList,
   PlannedPost,
@@ -103,6 +104,7 @@ const patch = <S extends z.ZodType>(schema: S, path: string, body: unknown) => r
 
 export const api = {
   // Demo, session, dev
+  login: (body: { email: string; password: string }) => post(LoginResponse, "/login", body),
   demo: (persona: DemoPersona) => post(DemoResponse, `/demo/${persona}`),
   me: () => get(Me, "/me"),
   devScenario: (id: DevScenario) => post(DevScenarioResponse, `/dev/scenario/${id}`),

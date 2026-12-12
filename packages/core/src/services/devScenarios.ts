@@ -37,7 +37,7 @@ async function fresh(today: string): Promise<Result> {
       .set({ handles: {}, onboardingAnswers: null, providerProfileId: null, spotifyArtistId: null })
       .where(eq(t.artists.id, artistId));
   });
-  return { userId: demoUserFor("trap").id, redirectTo: "/onboarding" };
+  return { userId: demoUserFor("trap").id, redirectTo: "/onboarding/connect" };
 }
 
 async function onboarded(today: string): Promise<Result> {
