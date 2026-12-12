@@ -1,0 +1,15 @@
+{
+  "name": "bckstage",
+  "private": true,
+  "packageManager": "pnpm@12.29.0",
+  "scripts": {
+    "dev": "concurrently -n web,worker -c magenta,cyan \"pnpm --filter @bckstage/web dev\" \"pnpm --filter @bckstage/worker dev\"",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm --filter @bckstage/web lint"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "typescript": "^5"
+  }
+}

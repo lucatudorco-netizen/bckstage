@@ -38,6 +38,7 @@ Un manager de marketing AI pentru artiști, în buzunar. Artistul trebuie să-l 
 | D12 | Casa de discuri | Model de abonament cu locuri (ex. 100 de locuri). Casa invită artiștii. Are login separat de admin |
 | D13 | Limba interfeței | Engleză |
 | D14 | Mascota | Rămâne de stabilit (nume și design). Până atunci folosim un placeholder |
+| D15 | Ordinea editorului video | Editorul video (auto shorts + trim/crop/text: B8 și partea video din A9) se face **la final**, după ce restul aplicației merge. Generatorul de coperte rămâne la locul lui. Până atunci, „Edit in Tools” din Post today poate lipsi sau duce la un ecran „coming soon” |
 
 ## Ce intră azi
 

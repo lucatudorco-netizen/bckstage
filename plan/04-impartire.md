@@ -21,8 +21,9 @@
 | **P0 — Fundația** | 0-1,5 | *Făcută de **Dennis** (a pornit-o deja), împinsă pe `main`. Track A face între timp schițele în Claude Design:* monorepo, Next + shadcn + shell-ul de telefon, schema Drizzle, contractele, fixture-urile celor 3 artiști demo + casa, seed, scheletul worker-ului, docker-compose, `.env.example` | (aceeași) |
 | **P1 — Bucla principală** | 1,5-7 | A1 Landing + demo + auth UI · A2 Onboarding · A3 Home · A4 Calendar | B1 Auth + demo + API de bază · B2 Ingest (date) · B3 Agenții: persona · B4 Agenții: timeline + critic |
 | **P2 — Timeline și Daily** | 7-12 | A5 Wizard + Generating + Review · A6 Post today (upload → descriere → aprobare → publicare) | B5 Reguli (termene, momente, ratări) + reminders + push · B6 Publicarea prin serviciul de postare |
-| **P3 — Analytics, casa de discuri, Tools** | 12-16 | A7 Analytics + Profile · A8 Label admin · A9 Tools UI | B7 analytics.daily + radar + recomandări · B8 ffmpeg: shorts + editor · B9 Generatorul de coperte |
+| **P3 — Analytics, casa de discuri, Tools** | 12-16 | A7 Analytics + Profile · A8 Label admin · A9 Tools UI (doar coperta; video la final, D15) | B7 analytics.daily + radar + recomandări · B9 Generatorul de coperte |
 | **P4 — Lustruire și demo** | 16-20 | PWA instalabil, animații, stări goale și de loading, mascota | Deploy pe Hetzner, date demo bogate, calitatea agenților pe cei 3 artiști |
+| **P5 — Editorul video (D15)** | după ce restul merge | A9 partea video: shorts + editor | B8 ffmpeg: shorts + editor |
 | **Rezervă** | 20-24 | Efecte AI (dacă e timp), bug-uri, pitch | |
 
 ### Puncte de sincronizare (5 minute fiecare)
