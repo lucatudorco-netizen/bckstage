@@ -5,6 +5,7 @@ import { and, desc, eq } from "drizzle-orm";
 import type { Media, MediaKind } from "../contracts";
 import { config } from "../config";
 import { db } from "../db/client";
+import { probe } from "../video";
 import { media, plannedPosts } from "../db/schema";
 import { getPlannedPostRow } from "./artist";
 import { badRequest, notFound } from "./errors";
@@ -38,6 +39,16 @@ export async function prepareUpload(artistId: string, mime: string) {
 /** Saves the media row once the file is on disk; an approved post with media becomes media_ready. */
 export async function finishUpload(args: { artistId: string; id: string; rel: string; mime: string; plannedPostId?: string; kind?: MediaKind }) {
   if (args.plannedPostId) await getPlannedPostRow(args.artistId, args.plannedPostId);
+  // Duration and size from ffprobe (best effort: an unreadable file still uploads).
+  let meta: { durationSec: number | null; width: number | null; height: number | null } = { durationSec: null, width: null, height: null };
+  if (args.mime.startsWith("video/")) {
+    try {
+      const p = await probe(path.join(uploadRoot(), args.rel));
+      meta = { durationSec: p.durationSec, width: p.width, height: p.height };
+    } catch (err) {
+      console.warn(`[media] ffprobe failed for ${args.id}: ${(err as Error).message}`);
+    }
+  }
   const [row] = await db
     .insert(media)
     .values({
@@ -47,6 +58,7 @@ export async function finishUpload(args: { artistId: string; id: string; rel: st
       kind: args.kind ?? "raw",
       path: args.rel,
       mime: args.mime,
+      ...meta,
     })
     .returning();
   if (args.plannedPostId) {

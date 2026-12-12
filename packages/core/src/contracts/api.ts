@@ -117,6 +117,10 @@ export const PlannedPost = z.object({
   rejectReason: z.string().nullable(),
   media: z.array(Media),
   publish: z.array(PublishResult),
+  /** When the artist approved it (null until approved). Additive. */
+  approvedAt: IsoDateTime.nullable().optional(),
+  /** Stats of the real posts this plan item became (publish external id ↔ post). Additive. */
+  results: z.array(z.lazy(() => PostSummary)).optional(),
 });
 export type PlannedPost = z.infer<typeof PlannedPost>;
 
@@ -243,6 +247,21 @@ export type DevScenario = z.infer<typeof DevScenario>;
 export const DevScenarioResponse = z.object({ ok: z.literal(true), redirectTo: z.string() });
 
 export const Health = z.object({ ok: z.literal(true) });
+
+/** Optional body of POST /api/planned-posts/:id/publish. TikTok requires the artist's explicit consent checkbox. Additive. */
+export const TikTokPublishOptions = z.object({
+  contentPreviewConfirmed: z.boolean(),
+  expressConsentGiven: z.boolean(),
+  /** From the creator-info endpoint; the server picks one when omitted. */
+  privacyLevel: z.string().optional(),
+  /** Send to the creator's TikTok inbox instead of posting publicly. */
+  draft: z.boolean().optional(),
+});
+export const PublishRequestBody = z.object({ tiktok: TikTokPublishOptions.optional() });
+export type PublishRequestBody = z.infer<typeof PublishRequestBody>;
+
+/** VAPID public key for PushManager.subscribe (null = push not configured). Additive. */
+export const PushPublicKey = z.object({ key: z.string().nullable() });
 
 // =====================================================================
 // Onboarding and profile
@@ -492,7 +511,16 @@ export type RosterArtist = z.infer<typeof RosterArtist>;
 export const Roster = z.object({
   org: OrgSummary,
   /** Breakout Radar: artists whose growth is accelerating (7d slope vs 30d slope). */
-  radar: z.array(z.object({ artist: ArtistSummary, acceleration: z.number(), series: z.array(SeriesPoint) })),
+  radar: z.array(
+    z.object({
+      artist: ArtistSummary,
+      acceleration: z.number(),
+      series: z.array(SeriesPoint),
+      /** Where the series (and so the acceleration) comes from. */
+      source: Source,
+      capturedAt: IsoDateTime,
+    }),
+  ),
   artists: z.array(RosterArtist),
 });
 export type Roster = z.infer<typeof Roster>;
@@ -518,3 +546,12 @@ export const Invite = z.object({
 });
 export type Invite = z.infer<typeof Invite>;
 export const InviteList = z.array(Invite);
+
+/** Public view of an invite link (/invite/[token]) before signing in. Additive (B1). */
+export const InviteInfo = z.object({
+  id: z.string(),
+  labelName: z.string(),
+  status: z.enum(["pending", "accepted", "expired", "canceled", "full"]),
+});
+export type InviteInfo = z.infer<typeof InviteInfo>;
+export const InviteAcceptResponse = z.object({ redirectTo: z.string() });

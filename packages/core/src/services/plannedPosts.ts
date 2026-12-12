@@ -1,10 +1,10 @@
 import { and, eq, inArray } from "drizzle-orm";
-import type { DecisionRequest, PlannedPost, PlannedPostPatch } from "../contracts";
+import type { DecisionRequest, PlannedPost, PlannedPostPatch, PublishRequestBody } from "../contracts";
 import { isLive } from "../config";
 import { db } from "../db/client";
 import { media, plannedPosts, preferences, publishJobs } from "../db/schema";
 import { stepsFor } from "../jobs/definitions";
-import { getPlannedPost, getPlannedPostRow } from "./artist";
+import { getArtist, getPlannedPost, getPlannedPostRow } from "./artist";
 import { badRequest, conflict } from "./errors";
 import { startJob } from "./jobs";
 
@@ -13,7 +13,8 @@ export async function decide(artistId: string, id: string, body: DecisionRequest
   const row = await getPlannedPostRow(artistId, id);
   if (row.status !== "pending_artist") throw conflict("bad_status", "This post was already decided.");
   if (body.decision === "approve") {
-    await db.update(plannedPosts).set({ status: "approved" }).where(eq(plannedPosts.id, id));
+    const artist = await getArtist(artistId);
+    await db.update(plannedPosts).set({ status: "approved", approvedAt: new Date(), approvedBy: artist.userId }).where(eq(plannedPosts.id, id));
   } else {
     const reason = body.reason?.trim() || "Not for me";
     await db.update(plannedPosts).set({ status: "rejected", rejectReason: reason }).where(eq(plannedPosts.id, id));
@@ -63,18 +64,43 @@ export async function startCaption(artistId: string, id: string) {
 }
 
 /** Approve & Publish: only from media_ready (409 otherwise). One publish record per platform. */
-export async function startPublish(artistId: string, id: string) {
+/**
+ * One-click publish after approval (non-negotiable 4). Two guards: the post
+ * must be media_ready AND carry an approval stamp. TikTok needs the artist's
+ * explicit consent from the UI checkbox (never assumed).
+ */
+export async function startPublish(artistId: string, id: string, body: PublishRequestBody = {}) {
   const row = await getPlannedPostRow(artistId, id);
   if (row.status !== "media_ready") {
     throw conflict("not_ready", row.status === "approved" ? "Add your video before publishing." : "This post can't be published right now.");
   }
+  if (!row.approvedAt) throw conflict("not_approved", "Approve this post before publishing it.");
   if (!row.platforms.length) throw badRequest("no_platform", "Pick at least one platform.");
-  await db.update(plannedPosts).set({ status: "publishing" }).where(eq(plannedPosts.id, id));
-  await db.insert(publishJobs).values(row.platforms.map((platform) => ({ plannedPostId: id, platform, provider: isLive("zernio") ? ("zernio" as const) : ("demo" as const) })));
+  if (row.platforms.includes("tiktok") && !(body.tiktok?.contentPreviewConfirmed && body.tiktok.expressConsentGiven)) {
+    throw badRequest("tiktok_consent", "Confirm the TikTok checkbox before publishing.");
+  }
+  // Conditional update: a double tap can't start two publish jobs.
+  const claimed = await db
+    .update(plannedPosts)
+    .set({ status: "publishing" })
+    .where(and(eq(plannedPosts.id, id), eq(plannedPosts.status, "media_ready")))
+    .returning({ id: plannedPosts.id });
+  if (!claimed.length) throw conflict("already_publishing", "This post is already being published.");
+  const provider = isLive("zernio") ? ("zernio" as const) : ("demo" as const);
+  const existing = await db.select().from(publishJobs).where(eq(publishJobs.plannedPostId, id));
+  for (const platform of row.platforms) {
+    const prev = existing.find((r) => r.platform === platform);
+    if (prev?.status === "posted") continue; // a retry never re-posts a platform that went out
+    await db
+      .insert(publishJobs)
+      .values({ plannedPostId: id, platform, provider })
+      .onConflictDoUpdate({ target: [publishJobs.plannedPostId, publishJobs.platform], set: { status: "queued", error: null, provider } });
+  }
+  const pending = row.platforms.filter((p) => existing.find((r) => r.platform === p)?.status !== "posted");
   const jobId = await startJob({
     type: "post.publish",
-    steps: stepsFor("post.publish", { platforms: row.platforms }),
-    input: { plannedPostId: id },
+    steps: stepsFor("post.publish", { platforms: pending }),
+    input: { plannedPostId: id, tiktok: body.tiktok ?? null },
     artistId,
   });
   return { jobId };

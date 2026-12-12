@@ -2,18 +2,9 @@ import { eq } from "drizzle-orm";
 import type { Job, JobStep, JobType } from "../contracts";
 import { db } from "../db/client";
 import { jobs } from "../db/schema";
+import { enqueue } from "../jobs/queue";
 import { notFound } from "./errors";
 import type { Viewer } from "./viewer";
-
-/**
- * Hook the worker queue registers (chunk 5: pg-boss). Until then jobs are
- * created as `queued` rows and wait for the worker.
- */
-type Enqueue = (type: JobType, jobId: string) => Promise<void>;
-let enqueue: Enqueue | null = null;
-export const setJobQueue = (fn: Enqueue) => {
-  enqueue = fn;
-};
 
 export async function startJob(args: {
   type: JobType;
@@ -32,7 +23,7 @@ export async function startJob(args: {
       timelineId: args.timelineId ?? null,
     })
     .returning({ id: jobs.id });
-  await enqueue?.(args.type, row!.id);
+  await enqueue(args.type, row!.id);
   return row!.id;
 }
 

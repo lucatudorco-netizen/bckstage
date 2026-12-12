@@ -1,7 +1,7 @@
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import type { CreateTimelineRequest, Timeline } from "../contracts";
 import { db } from "../db/client";
-import { pipelineQuestions, plannedPosts, releases, timelines } from "../db/schema";
+import { artists, pipelineQuestions, plannedPosts, releases, timelines } from "../db/schema";
 import { stepsFor } from "../jobs/definitions";
 import { hydratePlannedPosts } from "./artist";
 import { badRequest, conflict, notFound } from "./errors";
@@ -97,9 +97,10 @@ export async function answerTimeline(artistId: string, id: string, answers: { qu
 export async function acceptAll(artistId: string, id: string): Promise<Timeline> {
   const row = await timelineRow(artistId, id);
   if (row.status !== "review" && row.status !== "active") throw conflict("bad_status", "This plan isn't ready for review yet.");
+  const [artist] = await db.select({ userId: artists.userId }).from(artists).where(eq(artists.id, artistId));
   await db
     .update(plannedPosts)
-    .set({ status: "approved" })
+    .set({ status: "approved", approvedAt: new Date(), approvedBy: artist?.userId ?? null })
     .where(and(eq(plannedPosts.timelineId, id), eq(plannedPosts.status, "pending_artist")));
   await db.update(timelines).set({ status: "active" }).where(eq(timelines.id, id));
   return getTimeline(artistId, id);

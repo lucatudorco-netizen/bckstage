@@ -9,7 +9,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@bckstage/core": "workspace:*"
+    "@bckstage/core": "workspace:*",
+    "pg-boss": "^12.41.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^24",

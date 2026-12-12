@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Goal, Platform, Stat } from "../contracts";
 import { db } from "../db/client";
-import { artists, goals, media, personas, plannedPosts, publishJobs } from "../db/schema";
+import { artists, goals, media, personas, plannedPosts, posts, publishJobs } from "../db/schema";
 import { notFound } from "./errors";
 import { toPlannedPost } from "./mappers";
 import { latestMetric, stat } from "./metrics";
@@ -84,9 +84,13 @@ export async function hydratePlannedPosts(rows: (typeof plannedPosts.$inferSelec
     db.select().from(media).where(inArray(media.plannedPostId, ids)).orderBy(media.createdAt),
     db.select().from(publishJobs).where(inArray(publishJobs.plannedPostId, ids)).orderBy(publishJobs.createdAt),
   ]);
-  return rows.map((r) =>
-    toPlannedPost(r, { media: m.filter((x) => x.plannedPostId === r.id), publish: p.filter((x) => x.plannedPostId === r.id) }),
-  );
+  const externalIds = p.filter((x) => x.status === "posted" && x.externalPostId).map((x) => x.externalPostId!);
+  const real = externalIds.length ? await db.select().from(posts).where(inArray(posts.externalId, externalIds)) : [];
+  return rows.map((r) => {
+    const pub = p.filter((x) => x.plannedPostId === r.id);
+    const results = real.filter((post) => pub.some((x) => x.externalPostId === post.externalId && x.platform === post.platform));
+    return toPlannedPost(r, { media: m.filter((x) => x.plannedPostId === r.id), publish: pub, results });
+  });
 }
 
 export async function getPlannedPostRow(artistId: string, id: string) {

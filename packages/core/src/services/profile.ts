@@ -1,9 +1,10 @@
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import type { AccountsRequest, OnboardingAnswers, PersonaSheet, Profile, ProfilePatch, PublishPlatform } from "../contracts";
 import type { z } from "zod";
-import { config, isLive } from "../config";
+import { config } from "../config";
+import { getPostingProvider } from "../integrations";
 import { db } from "../db/client";
-import { artists, personas, posts, preferences, socialAccounts } from "../db/schema";
+import { artists, jobs, personas, posts, preferences, socialAccounts } from "../db/schema";
 import { stepsFor } from "../jobs/definitions";
 import { getArtist, latestPersona } from "./artist";
 import { conflict } from "./errors";
@@ -37,11 +38,47 @@ export async function patchProfile(artistId: string, patch: ProfilePatch): Promi
 }
 
 /** Zernio connect link (B6). In demo mode it just comes back to our own connect screen. */
-export async function connectUrl(platform: PublishPlatform) {
-  if (isLive("zernio")) {
-    throw conflict("not_implemented", "Real account connection arrives with B6. Use the demo for now.");
+/** Where the artist goes to connect a platform (Zernio OAuth, or the demo page). */
+export async function connectUrl(artistId: string, platform: PublishPlatform) {
+  const artist = await getArtist(artistId);
+  const provider = getPostingProvider();
+  const profileId = await ensureProviderProfile(artistId, artist.name, artist.providerProfileId);
+  const redirect = `${config.appUrl}/onboarding/connect?connected=${platform}`;
+  return { url: await provider.connectUrl(profileId, platform, redirect) };
+}
+
+async function ensureProviderProfile(artistId: string, name: string, current: string | null) {
+  const profileId = await getPostingProvider().ensureProfile({ artistId, name, providerProfileId: current });
+  if (profileId !== current) await db.update(artists).set({ providerProfileId: profileId }).where(eq(artists.id, artistId));
+  return profileId;
+}
+
+/** After the OAuth redirect: read connected accounts from the provider into social_accounts. */
+export async function syncAccounts(artistId: string) {
+  const artist = await getArtist(artistId);
+  const profileId = await ensureProviderProfile(artistId, artist.name, artist.providerProfileId);
+  const connected = await getPostingProvider().listAccounts(profileId);
+  const handles = { ...artist.handles };
+  for (const acc of connected) {
+    if (acc.username) handles[acc.platform] = acc.username.replace(/^@/, "");
+    await db
+      .insert(socialAccounts)
+      .values({
+        artistId,
+        platform: acc.platform,
+        handle: acc.username,
+        connection: "provider",
+        providerAccountId: acc.accountId,
+        status: acc.active ? "connected" : "error",
+      })
+      .onConflictDoUpdate({
+        target: [socialAccounts.artistId, socialAccounts.platform],
+        set: { handle: acc.username, connection: "provider", providerAccountId: acc.accountId, status: acc.active ? "connected" : "error" },
+      });
   }
-  return { url: `${config.appUrl}/onboarding/connect?connected=${platform}&demo=1` };
+  await db.update(artists).set({ handles }).where(eq(artists.id, artistId));
+  const rows = await db.select().from(socialAccounts).where(eq(socialAccounts.artistId, artistId));
+  return rows.map(toSocialAccount);
 }
 
 export async function saveAccounts(artistId: string, body: z.infer<typeof AccountsRequest>) {
@@ -79,7 +116,20 @@ export async function startAnalysis(artistId: string) {
   return { jobId };
 }
 
+/**
+ * Saves the onboarding answers. If the rider already exists and no analysis is
+ * running, Agent 2 re-finalizes it with the answers (persona.build, mode finalize).
+ */
 export async function saveAnswers(artistId: string, answers: OnboardingAnswers) {
   await db.update(artists).set({ onboardingAnswers: answers }).where(eq(artists.id, artistId));
+  const persona = await latestPersona(artistId);
+  const [running] = await db
+    .select({ id: jobs.id })
+    .from(jobs)
+    .where(and(eq(jobs.artistId, artistId), eq(jobs.type, "persona.build"), inArray(jobs.status, ["queued", "running"])))
+    .limit(1);
+  if (persona && !running) {
+    await startJob({ type: "persona.build", steps: stepsFor("persona.build"), input: { mode: "finalize" }, artistId });
+  }
   return { ok: true as const };
 }

@@ -1,0 +1,199 @@
+/**
+ * timeline.generate (plan/03): brief (Agent 2) → ideas (Agent 1) → plan
+ * (Agent 3) → critic, with up to 2 regeneration rounds for rejected posts.
+ * Stops in needs_input when the planner has questions; resumes from `plan`.
+ */
+import { and, eq, gte, inArray, isNotNull, lte, ne } from "drizzle-orm";
+import { agents } from "../agents";
+import type { CalendarContext } from "../agents/types";
+import type { PlannedPostDraft } from "../contracts";
+import { db } from "../db/client";
+import { pipelineQuestions, plannedPosts, releases, timelines } from "../db/schema";
+import { todayIn } from "../lib/dates";
+import { demoId } from "../lib/demo-id";
+import { JobFailure, type JobRun } from "../jobs/run";
+import { releaseDeadlines } from "../rules/releaseDeadlines";
+import { notify } from "../services/notify";
+import { buildArtistStats } from "./artistStats";
+import { draftToRow, latestPersonaRow, preferencesFor, requireArtistRow, trendsFor } from "./common";
+
+const MAX_CRITIC_ROUNDS = 2;
+
+export async function timelineGenerate(job: JobRun) {
+  const { timelineId } = job.input<{ timelineId: string }>();
+  const [tl] = await db.select().from(timelines).where(eq(timelines.id, timelineId));
+  if (!tl) throw new JobFailure("no_timeline", "We couldn't find this plan.");
+  const artistId = tl.artistId;
+  const ctx = { artistId, timelineId };
+  const artist = await requireArtistRow(artistId);
+  const persona = await latestPersonaRow(artistId);
+  if (!persona) throw new JobFailure("no_persona", "Finish your rider first, then I can plan.");
+
+  await db.update(timelines).set({ status: "generating", jobId: job.id }).where(eq(timelines.id, timelineId));
+  const [release] = tl.releaseId ? await db.select().from(releases).where(eq(releases.id, tl.releaseId)) : [];
+  const releaseInfo = release ? { title: release.title, date: release.releaseDate } : null;
+  const prefs = await preferencesFor(artistId);
+  const answered = await db
+    .select()
+    .from(pipelineQuestions)
+    .where(and(eq(pipelineQuestions.timelineId, timelineId), isNotNull(pipelineQuestions.answer)));
+  const answers: Record<string, string> = { ...(tl.answers as Record<string, string>) };
+  for (const q of answered) answers[q.question] = q.answer!;
+
+  const stats = await buildArtistStats(artistId);
+
+  const brief =
+    tl.brief && job.isDone("brief")
+      ? tl.brief
+      : await job.step(
+          "brief",
+          async () => {
+          const b = await agents.brief(ctx, {
+            persona: persona.sheet,
+            timeline: { type: tl.type, goal: tl.goal, periodStart: tl.periodStart, periodEnd: tl.periodEnd, postsCount: tl.postsCount, release: releaseInfo },
+            answers,
+            preferences: prefs,
+          });
+          await db.update(timelines).set({ brief: b }).where(eq(timelines.id, timelineId));
+          return b;
+          },
+          { force: true },
+        );
+  if (!brief) throw new JobFailure("no_brief", "We couldn't read the plan's brief. Try again.");
+
+  const ideas =
+    tl.ideas && job.isDone("ideas")
+      ? tl.ideas
+      : await job.step(
+          "ideas",
+          async () => {
+          const pool = await agents.ideaPool(ctx, { persona: persona.sheet, brief, stats, trends: await trendsFor(artist.genre), preferences: prefs });
+          await db.update(timelines).set({ ideas: pool }).where(eq(timelines.id, timelineId));
+          return pool;
+          },
+          { force: true },
+        );
+  if (!ideas) throw new JobFailure("no_ideas", "We couldn't collect ideas. Try again.");
+
+  // Calendar context: deadlines, key moments and posts already planned in the period.
+  const fixed: CalendarContext["fixed"] = releaseInfo
+    ? releaseDeadlines(releaseInfo.date, releaseInfo.title)
+        .filter((d) => d.date >= tl.periodStart && d.date <= tl.periodEnd)
+        .map((d) => ({
+          date: d.date,
+          kind: "deadline" as const,
+          title: d.title,
+          ref: { type: "release" as const, id: release!.id, label: `${releaseInfo.title}: release day ${releaseInfo.date}` },
+        }))
+    : [];
+  const existing = await db
+    .select()
+    .from(plannedPosts)
+    .where(
+      and(
+        eq(plannedPosts.artistId, artistId),
+        gte(plannedPosts.date, tl.periodStart),
+        lte(plannedPosts.date, tl.periodEnd),
+        ne(plannedPosts.timelineId, timelineId),
+        inArray(plannedPosts.status, ["approved", "media_ready", "publishing", "posted"]),
+      ),
+    );
+  for (const e of existing.filter((x) => x.kind === "key_moment")) fixed.push({ date: e.date, kind: "key_moment", title: e.title });
+  const calendar: CalendarContext = {
+    today: todayIn(artist.timezone),
+    fixed,
+    taken: existing.filter((x) => x.kind === "content").map((x) => ({ date: x.date, title: x.title })),
+  };
+
+  const planned = await job.step("plan", async () => {
+    const out = await agents.plan(ctx, { persona: persona.sheet, brief, ideas, calendar, answers, noMoreQuestions: answered.length > 0 });
+    return out;
+  }, { force: true });
+  if (!planned) throw new JobFailure("no_plan", "We couldn't place the posts. Try again.");
+
+  if (planned.questions.length && answered.length === 0) {
+    await db.insert(pipelineQuestions).values(planned.questions.map((q) => ({ timelineId, question: q.question, options: q.options })));
+    await db.update(timelines).set({ status: "needs_input" }).where(eq(timelines.id, timelineId));
+    // The plan step will run again after the answers: mark it pending.
+    await job.setStepStatus("plan", "pending");
+    await notify({
+      artistId,
+      type: "needs_input",
+      title: "Quick question about your plan",
+      body: planned.questions[0]!.question,
+      deepLink: `/timeline/${timelineId}/generating`,
+      dedupeKey: `needs_input:${timelineId}:${job.id}`,
+    });
+    await job.needsInput({ timelineId, questions: planned.questions.length });
+    return;
+  }
+
+  // Critic, with regeneration of rejected posts (max 2 rounds).
+  const result = await job.step("critic", async () => {
+    let posts: PlannedPostDraft[] = planned.posts;
+    let verdicts = (await agents.critique(ctx, { persona: persona.sheet, preferences: prefs, posts })).verdicts;
+    const rejectedForGood: { post: PlannedPostDraft; reason: string }[] = [];
+    for (let round = 1; round <= MAX_CRITIC_ROUNDS; round++) {
+      const rejected = verdicts.filter((v) => v.verdict === "reject");
+      if (!rejected.length) break;
+      for (const v of rejected) if (posts[v.postIndex]) rejectedForGood.push({ post: posts[v.postIndex]!, reason: v.reason });
+      if (round === MAX_CRITIC_ROUNDS) {
+        posts = posts.filter((_, i) => !rejected.some((v) => v.postIndex === i));
+        break;
+      }
+      const feedback = rejected.filter((v) => posts[v.postIndex]).map((v) => ({ post: posts[v.postIndex]!, reason: v.reason, fix: v.fix }));
+      const redo = await agents.plan(ctx, { persona: persona.sheet, brief, ideas, calendar, answers, feedback, noMoreQuestions: true });
+      const kept = posts.filter((_, i) => !rejected.some((v) => v.postIndex === i));
+      const replacements = redo.posts.slice(0, rejected.length);
+      const review = await agents.critique(ctx, { persona: persona.sheet, preferences: prefs, posts: replacements });
+      posts = [...kept, ...replacements];
+      verdicts = review.verdicts.map((v) => ({ ...v, postIndex: v.postIndex + kept.length }));
+    }
+    return { approved: posts, rejected: rejectedForGood };
+  }, { force: true });
+  if (!result) throw new JobFailure("no_critic", "We couldn't check the plan. Try again.");
+
+  await job.step("ready", async () => {
+    // Replace anything this timeline proposed before (a resumed or regenerated run).
+    await db
+      .delete(plannedPosts)
+      .where(and(eq(plannedPosts.timelineId, timelineId), inArray(plannedPosts.status, ["proposed", "pending_artist", "rejected_by_critic"])));
+    const base = { artistId, timelineId, fallbackDate: tl.periodStart };
+    const rows = [
+      ...result.approved.map((d) => ({ ...draftToRow(d, base), status: "pending_artist" as const, criticVerdict: "approve" as const })),
+      ...result.rejected.map((r) => ({
+        ...draftToRow(r.post, base),
+        status: "rejected_by_critic" as const,
+        criticVerdict: "reject" as const,
+        criticReason: r.reason,
+      })),
+    ];
+    if (rows.length) await db.insert(plannedPosts).values(rows);
+    // Release deadlines go on the calendar with the plan (idempotent ids).
+    if (releaseInfo && release) {
+      const deadlineRows = releaseDeadlines(releaseInfo.date, releaseInfo.title).map((d) => ({
+        id: demoId(`deadline/${release.id}/${d.key}`),
+        artistId,
+        timelineId,
+        date: d.date,
+        title: d.title,
+        kind: "deadline" as const,
+        status: "approved" as const,
+        dataRefs: [{ type: "release" as const, id: release.id, label: `${release.title}: release day ${release.releaseDate}` }],
+      }));
+      await db.insert(plannedPosts).values(deadlineRows).onConflictDoNothing();
+    }
+  });
+
+  await db.update(timelines).set({ status: "review" }).where(eq(timelines.id, timelineId));
+  const cut = result.rejected.length;
+  await notify({
+    artistId,
+    type: "plan_ready",
+    title: "Your plan is ready",
+    body: `${result.approved.length} posts${cut ? `. I cut ${cut} that weren't you.` : "."}`,
+    deepLink: `/timeline/${timelineId}/review`,
+    dedupeKey: `plan_ready:${timelineId}:${job.id}`,
+  });
+  await job.done({ timelineId, posts: result.approved.length, rejected: cut });
+}

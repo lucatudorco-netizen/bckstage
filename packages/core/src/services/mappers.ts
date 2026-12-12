@@ -45,7 +45,7 @@ export const toPublishResult = (p: Row<typeof publishJobs>): PublishResult => ({
 
 export const toPlannedPost = (
   p: Row<typeof plannedPosts>,
-  extra: { media?: Row<typeof media>[]; publish?: Row<typeof publishJobs>[] } = {},
+  extra: { media?: Row<typeof media>[]; publish?: Row<typeof publishJobs>[]; results?: Row<typeof posts>[] } = {},
 ): PlannedPost => ({
   id: p.id,
   timelineId: p.timelineId,
@@ -65,6 +65,8 @@ export const toPlannedPost = (
   rejectReason: p.rejectReason,
   media: (extra.media ?? []).map(toMedia),
   publish: (extra.publish ?? []).map(toPublishResult),
+  approvedAt: p.approvedAt?.toISOString() ?? null,
+  results: (extra.results ?? []).map(toPostSummary),
 });
 
 /** A planned post whose day passed while still `approved` shows as missed until reminders flip it. */
@@ -81,7 +83,8 @@ export const toCalendarItem = (p: Row<typeof plannedPosts>, today: string): Cale
     title: p.title,
     description: p.kind === "content" ? p.why || null : p.why || null,
     plannedPostId: p.kind === "key_moment" ? null : p.id,
-    status: p.kind === "key_moment" ? null : status,
+    // Deadlines and key moments are calendar markers, not posts: no post status.
+    status: p.kind === "content" ? status : null,
   };
 };
 
