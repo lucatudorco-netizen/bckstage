@@ -133,7 +133,7 @@ async function evalArtist(key: DemoArtistKey, today: string): Promise<Row> {
   const takenDays = new Set(calendar.taken.map((t) => t.date));
   for (const p of approved) if (takenDays.has(p.date)) notes.push(`"${p.title}" double-books ${p.date}`);
 
-  // Caption mode + its critic, daily insight, covers, screenshot
+  // Caption mode + its critic, daily insight, covers
   let extraOk = true;
   const sample = approved[0];
   if (sample) {
@@ -155,10 +155,6 @@ async function evalArtist(key: DemoArtistKey, today: string): Promise<Row> {
   if (/\d/.test(daily.mascotMessage.text) && !mascotRefs.length) notes.push("mascot quotes a number without refs");
   const covers = await agents.coverPrompts(ctx, { persona, release: { title: fx.release.title }, mood: fx.answers(fctx).threeWords });
   if (covers.prompts.length !== 4) (extraOk = false), notes.push(`cover prompts: ${covers.prompts.length}, expected 4`);
-  if (!LIVE) {
-    const shot = await agents.readScreenshot(ctx, { imagePath: "/nonexistent.png" });
-    if (shot.readable || shot.metrics.length) (extraOk = false), notes.push("screenshot reader invented numbers");
-  }
 
   // Expectations from the plan (plan/03): the trap dance challenge is rejected.
   const danceRejected = rejectedLog.some((r) => /danc/i.test(postText(r.post)));

@@ -4,7 +4,7 @@
  * (BCKSTAGE_AGENT_DELAY_MS=0 turns that off for scripts).
  */
 import type { AgentApi } from "../types";
-import { caption, coverPrompts, critique, critiqueCaption, dailyInsights, readScreenshot } from "./misc";
+import { caption, coverPrompts, critique, critiqueCaption, dailyInsights } from "./misc";
 import { draftPersona, finalizePersona } from "./persona";
 import { brief, ideaPool, plan } from "./timeline";
 
@@ -32,6 +32,5 @@ export const demoAgents: AgentApi = {
   caption: slow(caption),
   critiqueCaption: slow(critiqueCaption),
   dailyInsights: slow(dailyInsights),
-  readScreenshot: slow(readScreenshot),
   coverPrompts: slow(coverPrompts),
 };

@@ -20,7 +20,6 @@ export const agents: AgentApi = {
   caption: (ctx, input) => impl().caption(ctx, input),
   critiqueCaption: (ctx, input) => impl().critiqueCaption(ctx, input),
   dailyInsights: (ctx, input) => impl().dailyInsights(ctx, input),
-  readScreenshot: (ctx, input) => impl().readScreenshot(ctx, input),
   coverPrompts: (ctx, input) => impl().coverPrompts(ctx, input),
 };
 

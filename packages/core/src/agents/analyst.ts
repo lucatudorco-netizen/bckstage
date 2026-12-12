@@ -1,11 +1,11 @@
 /**
- * Agent 1, the analyst (live, Claude): persona draft, idea pool, screenshot reading.
+ * Agent 1, the analyst (live, Claude): persona draft and idea pool.
  */
-import { IdeaPool, PersonaDraft, ScreenshotMetrics } from "../contracts";
+import { IdeaPool, PersonaDraft } from "../contracts";
 import { runAgent } from "./client";
 import { personaDossier, preferencesDossier, statsDossier, trendsDossier } from "./dossier";
 import { bannedFormatsIn, itemMatches, matchPillar, pillarAllows } from "./policy";
-import { ANALYST_IDEAS, ANALYST_PERSONA, ANALYST_SCREENSHOT } from "./prompts";
+import { ANALYST_IDEAS, ANALYST_PERSONA } from "./prompts";
 import { refIndexFor } from "./refs";
 import { sanitizePersona } from "./shared";
 import type { AgentApi } from "./types";
@@ -76,19 +76,3 @@ export function guardIdeas(pool: IdeaPool, input: Pick<Parameters<AgentApi["idea
   }
   return { ideas, excluded };
 }
-
-export const readScreenshot: AgentApi["readScreenshot"] = async (ctx, { imagePath }) => {
-  const out = await runAgent({
-    agent: "analyst.readScreenshot",
-    ctx,
-    schema: ScreenshotMetrics,
-    system: ANALYST_SCREENSHOT,
-    stable: [],
-    volatile: "Read the analytics numbers visible in this screenshot.",
-    images: [imagePath],
-    effort: "medium",
-    maxTokens: 4000,
-  });
-  // Never keep numbers from an image the model itself calls unreadable.
-  return out.readable ? { ...out, metrics: out.metrics.filter((m) => Number.isFinite(m.value)) } : { ...out, metrics: [] };
-};

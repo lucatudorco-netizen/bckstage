@@ -15,7 +15,6 @@ import type {
   PersonaSheet,
   PlannedPostDraft,
   PlannerOutput,
-  ScreenshotMetrics,
   TimelineBrief,
 } from "../contracts";
 import type { FormatStat } from "../rules/stats";
@@ -129,8 +128,6 @@ export interface AgentApi {
       refs: DataRef[];
     },
   ): Promise<DailyInsightsOutput>;
-  /** Reads numbers from an uploaded analytics screenshot. */
-  readScreenshot(ctx: AgentCtx, input: { imagePath: string }): Promise<ScreenshotMetrics>;
   /** Cover generator: 4 image prompts from the persona's aesthetic + the release + mood words. */
   coverPrompts(ctx: AgentCtx, input: { persona: PersonaSheet | null; release: { title: string }; mood: string[] }): Promise<{ prompts: string[] }>;
 }

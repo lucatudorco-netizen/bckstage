@@ -28,7 +28,7 @@ export const NeverDoes = z.object({
 export const DataGap = z.object({
   what: z.string().describe("e.g. 'TikTok views'"),
   impact: z.string(),
-  fix: z.string().describe("What the artist can do, e.g. 'Connect TikTok or upload screenshots'"),
+  fix: z.string().describe("What the artist can do, e.g. 'Connect TikTok'"),
 });
 export type DataGap = z.infer<typeof DataGap>;
 
@@ -166,10 +166,3 @@ export const DailyInsightsOutput = z.object({
 });
 export type DailyInsightsOutput = z.infer<typeof DailyInsightsOutput>;
 
-/** Numbers Claude reads from an uploaded screenshot (source: "screenshot"). */
-export const ScreenshotMetrics = z.object({
-  platform: z.string(),
-  metrics: z.array(z.object({ name: z.string(), value: z.number(), subject: z.string().nullable() })),
-  readable: z.boolean(),
-});
-export type ScreenshotMetrics = z.infer<typeof ScreenshotMetrics>;

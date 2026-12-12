@@ -14,7 +14,7 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /** Gap entry for something we couldn't read. */
 export function gapFor(what: string): DataGap {
-  return { what, impact: "We can't use it in your plan until we have it", fix: "Connect the account or upload a screenshot" };
+  return { what, impact: "We can't use it in your plan until we have it", fix: "Connect the account so we can read it automatically" };
 }
 
 /**

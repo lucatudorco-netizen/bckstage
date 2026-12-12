@@ -1,5 +1,5 @@
 /** Live agents (Claude). Only reached through agents/index.ts when isLive("anthropic"). */
-import { draftPersona, ideaPool, readScreenshot } from "./analyst";
+import { draftPersona, ideaPool } from "./analyst";
 import { brief, dailyInsights, finalizePersona } from "./assistant";
 import { critique, critiqueCaption } from "./critic";
 import { caption, coverPrompts, plan } from "./planner";
@@ -15,6 +15,5 @@ export const liveAgents: AgentApi = {
   caption,
   critiqueCaption,
   dailyInsights,
-  readScreenshot,
   coverPrompts,
 };

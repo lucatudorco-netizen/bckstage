@@ -1,5 +1,5 @@
 /**
- * Demo critic, caption, daily insight, screenshot and cover agents.
+ * Demo critic, caption, daily insight and cover agents.
  */
 import type { DataRef, MascotMessage, Recommendation } from "../../contracts";
 import { daysBetween } from "../../lib/dates";
@@ -131,9 +131,9 @@ export const dailyInsights: AgentApi["dailyInsights"] = async (_ctx, input) => {
       push(
         {
           title: `We can't track “${g.title}” yet`,
-          body: "We don't have the number behind this goal. Upload a screenshot of it so we can follow the progress.",
+          body: "We don't have the number behind this goal yet. Connect the account it comes from and we'll follow it every morning.",
           why: "Without the number we'd be guessing, and we don't guess.",
-          action: { label: "Upload a screenshot", deepLink: "/analytics" },
+          action: { label: "Connect accounts", deepLink: "/profile" },
         },
         given.slice(0, 1),
       );
@@ -157,10 +157,9 @@ export const dailyInsights: AgentApi["dailyInsights"] = async (_ctx, input) => {
   return { mascotMessage: mascot, recommendations };
 };
 
-// ---------- Screenshot and covers ----------
+// ---------- Covers ----------
 
 /** Demo never reads numbers from an image: inventing them would break rule #2. */
-export const readScreenshot: AgentApi["readScreenshot"] = async () => ({ platform: "unknown", metrics: [], readable: false });
 
 export const coverPrompts: AgentApi["coverPrompts"] = async (_ctx, { persona, release, mood }) => {
   const moodText = mood.length ? mood.join(", ") : (persona?.voice.tone.toLowerCase() ?? "honest");

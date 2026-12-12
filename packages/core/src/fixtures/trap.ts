@@ -120,7 +120,7 @@ export const trap: ArtistFixture = {
     ],
     dataGaps: [
       { what: "Instagram reach and saves", impact: "We only see public views", fix: "Connect Instagram" },
-      { what: "Spotify streams per track", impact: "The Beton goal can't track progress until release", fix: "Upload a Spotify for Artists screenshot after release" },
+      { what: "Spotify streams per track", impact: "The Beton goal can't track progress until release", fix: "We start tracking it automatically on release day" },
     ],
   }),
   planned: (ctx) => {

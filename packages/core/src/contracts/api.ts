@@ -68,8 +68,7 @@ export type PlannedPostStatus = z.infer<typeof PlannedPostStatus>;
 export const PlannedPostKind = z.enum(["content", "deadline", "key_moment"]);
 export type PlannedPostKind = z.infer<typeof PlannedPostKind>;
 
-/** `screenshot` = a stats screenshot the artist uploaded so we can read the numbers (B2). */
-export const MediaKind = z.enum(["raw", "edited", "short", "cover", "screenshot"]);
+export const MediaKind = z.enum(["raw", "edited", "short", "cover"]);
 export type MediaKind = z.infer<typeof MediaKind>;
 
 export const Media = z.object({

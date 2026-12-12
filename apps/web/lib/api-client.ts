@@ -172,5 +172,4 @@ export const api = {
   shows: () => get(ShowList, "/shows"),
   addShow: (body: { date: string; city: string; venue?: string | null; ticketUrl?: string | null }) => post(Show, "/shows", body),
   deleteShow: (id: string) => request(Ok, "DELETE", `/shows/${id}`, {}),
-  readScreenshot: (mediaId: string) => post(JobAccepted, `/media/${mediaId}/read-screenshot`),
 };

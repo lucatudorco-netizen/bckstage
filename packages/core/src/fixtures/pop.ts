@@ -142,7 +142,7 @@ export const pop: ArtistFixture = {
       },
     ],
     dataGaps: [
-      { what: "Where Neon's streams come from", impact: "We can't tell playlists from fans", fix: "Upload a Spotify for Artists screenshot" },
+      { what: "Where Neon's streams come from", impact: "We can't tell playlists from fans", fix: "Not available automatically yet: Spotify doesn't share it publicly" },
       { what: "YouTube Shorts retention", impact: "We only see views", fix: "Connect YouTube" },
     ],
   }),

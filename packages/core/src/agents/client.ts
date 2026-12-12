@@ -181,7 +181,7 @@ export type RunAgentOptions<S extends z.ZodType> = {
   stable: string[];
   /** What changes per call (the task, answers, today's date). Goes last. */
   volatile: string;
-  /** Local image files (covers, screenshots, keyframes), sent as base64 image blocks. */
+  /** Local image files (covers, keyframes), sent as base64 image blocks. */
   images?: string[];
   effort: Effort;
   maxTokens?: number;
