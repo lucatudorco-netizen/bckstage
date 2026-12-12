@@ -25,7 +25,8 @@ export const critique: AgentApi["critique"] = async (ctx, { persona, preferences
       "</posts>",
       `Return exactly ${posts.length} verdicts, postIndex 0 to ${posts.length - 1}.`,
     ].join("\n"),
-    effort: "high",
+    // medium: the hard rules in policy.ts already guarantee the rejects that matter.
+    effort: "medium",
     maxTokens: 8000,
     inputSummary: { posts: posts.length },
   });
@@ -52,7 +53,7 @@ export const critiqueCaption: AgentApi["critiqueCaption"] = async (ctx, { person
     system: CRITIC,
     stable: [personaDossier(persona)],
     volatile: `<caption>\n${JSON.stringify(caption, null, 1)}\n</caption>\nJudge only the caption and hashtags (voice, length, language, emoji, hashtags, neverDoes). Return exactly one verdict with postIndex 0.`,
-    effort: "high",
+    effort: "medium",
     maxTokens: 4000,
   });
   const model = out.verdicts[0];

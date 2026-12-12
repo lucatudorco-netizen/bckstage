@@ -2,6 +2,8 @@
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { CalendarItem } from "@bckstage/core/contracts";
+import Link from "next/link";
+import { Plus } from "lucide-react";
 import { ButtonLink, EmptyState, ErrorState, LargeTitle, Skeleton } from "@/components/app";
 import { longDate, relativeDay, shortDate } from "@/lib/format";
 import { useCalendar } from "@/lib/queries";
@@ -58,16 +60,21 @@ export function CalendarView({ initialDate }: { initialDate: string | null }) {
       <LargeTitle
         title="Calendar"
         trailing={
-          // Always rendered (hidden when on today) so the title never shifts.
-          <button
-            type="button"
-            onClick={goToday}
-            aria-hidden={!showToday}
-            tabIndex={showToday ? 0 : -1}
-            className={`-mr-2 flex h-11 items-center px-2 text-body font-medium text-muted active:opacity-60 ${showToday ? "" : "invisible"}`}
-          >
-            Today
-          </button>
+          <div className="-mr-2 flex items-center">
+            {/* Always rendered (hidden when on today) so the title never shifts. */}
+            <button
+              type="button"
+              onClick={goToday}
+              aria-hidden={!showToday}
+              tabIndex={showToday ? 0 : -1}
+              className={`flex h-11 items-center px-2 text-body font-medium text-muted active:opacity-60 ${showToday ? "" : "invisible"}`}
+            >
+              Today
+            </button>
+            <Link href="/timeline/new" aria-label="New plan" className="flex size-11 items-center justify-center rounded-full active:bg-card">
+              <Plus className="size-7" strokeWidth={2} aria-hidden="true" />
+            </Link>
+          </div>
         }
       />
 

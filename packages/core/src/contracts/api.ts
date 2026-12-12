@@ -119,6 +119,8 @@ export const ArchiveItem = z.object({
   status: ArchiveStatus,
   /** Local copy once downloaded (status "ready"). */
   mediaId: z.string().nullable(),
+  /** Optional (additive): why the local copy failed, when status is "failed". */
+  failureReason: z.string().nullable().optional(),
 });
 export type ArchiveItem = z.infer<typeof ArchiveItem>;
 export const ArchiveResponse = z.object({ items: z.array(ArchiveItem) });

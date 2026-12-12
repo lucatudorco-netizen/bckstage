@@ -141,7 +141,9 @@ export const posts = pgTable(
     capturedAt: capturedAt(),
   },
   (t) => [
-    uniqueIndex("posts_platform_external_uq").on(t.platform, t.externalId),
+    // Per artist: two accounts reading the same public handle each keep their own copy
+    // (a global key let the second account's ingest update the first one's rows).
+    uniqueIndex("posts_artist_platform_external_uq").on(t.artistId, t.platform, t.externalId),
     index("posts_artist_posted_idx").on(t.artistId, t.postedAt),
   ],
 );
@@ -386,6 +388,8 @@ export const archiveItems = pgTable(
     viewsSource: text("views_source").$type<Source>(),
     publishedAt: timestamp("published_at", { withTimezone: true }),
     status: text("status").$type<ArchiveStatus>().default("listed").notNull(),
+    /** Why the local copy failed (status "failed"), safe to show to the artist. */
+    failureReason: text("failure_reason"),
     mediaId: uuid("media_id").references(() => media.id, { onDelete: "set null" }),
     capturedAt: timestamp("captured_at", { withTimezone: true }).defaultNow().notNull(),
   },

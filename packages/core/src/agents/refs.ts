@@ -11,6 +11,7 @@
  *             "<artistId>:<metric>[:<subject>]"       (metric snapshots)
  *  - release / trend / answer: ids given in the input
  */
+import { humanizeIsoDates } from "../rules/humanQuestions";
 import { Source, type DataRef, type IdeaPool, type PersonaSheet } from "../contracts";
 import type { ArtistStats, CalendarContext, TrendInput } from "./types";
 
@@ -49,7 +50,8 @@ export class RefIndex {
   private refs = new Map<string, DataRef>();
 
   add(ref: DataRef | null | undefined): this {
-    if (ref && ref.id && !this.refs.has(ref.id)) this.refs.set(ref.id, ref);
+    // Labels are read by people: dates as "Thu 31 Dec", never ISO.
+    if (ref && ref.id && !this.refs.has(ref.id)) this.refs.set(ref.id, { ...ref, label: humanizeIsoDates(ref.label) });
     return this;
   }
   addAll(refs: Iterable<DataRef> | null | undefined): this {

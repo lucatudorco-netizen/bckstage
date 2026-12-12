@@ -54,7 +54,7 @@ function Analyzing() {
 
   return (
     <Screen bottom={<BottomActions phase={phase} answered={answered} questionsHref={questionsHref} onRestart={restart} restarting={analyze.isPending} restartError={analyze.error?.message} />}>
-      <NavBar back="/onboarding/connect" progress={{ step: 2, of: 3 }} />
+      <NavBar back="/onboarding/connect" fixedBack progress={{ step: 2, of: 3 }} />
       <div className="flex flex-1 flex-col justify-center gap-9 py-6">
         <div className="flex flex-col items-center gap-6 text-center">
           <Mascot pose={pose} size={104} />

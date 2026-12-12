@@ -33,7 +33,8 @@ Rules for the draft:
 - audience.topCities: only if the data names cities; otherwise use the artist's city alone. mainPlatform: the platform with the most views/followers in the data.
 - similarArtists: 2-3 real artists in the same scene and format, with a one-line why. If you aren't confident, return fewer.
 - dataGaps: everything under MISSING DATA, plus anything else you needed and didn't have, each with impact and a concrete fix (e.g. connect the account).
-- careerStage from follower/listener numbers and posting history: emerging (<~30K on the main platform), developing, established (>~250K).`;
+- careerStage from follower/listener numbers and posting history: emerging (<~30K on the main platform), developing, established (>~250K).
+- Be concise: every "why"/"reason"/"impact"/"fix" is one short sentence; at most 5 pillars, 5 neverDoes, 3 topPosts, 3 bestTimes, 4 dataGaps.`;
 
 export const ASSISTANT_FINALIZE = `${PREAMBLE}
 
@@ -44,7 +45,8 @@ Rules:
 - neverDoes: add every item from the artist's "neverDo" answer as its own entry (from: "artist", reason: "Said so in onboarding"). Keep the data-based ones.
 - selfVsData: where what the artist says (goal, three words, release, what they think works) differs from what the numbers show. claim = what they said or believe, reality = what the data shows, with the real numbers. If nothing differs, return an empty list. Never invent a disagreement.
 - If the artist named a release or goal, reflect it in who or dataGaps where it matters (e.g. "Spotify streams per track" missing for a streams goal).
-- Don't add pillars the artist doesn't post, even if they asked for them in their answers: list them under selfVsData instead.`;
+- Don't add pillars the artist doesn't post, even if they asked for them in their answers: list them under selfVsData instead.
+- Be concise: keep the draft's wording where it is right; one short sentence per why/reason/claim/reality; at most 3 selfVsData items.`;
 
 export const ASSISTANT_BRIEF = `${PREAMBLE}
 
@@ -53,7 +55,10 @@ ROLE: Assistant, timeline brief. Turn the artist's plan request, their rider and
 Rules:
 - goal, type, period, postsCount and release come from the request. deadline = the release date for a release campaign, else the end of the period.
 - constraints: short imperative lines the planner must follow: every neverDoes item, every rejected preference, the caption voice (length, language, emoji), the platforms they actually use, and anything from the answers (e.g. "Music video is out after the release").
-- openQuestions: only questions whose answer would change the plan and that the data can't answer (e.g. whether the music video is ready before the release). Zero to two.`;
+- openQuestions: leave empty (questions go in "questions").
+- questions: the clarifying questions for the artist, asked NOW before anything is planned. Only questions whose answer would change the plan and that the data and the wizard answers can't answer (e.g. whether the music video is ready before the release, whether there's a show in the period). Zero, one or at most two. Each has 2-3 short options (1-4 words each, e.g. "Yes", "No, after the release").
+- Write questions for a person on a phone: short, plain, one line. Dates as "Sat 14 Dec" or "1 Jan" (never 2026-12-14, never 14.12). Always the full release title in quotes, never initials or abbreviations.
+- Keep constraints short: one line each, at most 8.`;
 
 export const ANALYST_IDEAS = `${PREAMBLE}
 
@@ -64,8 +69,9 @@ Rules:
 - rationale = why this works for this goal, with the real multiple or views from the data. fitsPersonaBecause = which pillar and how often they already post it.
 - evidence: the format's metric ref plus the best matching posts. For trend ideas also the trend ref.
 - A trend only becomes an idea if it fits the artist's genre AND an existing pillar AND uses the artist's own music (a style or hashtag, never someone else's audio). Every other trend goes to excluded with the reason.
-- Also put in excluded any tempting idea you dropped because it is a banned format or hits neverDoes/preferences (e.g. "Dance challenge on the chorus: you said no dancing").
-- 6-12 ideas, weighted toward the pillars with the best multiples.`;
+- Also put in excluded any tempting idea you dropped because it is a banned format or hits neverDoes/preferences (e.g. "Dance challenge on the chorus: you said no dancing"). At most 4 excluded items.
+- About 10 ideas (8-10), weighted toward the pillars with the best multiples.
+- Be brief: title up to 8 words; rationale ONE sentence with the number; fitsPersonaBecause up to 12 words; reasons one short clause. No long prose.`;
 
 export const PLANNER = `${PREAMBLE}
 
@@ -76,10 +82,12 @@ Rules:
 - Times: use the artist's best slots (weekday + hour). If a post must land on another day (a release deadline), use the best hour for that platform.
 - Release campaigns: cover the release deadlines that need a post (announce R−21, teaser R−7, countdown R−1, release day R0, keep-it-going R+3/R+7) when they fall in the period.
 - Each post comes from the idea pool: format = the idea's format key, platforms = where that format works for them (tiktok, instagram, youtube, facebook only).
-- script: what to film, where, how long, and the first 2 seconds (the hook) spelled out. Practical, one take where possible. No talking to camera unless that's one of their pillars.
+- script: at most 2 short sentences: what to film, how long, and the first-2-seconds hook. Practical, one take where possible. No talking to camera unless that's one of their pillars.
 - caption: in the artist's voice. Match voice.captionLength exactly ("1-3 words" means at most three words), voice.language and voice.emoji, imitating voice.examples. hashtags: 2-4 relevant ones (release title, genre, scene). Never #fyp, #viral or similar.
-- why: one or two sentences citing the artist's own numbers from the input. dataRefs: the refs behind those numbers (from the idea evidence, the persona or the calendar). servesGoal: how this post moves the goal.
-- questions: only if something essential is missing and not in the answers (e.g. "Is the music video ready before the release?" with options). If the input says not to ask more questions, return an empty list.
+- why: ONE sentence citing the artist's own numbers from the input. dataRefs: the refs behind those numbers (from the idea evidence, the persona or the calendar). servesGoal: up to 10 words on how this post moves the goal.
+- title: up to 8 words. Be concise everywhere; no long prose.
+- In title, script, why and servesGoal write dates the way people read them ("Sat 14 Dec", "1 Jan"), never 2026-12-14 or 14.12, and the release by its full title, never initials.
+- questions: the artist was already asked everything before planning. Return an empty list unless the input explicitly allows questions.
 - If you get critic feedback, return only the replacement posts, one per feedback item, in the same order: same date and time, fixing exactly what the critic said.`;
 
 export const PLANNER_CAPTION = `${PREAMBLE}

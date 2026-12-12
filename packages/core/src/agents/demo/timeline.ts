@@ -5,6 +5,7 @@
 import type { DataRef, IdeaPool, PersonaSheet, PlannedPostDraft, TimelineBrief } from "../../contracts";
 import { addDays, daysBetween, weekdayOf } from "../../lib/dates";
 import { demoId } from "../../lib/demo-id";
+import { humanDate, humanizeQuestions } from "../../rules/humanQuestions";
 import { releaseDeadlines } from "../../rules/releaseDeadlines";
 import { BANNED_FORMATS, CAPTION_RANGE, matchPillar, pillarAllows, pillarKey, ruleVerdict } from "../policy";
 import { formatName, formatRefId, refIndexFor, times } from "../refs";
@@ -48,7 +49,17 @@ export const brief: AgentApi["brief"] = async (_ctx, { persona, timeline, answer
     release: timeline.release ? { title: timeline.release.title, date: timeline.release.date } : null,
     constraints,
     openQuestions,
-  } satisfies TimelineBrief;
+    // Asked right after the brief (before ideas and plan), like the live agent.
+    questions:
+      Object.keys(answers).length > 0
+        ? []
+        : humanizeQuestions(
+            timeline.release && timeline.release.date >= timeline.periodStart
+              ? [{ question: `Is the music video for "${timeline.release.title}" ready before ${humanDate(timeline.release.date)}?`, options: ["Yes", "No, after the release"] }]
+              : [{ question: "Do you have a show or event in this period we should build around?", options: ["Yes", "No"] }],
+            { releaseTitle: timeline.release?.title },
+          ),
+  } satisfies TimelineBrief & { questions: unknown };
 };
 
 // ---------- Idea pool ----------

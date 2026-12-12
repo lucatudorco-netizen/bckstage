@@ -22,7 +22,7 @@ export async function savePosts(artistId: string, rows: NormalizedPost[]) {
       .insert(posts)
       .values({ artistId, ...p, caption: p.caption ?? "" })
       .onConflictDoUpdate({
-        target: [posts.platform, posts.externalId],
+        target: [posts.artistId, posts.platform, posts.externalId],
         set: {
           views: p.views,
           likes: p.likes,

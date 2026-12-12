@@ -1,5 +1,5 @@
 "use client";
-import { useRouter } from "next/navigation";
+import { useSmartBack } from "@/lib/nav";
 import { ChevronLeft, X } from "lucide-react";
 import { Segments } from "@/components/app/Header";
 
@@ -16,12 +16,8 @@ type Props = {
 
 /** Navigation bar for pushed screens that also works when the page is opened cold from a push. */
 export function FlowHeader({ onBack, fallback = "/home", icon = "back", progress, title, right }: Props) {
-  const router = useRouter();
-  const goBack = () => {
-    if (onBack) return onBack();
-    if (window.history.length > 1) router.back();
-    else router.push(fallback);
-  };
+  const smartBack = useSmartBack(fallback);
+  const goBack = () => (onBack ? onBack() : smartBack());
   return (
     <div className="flex h-11 shrink-0 items-center gap-3">
       <button type="button" aria-label={icon === "close" ? "Close" : "Back"} onClick={goBack} className="-ml-3 flex size-11 items-center justify-center rounded-full active:bg-card">

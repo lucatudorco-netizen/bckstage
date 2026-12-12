@@ -19,6 +19,7 @@ import {
   JobAccepted,
   Ok,
   OnboardingAnswers,
+  Platform,
   PlannedPost,
   PlannedPostPatch,
   Profile,
@@ -29,6 +30,7 @@ import {
 } from "@bckstage/core/contracts";
 import * as svc from "@bckstage/core/services";
 import type { Context } from "hono";
+import { z } from "zod";
 import type { AppEnv } from "../env";
 import { reply, validate } from "../lib/http";
 
@@ -48,6 +50,10 @@ export const artist = new Hono<AppEnv>()
   .post("/onboarding/sync-accounts", async (c) => reply(c, AccountsResponse, await svc.syncAccounts(artistOf(c))))
   .post("/onboarding/accounts", validate("json", AccountsRequest), async (c) =>
     reply(c, AccountsResponse, await svc.saveAccounts(artistOf(c), c.req.valid("json"))),
+  )
+  // Remove one account from Profile (additive). Only accounts change; the rider and onboarding stay.
+  .delete("/artist/accounts/:platform", validate("param", z.object({ platform: Platform })), async (c) =>
+    reply(c, AccountsResponse, await svc.deleteAccount(artistOf(c), c.req.valid("param").platform)),
   )
   .post("/onboarding/analyze", async (c) => reply(c, JobAccepted, await svc.startAnalysis(artistOf(c)), 202))
   .post("/onboarding/answers", validate("json", OnboardingAnswers), async (c) =>

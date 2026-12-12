@@ -50,6 +50,20 @@
       "when": 1797093775365,
       "tag": "0006_huge_edwin_jarvis",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797095653361,
+      "tag": "0007_silky_wendell_rand",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797095938782,
+      "tag": "0008_nervous_sunfire",
+      "breakpoints": true
     }
   ]
 }

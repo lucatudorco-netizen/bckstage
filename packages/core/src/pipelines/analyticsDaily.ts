@@ -100,19 +100,24 @@ export async function insightsFor(artistId: string, today: string) {
       missedYesterday: missed ? { id: missed.id, title: missed.title } : null,
       nextDeadline: deadlineRows[0] ? { date: deadlineRows[0].date, title: deadlineRows[0].title } : null,
       goal: goal ? { title: goal.title, target: goal.target, current: goalCurrent?.value ?? null } : null,
-      trends: await trendsFor(artist?.genre ?? ""),
+      trends: await trendsFor(artist?.genre ?? "", { real: Boolean(artist && !artist.isDemo && !artist.demoKey) }),
       refs,
     },
   );
 }
 
 export async function analyticsDaily(job: JobRun) {
-  const input = job.input<{ artistId?: string }>();
+  // insightsOnly: right after onboarding, write today's tip from the data just read (no re-scrape, no trends).
+  const input = job.input<{ artistId?: string; insightsOnly?: boolean }>();
   const list = input.artistId
     ? await db.select().from(artists).where(eq(artists.id, input.artistId))
     : await db.select().from(artists).where(isNotNull(artists.userId));
 
-  await job.step("snapshots", async () => {
+  if (input.insightsOnly) {
+    await job.skip("snapshots");
+    await job.skip("trends");
+  }
+  if (!input.insightsOnly) await job.step("snapshots", async () => {
     for (const a of list) {
       try {
         await ingestArtist(a.id, { daily: true });
@@ -122,7 +127,7 @@ export async function analyticsDaily(job: JobRun) {
     }
   });
 
-  await job.step("trends", async () => {
+  if (!input.insightsOnly) await job.step("trends", async () => {
     try {
       const genres = [...new Set(list.map((a) => a.genre))];
       const items = await getTrendSource().fetchTrends({ region: "RO", genres });

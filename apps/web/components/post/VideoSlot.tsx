@@ -1,18 +1,21 @@
 "use client";
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { Film, Plus, SlidersHorizontal } from "lucide-react";
+import { Film, Image as ImageIcon, Plus, SlidersHorizontal } from "lucide-react";
 import type { Media, PlannedPost } from "@bckstage/core/contracts";
 import { useToast } from "@/components/app/Toast";
 import { api } from "@/lib/api-client";
-import { usePatchPlannedPost, useUpload } from "@/lib/queries";
-import { buttonClass } from "@/components/app/Button";
+import { useAttachMedia, useMedia, usePatchPlannedPost, useUpload } from "@/lib/queries";
+import { Button, buttonClass } from "@/components/app/Button";
+import { Sheet } from "@/components/app/Sheet";
+import { isImagePost } from "./mediaType";
 import { Section, Spinner } from "./Section";
 
-/** The newest file attached to the post: an edited version wins over the raw upload it came from. */
+/** The newest file attached to the post: an edited version wins over the raw upload it came from. Image posts can carry a cover. */
 export function currentMedia(post: PlannedPost): Media | null {
+  const image = isImagePost(post);
   return post.media
-    .filter((m) => m.kind !== "cover").sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] ?? null;
+    .filter((m) => image || m.kind !== "cover").sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] ?? null;
 }
 
 /** Id of the hidden file input, so the screen's bottom button can open the same picker. */
@@ -26,6 +29,10 @@ export function VideoSlot({ post, locked }: { post: PlannedPost; locked: boolean
   const input = useRef<HTMLInputElement>(null);
   const [lastFile, setLastFile] = useState<File | null>(null);
   const media = currentMedia(post);
+  const image = isImagePost(post);
+  const noun = image ? "image" : "video";
+  const Noun = image ? "Image" : "Video";
+  const [pickCover, setPickCover] = useState(false);
 
   const send = (file: File) => {
     setLastFile(file);
@@ -33,7 +40,7 @@ export function VideoSlot({ post, locked }: { post: PlannedPost; locked: boolean
       onSuccess: (m) => {
         // A replacement should be the only video on the post.
         if (media) patch.mutate({ mediaIds: [m.id] });
-        toast({ text: media ? "Video replaced." : "Video added." });
+        toast({ text: media ? `${Noun} replaced.` : `${Noun} added.` });
       },
     });
   };
@@ -43,7 +50,7 @@ export function VideoSlot({ post, locked }: { post: PlannedPost; locked: boolean
       ref={input}
       id={VIDEO_INPUT_ID}
       type="file"
-      accept="video/*"
+      accept={image ? "image/*" : "video/*"}
       className="sr-only"
       tabIndex={-1}
       aria-hidden="true"
@@ -57,11 +64,11 @@ export function VideoSlot({ post, locked }: { post: PlannedPost; locked: boolean
 
   if (upload.isPending) {
     return (
-      <Section title="Video">
+      <Section title={Noun}>
         <div role="status" className="flex min-h-[120px] flex-col items-center justify-center gap-3 rounded-card bg-card px-6 text-center">
           <Spinner className="size-6" />
           <p className="text-subhead text-muted">
-            Uploading <span className="text-fg">{lastFile?.name ?? "your video"}</span>
+            Uploading <span className="text-fg">{lastFile?.name ?? `your ${noun}`}</span>
           </p>
           <p className="text-footnote text-dim">Keep this screen open until it finishes.</p>
         </div>
@@ -84,7 +91,7 @@ export function VideoSlot({ post, locked }: { post: PlannedPost; locked: boolean
   if (!media) {
     if (locked) return null;
     return (
-      <Section title="Video">
+      <Section title={Noun}>
         <button
           type="button"
           onClick={() => input.current?.click()}
@@ -94,11 +101,18 @@ export function VideoSlot({ post, locked }: { post: PlannedPost; locked: boolean
             <Plus className="size-6 text-bg" strokeWidth={2.4} aria-hidden="true" />
           </span>
           <span className="flex flex-col gap-0.5">
-            <span className="text-body font-semibold">Add your video</span>
+            <span className="text-body font-semibold">Add your {noun}</span>
             <span className="text-footnote text-dim">From your camera roll or files</span>
           </span>
         </button>
-        {post.suggestedRefreshMediaId ? null : (
+        {image ? (
+          <>
+            <button type="button" onClick={() => setPickCover(true)} className="flex min-h-11 items-center justify-center text-footnote text-muted active:opacity-60">
+              Use a cover you made
+            </button>
+            <CoverPicker open={pickCover} onClose={() => setPickCover(false)} postId={post.id} />
+          </>
+        ) : post.suggestedRefreshMediaId ? null : (
           <Link href={`/tools/refresh?post=${post.id}`} className="flex min-h-11 items-center justify-center text-footnote text-muted active:opacity-60">
             No time to film? Cut a clip from your archive
           </Link>
@@ -111,7 +125,7 @@ export function VideoSlot({ post, locked }: { post: PlannedPost; locked: boolean
 
   return (
     <Section
-      title="Video"
+      title={Noun}
       trailing={
         locked ? null : (
           <button type="button" onClick={() => input.current?.click()} className="-my-2 h-11 px-1 text-subhead text-muted active:opacity-60">
@@ -121,6 +135,10 @@ export function VideoSlot({ post, locked }: { post: PlannedPost; locked: boolean
       }
     >
       <div className="flex flex-col items-center gap-3 rounded-card bg-card p-3">
+        {media.mime.startsWith("image/") ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={media.id} src={api.mediaUrl(media.id)} alt="Your image for this post" className="max-h-[420px] w-auto max-w-full rounded-inner bg-raised object-contain" />
+        ) : (
         <video
           key={media.id}
           src={api.mediaUrl(media.id)}
@@ -131,13 +149,14 @@ export function VideoSlot({ post, locked }: { post: PlannedPost; locked: boolean
         >
           <track kind="captions" />
         </video>
+        )}
         <div className="flex w-full items-center justify-between gap-3 px-1">
           <span className="flex min-w-0 items-center gap-1.5 text-footnote text-dim tabular-nums">
-            <Film className="size-3.5 shrink-0" aria-hidden="true" />
-            {media.kind === "edited" ? "Edited version" : media.kind === "short" ? "Short" : media.kind === "refresh" ? "From your archive" : "Your upload"}
+            {media.mime.startsWith("image/") ? <ImageIcon className="size-3.5 shrink-0" aria-hidden="true" /> : <Film className="size-3.5 shrink-0" aria-hidden="true" />}
+            {media.kind === "cover" ? "AI cover" : media.mime.startsWith("image/") ? "Your image" : media.kind === "edited" ? "Edited version" : media.kind === "short" ? "Short" : media.kind === "refresh" ? "From your archive" : "Your upload"}
             {media.durationSec ? ` · ${Math.round(media.durationSec)}s` : ""}
           </span>
-          {locked ? null : (
+          {locked || media.mime.startsWith("image/") ? null : (
             <Link
               href={`/tools/editor/${media.id}?post=${post.id}&return=${encodeURIComponent(`/post/${post.id}`)}`}
               className={buttonClass("secondary", "sm", "shrink-0")}
@@ -151,5 +170,51 @@ export function VideoSlot({ post, locked }: { post: PlannedPost; locked: boolean
       {picker}
       {error}
     </Section>
+  );
+}
+
+/** Covers from the library, to put on an image post in one tap. */
+function CoverPicker({ open, onClose, postId }: { open: boolean; onClose: () => void; postId: string }) {
+  const covers = useMedia("cover");
+  const attach = useAttachMedia();
+  const toast = useToast();
+  const list = [...(covers.data ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return (
+    <Sheet open={open} onClose={onClose} title="Use a cover you made">
+      {covers.isPending ? (
+        <div className="grid grid-cols-3 gap-2">{Array.from({ length: 3 }, (_, i) => <span key={i} className="aspect-square animate-pulse rounded-inner bg-card" />)}</div>
+      ) : list.length === 0 ? (
+        <>
+          <p className="-mt-2 text-subhead text-muted">You haven&apos;t made a cover yet. Make 4 with AI in under a minute, then pick one here.</p>
+          <Link href="/tools/cover" className={buttonClass("primary", "lg", "mb-2")}>Make a cover</Link>
+        </>
+      ) : (
+        <>
+          <ul className="grid grid-cols-3 gap-2">
+            {list.map((m, i) => (
+              <li key={m.id}>
+                <button
+                  type="button"
+                  disabled={attach.isPending}
+                  aria-label={`Use cover ${i + 1}`}
+                  onClick={() =>
+                    attach.mutate(
+                      { postId, mediaId: m.id },
+                      { onSuccess: () => { toast({ text: "Cover added to the post." }); onClose(); }, onError: (e) => toast({ text: e.message }) },
+                    )
+                  }
+                  className="relative block aspect-square w-full overflow-hidden rounded-inner bg-card active:scale-[0.97] disabled:opacity-50"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={api.mediaUrl(m.id)} alt="" loading="lazy" className="size-full object-cover" />
+                  <span className="absolute bottom-1 left-1 rounded-full bg-bg/70 px-1.5 text-[10px] font-semibold leading-4">AI</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <Button variant="ghost" onClick={onClose} className="mb-2">Cancel</Button>
+        </>
+      )}
+    </Sheet>
   );
 }

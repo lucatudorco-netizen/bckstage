@@ -2,7 +2,9 @@
  * Agent 2, the assistant (live, Claude): final persona, timeline brief, daily insight.
  * The critic role lives in critic.ts.
  */
+import { z } from "zod";
 import { DailyInsightsOutput, PersonaSheet, TimelineBrief, type DataRef, type MascotMessage } from "../contracts";
+import { humanizeQuestions } from "../rules/humanQuestions";
 import { runAgent } from "./client";
 import { personaDossier, preferencesDossier, statsDossier, trendsDossier } from "./dossier";
 import { itemMatches } from "./policy";
@@ -36,11 +38,16 @@ export const finalizePersona: AgentApi["finalizePersona"] = async (ctx, { draft,
   return sanitizePersona({ ...sheet, neverDoes, selfVsData: answers ? sheet.selfVsData : [] }, stats, index);
 };
 
+/** The brief plus the clarifying questions, asked right away (not after the plan). Internal schema. */
+const BriefWithQuestions = TimelineBrief.extend({
+  questions: z.array(z.object({ question: z.string(), options: z.array(z.string()) })),
+});
+
 export const brief: AgentApi["brief"] = async (ctx, { persona, timeline, answers, preferences }) => {
   const out = await runAgent({
     agent: "assistant.brief",
     ctx,
-    schema: TimelineBrief,
+    schema: BriefWithQuestions,
     system: ASSISTANT_BRIEF,
     stable: [personaDossier(persona), preferencesDossier(preferences)],
     volatile: [
@@ -50,10 +57,12 @@ export const brief: AgentApi["brief"] = async (ctx, { persona, timeline, answers
       "<wizard_answers>",
       JSON.stringify(answers, null, 1),
       "</wizard_answers>",
-      "Write the brief.",
+      Object.keys(answers).length
+        ? "The artist already answered the questions above: return an empty questions list. Write the brief."
+        : "Write the brief and the (at most 2) clarifying questions.",
     ].join("\n"),
     effort: "medium",
-    maxTokens: 4000,
+    maxTokens: 3000,
     inputSummary: { timeline },
   });
   // Facts of the request are not the model's to change.
@@ -66,6 +75,7 @@ export const brief: AgentApi["brief"] = async (ctx, { persona, timeline, answers
     release: timeline.release ? { title: timeline.release.title, date: timeline.release.date } : null,
     deadline: timeline.release && timeline.type === "release_campaign" ? timeline.release.date : timeline.periodEnd,
     openQuestions: out.openQuestions.slice(0, 2),
+    questions: Object.keys(answers).length ? [] : humanizeQuestions(out.questions, { releaseTitle: timeline.release?.title }),
   };
 };
 

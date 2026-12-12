@@ -9,7 +9,8 @@ import { FormMessage } from "@/components/onboarding/Field";
 import { InputSheet } from "@/components/onboarding/InputSheet";
 import { connectCopy as copy, socialPlatforms } from "@/components/onboarding/copy";
 import { api, ApiError } from "@/lib/api-client";
-import { useAnalyze, useProfile, useSaveAccounts, useSyncAccounts } from "@/lib/queries";
+import { useAnalyze, useMe, useProfile, useSaveAccounts, useSyncAccounts } from "@/lib/queries";
+import { CONNECT_RETURN_KEY, SAVED_TOAST } from "@/components/profile/AccountSheet";
 
 type SheetTarget = PublishPlatform | "spotify" | null;
 
@@ -22,6 +23,7 @@ function Connect() {
   const params = useSearchParams();
   const toast = useToast();
   const profile = useProfile();
+  const me = useMe();
   const save = useSaveAccounts();
   const sync = useSyncAccounts();
   const analyze = useAnalyze();
@@ -30,19 +32,30 @@ function Connect() {
   const [connectError, setConnectError] = useState<string | null>(null);
 
   const accounts = profile.data?.accounts ?? [];
+  const connectedParam = params.get("connected");
+  const onboarded = me.data?.onboarded === true;
+
+  // Onboarding is done and this isn't a provider return: nothing to do here (no loop back into setup).
+  useEffect(() => {
+    if (onboarded && !connectedParam) router.replace("/home");
+  }, [onboarded, connectedParam, router]);
   const accountFor = (p: string): SocialAccount | undefined => accounts.find((a) => a.platform === p);
 
   // Ask the provider what it connected. If it doesn't list the platform yet, keep it as pending.
-  useProviderReturn(params.get("connected"), Boolean(profile.data || profile.isError), accountFor, async (platform, handle) => {
+  useProviderReturn(connectedParam, Boolean((profile.data || profile.isError) && (me.data || me.isError)), accountFor, async (platform, handle) => {
+    // Opened from Profile (or by an artist who's already set up): go back there, not into onboarding.
+    const returnTo = takeReturn() ?? (onboarded ? "/profile" : null);
     try {
       const synced = await sync.mutateAsync();
       const confirmed = synced.some((a) => a.platform === platform && a.connection === "provider" && a.status === "connected");
       if (!confirmed) await save.mutateAsync({ accounts: [{ platform, handle, connection: "provider" }] });
-      toast({ text: confirmed ? copy.connectedToast(labelOf(platform)) : copy.pendingToast(labelOf(platform)) });
+      toast({ text: confirmed ? (returnTo ? `${labelOf(platform)} connected. ${SAVED_TOAST.replace("Saved. ", "")}` : copy.connectedToast(labelOf(platform))) : copy.pendingToast(labelOf(platform)) });
     } catch (e) {
-      setConnectError(e instanceof Error ? e.message : "That didn't work. Try again.");
+      const message = e instanceof Error ? e.message : "That didn't work. Try again.";
+      if (returnTo) toast({ text: `${labelOf(platform)} didn't connect. ${message} Open it in Profile to try again.` });
+      else setConnectError(message);
     } finally {
-      router.replace("/onboarding/connect");
+      router.replace(returnTo ?? "/onboarding/connect");
     }
   });
 
@@ -79,7 +92,7 @@ function Connect() {
         </div>
       }
     >
-      <NavBar back="/" progress={{ step: 1, of: 3 }} />
+      <NavBar back="/" fixedBack progress={{ step: 1, of: 3 }} />
       <LargeTitle title={copy.title} subtitle={copy.sub} />
 
       <div className="flex flex-col gap-4 pt-2">
@@ -174,6 +187,17 @@ function Connect() {
       />
     </Screen>
   );
+}
+
+/** The page to go back to after a provider redirect started outside onboarding (read once). */
+function takeReturn(): string | null {
+  try {
+    const v = sessionStorage.getItem(CONNECT_RETURN_KEY);
+    sessionStorage.removeItem(CONNECT_RETURN_KEY);
+    return v && v.startsWith("/") && !v.startsWith("//") ? v : null;
+  } catch {
+    return null;
+  }
 }
 
 /** 4xx (no artist profile, signed out) won't fix itself on retry. */

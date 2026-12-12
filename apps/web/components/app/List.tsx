@@ -30,7 +30,7 @@ export function ListRow({ title, subtitle, leading, trailing, href, onClick, che
       {leading ? <span className="flex shrink-0 items-center">{leading}</span> : null}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-left">
         <span className="truncate text-body">{title}</span>
-        {subtitle ? <span className="text-footnote text-dim">{subtitle}</span> : null}
+        {subtitle ? <span className="text-footnote text-dim [overflow-wrap:anywhere]">{subtitle}</span> : null}
       </span>
       {trailing ? <span className="flex shrink-0 items-center gap-2 text-body text-dim">{trailing}</span> : null}
       {chevron || href ? <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-dim" strokeWidth={2.4} /> : null}

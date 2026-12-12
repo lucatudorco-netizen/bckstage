@@ -22,6 +22,7 @@ export const toArchiveItem = (r: typeof archiveItems.$inferSelect): ArchiveItem 
   publishedAt: r.publishedAt?.toISOString() ?? null,
   status: r.status,
   mediaId: r.mediaId,
+  failureReason: r.status === "failed" ? (r.failureReason ?? "We couldn't save a copy of this video.") : null,
 });
 
 export async function listArchive(artistId: string) {

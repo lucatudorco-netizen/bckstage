@@ -12,7 +12,7 @@ import { StepsList } from "@/components/app/Steps";
 import { useToast } from "@/components/app/Toast";
 import { addDays, isoToday } from "@/components/plan/dates";
 import { FlowHeader } from "@/components/plan/FlowHeader";
-import { formatLabel, plural, whenLabel } from "@/components/plan/labels";
+import { formatLabel, namePlatforms, plural, whenLabel } from "@/components/plan/labels";
 import { WhyFits } from "@/components/plan/WhyFits";
 import { CaptionEditor } from "@/components/post/CaptionEditor";
 import { PlatformPicker } from "@/components/post/PlatformPicker";
@@ -22,6 +22,7 @@ import { Section } from "@/components/post/Section";
 import { TikTokConsent } from "@/components/post/TikTokConsent";
 import { usePublishPost } from "@/components/post/usePublishPost";
 import { VIDEO_INPUT_ID, VideoSlot, currentMedia } from "@/components/post/VideoSlot";
+import { isImagePost } from "@/components/post/mediaType";
 import { ApiError } from "@/lib/api-client";
 import { PLATFORM_LABEL, platforms, relativeDay } from "@/lib/format";
 import { keys, useJob, usePlannedPost, useReschedule } from "@/lib/queries";
@@ -128,7 +129,7 @@ function DaySheet({ post, refetch }: { post: PlannedPost; refetch: () => void })
         return (
           <>
             <label htmlFor={VIDEO_INPUT_ID} className={buttonClass("primary", "lg", "cursor-pointer")}>
-              Add your video
+              {isImagePost(post) ? "Add your image" : "Add your video"}
             </label>
             <p className="pt-1 text-center text-footnote text-dim">Then publish to {joinAnd(post.platforms.map((x) => PLATFORM_LABEL[x] ?? x)) || "your platforms"}.</p>
           </>
@@ -172,7 +173,7 @@ function DaySheet({ post, refetch }: { post: PlannedPost; refetch: () => void })
       ) : (
         <header className="flex flex-col gap-2">
           <p className="text-subhead font-semibold tabular-nums">{whenLabel(post.date, post.time)}</p>
-          <h1 className="text-title1 font-bold tracking-title text-balance">{post.title}</h1>
+          <h1 className="text-title1 font-bold tracking-title text-balance">{namePlatforms(post.title)}</h1>
           <div className="flex flex-wrap items-center gap-2 pt-0.5">
             <Pill>{formatLabel(post.format)}</Pill>
             {n ? <span className="text-footnote text-dim">{platforms(post.platforms)}</span> : null}
@@ -205,12 +206,7 @@ function DaySheet({ post, refetch }: { post: PlannedPost; refetch: () => void })
 
       {post.status !== "posted" ? (
         <section className="flex flex-col gap-4 rounded-card bg-card p-5">
-          {post.script ? (
-            <div className="flex flex-col gap-1.5">
-              <h2 className="text-footnote font-semibold text-dim">What to film</h2>
-              <p className="text-body text-fg text-pretty">{post.script}</p>
-            </div>
-          ) : null}
+          {post.script ? <ScriptBlock post={post} /> : null}
           <WhyFits why={post.why} />
         </section>
       ) : null}
@@ -220,6 +216,26 @@ function DaySheet({ post, refetch }: { post: PlannedPost; refetch: () => void })
       {post.status !== "posted" ? <CaptionEditor post={post} locked={locked} hasMedia={Boolean(media)} /> : null}
       <PlatformPicker post={post} locked={locked} />
     </Screen>
+  );
+}
+
+/** "What to film" in 1–2 sentences, with More for the rest of the script. */
+function ScriptBlock({ post }: { post: PlannedPost }) {
+  const [open, setOpen] = useState(false);
+  const text = namePlatforms(post.script.trim());
+  const sentences = text.match(/[^.!?]+[.!?]+(\s|$)/g) ?? [text];
+  const short = sentences.slice(0, 2).join("").trim() || text;
+  const more = short.length < text.length;
+  return (
+    <div className="flex flex-col gap-1.5">
+      <h2 className="text-footnote font-semibold text-dim">{isImagePost(post) ? "What to make" : "What to film"}</h2>
+      <p className="text-body text-fg text-pretty">{open || !more ? text : short}</p>
+      {more ? (
+        <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="-my-2 flex min-h-11 items-center self-start text-subhead font-semibold active:opacity-60">
+          {open ? "Less" : "More"}
+        </button>
+      ) : null}
+    </div>
   );
 }
 

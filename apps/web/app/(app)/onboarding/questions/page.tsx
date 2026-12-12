@@ -58,7 +58,7 @@ function Questions() {
         </div>
       }
     >
-      <NavBar back={index === 0 ? analyzingHref : true} progress={{ step: index + 1, of: QUESTION_COUNT }} />
+      <NavBar back={index === 0 ? analyzingHref : true} fixedBack progress={{ step: index + 1, of: QUESTION_COUNT }} />
       <form id={FORM_ID} onSubmit={next} className="flex flex-col gap-7 pt-5">
         <div className="flex flex-col gap-2.5">
           <p className="text-subhead text-dim">

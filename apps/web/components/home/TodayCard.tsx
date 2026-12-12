@@ -3,6 +3,8 @@ import { ButtonLink } from "@/components/app";
 import { platforms, relativeDay } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { fromIso } from "@/components/calendar/dates";
+import { namePlatforms } from "@/components/plan/labels";
+import { isImagePost } from "@/components/post/mediaType";
 
 /** The one thing to do today (or the next post when today is free). */
 export function TodayCard({ post, isToday }: { post: PlannedPost; isToday: boolean }) {
@@ -14,8 +16,8 @@ export function TodayCard({ post, isToday }: { post: PlannedPost; isToday: boole
           <span className="shrink-0 text-subhead font-semibold tabular-nums">{whenLabel(post, isToday)}</span>
           {platformList ? <span className="truncate text-footnote text-dim">{platformList}</span> : null}
         </div>
-        <h2 className="text-title2 font-semibold tracking-sub text-pretty">{post.title}</h2>
-        <p className="text-subhead text-muted text-pretty">{post.why.text}</p>
+        <h2 className="text-title2 font-semibold tracking-sub text-pretty">{namePlatforms(post.title)}</h2>
+        <p className="line-clamp-3 text-subhead text-muted text-pretty">{namePlatforms(post.why.text)}</p>
       </div>
       <StatusNote status={post.status} />
       {post.suggestedRefreshMediaId && post.media.length === 0 && (post.status === "approved" || post.status === "missed") ? (
@@ -35,7 +37,7 @@ function StatusNote({ status }: { status: PlannedPost["status"] }) {
 }
 
 const STATUS_NOTE: Partial<Record<PlannedPost["status"], string>> = {
-  media_ready: "Video uploaded, ready to publish",
+  media_ready: "Ready to publish",
   publishing: "Publishing now",
   posted: "Published",
   missed: "This one didn't go out",
@@ -64,6 +66,6 @@ function actionLabel(post: PlannedPost): string {
     case "missed":
       return "Open post";
     default:
-      return post.media.length > 0 ? "Continue" : "Upload video";
+      return post.media.length > 0 ? "Continue" : isImagePost(post) ? "Add your image" : "Add your video";
   }
 }

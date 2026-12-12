@@ -38,7 +38,7 @@ export default function ProfilePage() {
       <ProfileHeader artist={artist} />
       <RiderCard persona={persona} />
       <AccountsGroup accounts={accounts} />
-      <DataGapsGroup gaps={dataGaps} />
+      <DataGapsGroup gaps={dataGaps} accounts={accounts} />
       <LearnedGroup preferences={preferences} />
       <NotificationsSection />
       <AppGroup email={me.data?.user?.email ?? null} />

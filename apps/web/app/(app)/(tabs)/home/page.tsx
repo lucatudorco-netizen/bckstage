@@ -1,5 +1,6 @@
 "use client";
-import { ButtonLink, EmptyState, ErrorState, LargeTitle, Screen } from "@/components/app";
+import { CalendarPlus } from "lucide-react";
+import { ButtonLink, EmptyState, ErrorState, LargeTitle, ListGroup, ListRow, Screen } from "@/components/app";
 import { GoalCard, StatsGrid, StatsSource } from "@/components/home/HomeStats";
 import { HomeSkeleton } from "@/components/home/HomeSkeleton";
 import { MascotLine } from "@/components/home/MascotLine";
@@ -28,7 +29,21 @@ export default function HomePage() {
         <>
           <MascotLine message={data.mascotMessage} />
           {upNext ? (
-            <TodayCard post={upNext} isToday={Boolean(data.today)} />
+            <>
+              <TodayCard post={upNext} isToday={Boolean(data.today)} />
+              <ListGroup>
+                <ListRow
+                  href="/timeline/new"
+                  leading={
+                    <span className="flex size-9 items-center justify-center rounded-inner bg-raised">
+                      <CalendarPlus className="size-[18px]" strokeWidth={1.8} aria-hidden="true" />
+                    </span>
+                  }
+                  title="New plan"
+                  subtitle="For a release, a show or a goal"
+                />
+              </ListGroup>
+            </>
           ) : (
             <EmptyState
               className="rounded-card bg-card py-8"

@@ -1,4 +1,5 @@
 "use client";
+import { useSmartBack } from "@/lib/nav";
 import { Suspense, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { CreateTimelineRequest, TimelineType } from "@bckstage/core/contracts";
@@ -65,7 +66,8 @@ function Wizard() {
   };
 
   const problem = stepProblem(step, draft);
-  const back = () => (step === 0 ? router.push("/create") : setStep(step - 1));
+  const leave = useSmartBack("/home");
+  const back = () => (step === 0 ? leave() : setStep(step - 1));
   const next = () => !problem && setStep(step + 1);
 
   const submit = () => {

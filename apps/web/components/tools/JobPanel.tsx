@@ -70,5 +70,5 @@ function headline(job: Job, what: string) {
 function detail(job: Job, leaveNote: string) {
   if (job.status === "failed") return job.error?.message ?? "The server stopped before the end. Try again.";
   if (job.status === "needs_input") return "Tools jobs can't take answers yet. Start it again from this screen.";
-  return `${leaveNote} The result appears here when it's ready.`;
+  return leaveNote;
 }

@@ -1,13 +1,13 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, CalendarDays, Home, PlusCircle, User } from "lucide-react";
+import { BarChart3, CalendarDays, Home, LayoutGrid, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const TABS = [
   { href: "/home", label: "Today", icon: Home },
   { href: "/calendar", label: "Calendar", icon: CalendarDays },
-  { href: "/create", label: "Create", icon: PlusCircle },
+  { href: "/tools", label: "Tools", icon: LayoutGrid },
   { href: "/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/profile", label: "Profile", icon: User },
 ] as const;

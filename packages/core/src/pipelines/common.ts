@@ -21,9 +21,12 @@ export async function preferencesFor(artistId: string): Promise<PreferenceInput[
   return rows.map((p) => ({ kind: p.kind, value: p.value, learnedFrom: p.learnedFrom }));
 }
 
-export async function trendsFor(genre: string): Promise<TrendInput[]> {
-  const rows = await db.select().from(trends).orderBy(desc(trends.capturedAt)).limit(50);
+/** `real`: a non-demo artist never gets simulated trends (source "demo") as advice. */
+export async function trendsFor(genre: string, opts: { real?: boolean } = {}): Promise<TrendInput[]> {
+  const rows = await db.select().from(trends).orderBy(desc(trends.capturedAt)).limit(opts.real ? 200 : 50);
   return rows
+    .filter((t) => !opts.real || t.source !== "demo")
+    .slice(0, 50)
     .filter((t) => !t.genre || t.genre.toLowerCase() === genre.toLowerCase())
     .map((t) => ({ id: t.id, platform: t.platform, kind: t.kind, name: t.name, genre: t.genre, growth: t.growth }));
 }

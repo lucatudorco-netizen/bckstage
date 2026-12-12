@@ -32,11 +32,12 @@ export function MediaPreview({ media, className, onDuration }: { media: Media; c
 export function MediaTile({ media, href, onClick, className }: { media: Media; href?: string; onClick?: () => void; className?: string }) {
   const [probed, setProbed] = useState<number | null>(null);
   const sec = media.durationSec ?? probed;
-  const label = `${KIND_LABEL[media.kind]}${sec ? `, ${duration(sec)}` : ""}`;
+  const kind = media.kind === "cover" || media.aiGenerated ? "AI cover" : KIND_LABEL[media.kind];
+  const label = `${kind}${media.aiGenerated || media.kind === "cover" ? ", AI-generated" : ""}${sec ? `, ${duration(sec)}` : ""}`;
   const inner = (
     <>
       <MediaPreview media={media} onDuration={(d) => Number.isFinite(d) && setProbed(d)} />
-      <span className="absolute top-1.5 left-1.5 rounded-full bg-bg/70 px-2 py-0.5 text-caption font-medium text-fg">{KIND_LABEL[media.kind]}</span>
+      <span className="absolute top-1.5 left-1.5 rounded-full bg-bg/70 px-2 py-0.5 text-caption font-medium text-fg">{kind}</span>
       {isVideo(media) && sec ? (
         <span className="absolute right-1.5 bottom-1.5 rounded-full bg-bg/70 px-2 py-0.5 text-caption font-medium text-fg tabular-nums">{duration(sec)}</span>
       ) : null}

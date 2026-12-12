@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useSmartBack } from "@/lib/nav";
 import { ChevronLeft, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -18,13 +19,19 @@ export function LargeTitle({ eyebrow, title, subtitle, trailing, className }: { 
   );
 }
 
-/** Navigation bar for pushed screens: back (or close), optional centre/progress, optional right action. */
-export function NavBar({ back, close, title, progress, right }: { back?: string | true; close?: string; title?: string; progress?: { step: number; of: number }; right?: React.ReactNode }) {
+/**
+ * Navigation bar for pushed screens: back (or close), optional centre/progress, optional right action.
+ * `back="/x"` goes back through history when the previous page is ours, else to `/x`. `fixedBack` always goes to `/x` (wizard steps).
+ */
+export function NavBar({ back, close, title, progress, right, fixedBack = false }: { back?: string | true; close?: string; title?: string; progress?: { step: number; of: number }; right?: React.ReactNode; fixedBack?: boolean }) {
   const router = useRouter();
+  const smartBack = useSmartBack(typeof back === "string" ? back : "/home");
   const leading = close ? (
     <Link href={close} aria-label="Close" className="-ml-3 flex size-11 items-center justify-center"><X className="size-6" strokeWidth={2.2} /></Link>
   ) : back === true ? (
     <button type="button" aria-label="Back" onClick={() => router.back()} className="-ml-3 flex size-11 items-center justify-center"><ChevronLeft className="size-7" strokeWidth={2.2} /></button>
+  ) : back && !fixedBack ? (
+    <button type="button" aria-label="Back" onClick={smartBack} className="-ml-3 flex size-11 items-center justify-center"><ChevronLeft className="size-7" strokeWidth={2.2} /></button>
   ) : back ? (
     <Link href={back} aria-label="Back" className="-ml-3 flex size-11 items-center justify-center"><ChevronLeft className="size-7" strokeWidth={2.2} /></Link>
   ) : (

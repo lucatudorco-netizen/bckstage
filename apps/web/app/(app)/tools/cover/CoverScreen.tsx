@@ -8,11 +8,14 @@ import { JobPanel } from "@/components/tools/JobPanel";
 import { useReleases } from "@/components/tools/useReleases";
 import { resultMediaIds, withParams } from "@/components/tools/lib";
 import { api } from "@/lib/api-client";
-import { useCover, useJob } from "@/lib/queries";
+import { useCover, useJob, useMedia } from "@/lib/queries";
+import { shortDate } from "@/lib/format";
+import type { Media } from "@bckstage/core/contracts";
+import { CoverSheet } from "@/components/tools/CoverSheet";
 import { cn } from "@/lib/utils";
 
 const MOODS = ["Dark", "Raw", "Warm", "Minimal", "Nostalgic", "Neon", "Grainy", "Clean"];
-const AI_NOTE = "Covers are generated with AI and marked as AI-generated.";
+const AI_NOTE = "Made with AI and marked as AI-generated.";
 
 /** Release + mood → 4 AI covers. Release, mood and job live in the URL so "Make 4 more" and refresh keep them. */
 export function CoverScreen() {
@@ -41,13 +44,17 @@ export function CoverScreen() {
   const toggleMood = (m: string) => setMoods((xs) => (xs.includes(m) ? xs.filter((x) => x !== m) : [...xs, m]));
 
   if (jobId) {
+    const releaseTitle = releases.find((r) => r.id === selectedRelease)?.title ?? null;
+    const shown = picked ?? (status === "done" && job.data ? (resultMediaIds(job.data)[0] ?? null) : null);
     const bottom =
       status === "done" ? (
         <>
-          {picked ? (
-            <a href={api.mediaUrl(picked)} download className={buttonClass("primary")}>Download this cover</a>
+          {shown ? (
+            <a href={api.mediaUrl(shown)} download={`${releaseTitle ?? "cover"}.png`} className={buttonClass("primary")}>
+              Download this cover
+            </a>
           ) : null}
-          <Button variant={picked ? "secondary" : "primary"} onClick={make} disabled={cover.isPending || !selectedRelease || !moods.length}>
+          <Button variant="secondary" onClick={make} disabled={cover.isPending || !selectedRelease || !moods.length}>
             {cover.isPending ? "Starting…" : "Make 4 more"}
           </Button>
         </>
@@ -59,9 +66,9 @@ export function CoverScreen() {
     return (
       <Screen bottom={bottom}>
         <NavBar back="/tools" />
-        <LargeTitle title="Album cover" className="pt-0" />
-        <JobPanel jobId={jobId} what="4 covers" leaveNote="You can leave, the covers land in your library.">
-          {(done) => <CoverResults ids={resultMediaIds(done)} picked={picked} onPick={setPicked} onEdit={() => router.replace(withParams(params, { job: null }), { scroll: false })} />}
+        <LargeTitle title="Album cover" subtitle={releaseTitle ?? undefined} className="pt-0" />
+        <JobPanel jobId={jobId} what="4 covers" leaveNote="You can leave. They'll be saved to your library.">
+          {(done) => <CoverResults ids={resultMediaIds(done)} shown={shown} onPick={setPicked} onEdit={() => router.replace(withParams(params, { job: null }), { scroll: false })} />}
         </JobPanel>
       </Screen>
     );
@@ -81,7 +88,9 @@ export function CoverScreen() {
       }
     >
       <NavBar back="/tools" />
-      <LargeTitle title="Album cover" subtitle="4 cover ideas from your style and the mood you pick." className="pt-0" />
+      <LargeTitle title="Album cover" subtitle="4 AI cover ideas for your release." className="pt-0" />
+
+      <LatestCovers />
 
       <section aria-labelledby="release" className="flex flex-col gap-2">
         <h2 id="release" className="px-1 text-footnote text-dim">Release</h2>
@@ -94,7 +103,7 @@ export function CoverScreen() {
             <EmptyState
               className="py-6"
               title="Covers start from a release"
-              body="We don't see a release yet. Plan a release campaign with its title and date, and it shows up here."
+              body="We don't see a release yet. Start a release campaign with the song's title and date, then come back here."
               action={<ButtonLink href="/timeline/new" variant="secondary" size="md">Plan a release</ButtonLink>}
             />
           </div>
@@ -127,43 +136,71 @@ export function CoverScreen() {
   );
 }
 
-function CoverResults({ ids, picked, onPick, onEdit }: { ids: string[]; picked: string | null; onPick: (id: string) => void; onEdit: () => void }) {
+function CoverResults({ ids, shown, onPick, onEdit }: { ids: string[]; shown: string | null; onPick: (id: string) => void; onEdit: () => void }) {
   if (!ids.length) return <EmptyState pose="off" title="No covers came back" body="Try a different mood or make 4 more." />;
+  const current = shown && ids.includes(shown) ? shown : ids[0]!;
   return (
-    <section aria-labelledby="covers" className="flex flex-col gap-3">
-      <div className="flex items-end justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h2 id="covers" className="text-title3 font-semibold tracking-sub">Pick a cover</h2>
-          <p className="text-subhead text-muted">{picked ? "Saved in your library. Download it for your distributor." : "Tap the one that feels like the release."}</p>
-        </div>
-        <button type="button" onClick={onEdit} className="h-11 shrink-0 text-subhead font-semibold">Change mood</button>
+    <section aria-labelledby="covers" className="flex flex-col gap-3 animate-in fade-in duration-300 motion-reduce:animate-none">
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="covers" className="text-title3 font-semibold tracking-sub">Your 4 covers</h2>
+        <button type="button" onClick={onEdit} className="-mr-1 h-11 shrink-0 px-1 text-subhead font-semibold active:opacity-60">Change mood</button>
       </div>
-      <ul className="grid grid-cols-2 gap-3">
+      <figure className="relative overflow-hidden rounded-card bg-card">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={api.mediaUrl(current)} alt={`Cover ${ids.indexOf(current) + 1} of ${ids.length}, AI-generated`} className="aspect-square w-full object-cover" />
+        <figcaption className="absolute bottom-3 left-3 rounded-full bg-bg/70 px-2.5 py-1 text-caption font-medium">AI-generated</figcaption>
+      </figure>
+      <ul className="grid grid-cols-4 gap-2" aria-label="Pick a cover">
         {ids.map((id, i) => {
-          const on = id === picked;
+          const on = id === current;
           return (
             <li key={id}>
               <button
                 type="button"
                 aria-pressed={on}
-                aria-label={`Cover ${i + 1}, AI-generated`}
+                aria-label={`Cover ${i + 1}`}
                 onClick={() => onPick(id)}
-                className={cn("relative block aspect-square w-full overflow-hidden rounded-inner bg-card transition-transform active:scale-[0.97]", on && "after:absolute after:inset-0 after:rounded-inner after:border-[3px] after:border-fg")}
+                className={cn("relative block aspect-square w-full overflow-hidden rounded-inner bg-card transition-[transform,opacity] active:scale-[0.97]", on ? "after:absolute after:inset-0 after:rounded-inner after:border-[3px] after:border-fg" : "opacity-60")}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={api.mediaUrl(id)} alt="" className="size-full object-cover" />
-                <span className="absolute bottom-1.5 left-1.5 rounded-full bg-bg/70 px-2 py-0.5 text-caption font-medium">AI-generated</span>
-                {on ? (
-                  <span className="absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-full bg-fg">
-                    <Check className="size-4 text-bg" strokeWidth={3} aria-hidden="true" />
-                  </span>
-                ) : null}
               </button>
             </li>
           );
         })}
       </ul>
-      <p className="text-footnote text-dim">{AI_NOTE}</p>
+      <p className="flex items-center gap-1.5 text-footnote text-dim">
+        <Check className="size-3.5 text-ok" strokeWidth={2.6} aria-hidden="true" />
+        Saved to your library. Marked as AI-generated.
+      </p>
+    </section>
+  );
+}
+
+/** The newest covers the artist made, so they're never lost after leaving the screen. */
+function LatestCovers() {
+  const media = useMedia("cover");
+  const [open, setOpen] = useState<Media | null>(null);
+  if (!media.data?.length) return null;
+  const latest = [...media.data].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 4);
+  return (
+    <section aria-labelledby="latest" className="flex flex-col gap-2">
+      <div className="flex items-baseline justify-between px-1">
+        <h2 id="latest" className="text-footnote text-dim">Your latest covers</h2>
+        <span className="text-footnote text-dim">Made {shortDate(latest[0]!.createdAt)}</span>
+      </div>
+      <ul className="grid grid-cols-4 gap-2">
+        {latest.map((m, i) => (
+          <li key={m.id}>
+            <button type="button" onClick={() => setOpen(m)} aria-label={`Cover ${i + 1}, AI-generated`} className="relative block aspect-square w-full overflow-hidden rounded-inner bg-card active:scale-[0.97]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={api.mediaUrl(m.id)} alt="" loading="lazy" className="size-full object-cover" />
+              <span className="absolute bottom-1 left-1 rounded-full bg-bg/70 px-1.5 text-[10px] font-semibold leading-4">AI</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <CoverSheet cover={open} onClose={() => setOpen(null)} />
     </section>
   );
 }

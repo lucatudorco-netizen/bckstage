@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 # One image per app, built from the repo root:  docker build -f infra/Dockerfile --target api .
 # Node 24 on Debian bookworm (ffmpeg 5.1 with drawtext + DejaVu fonts for video text).
 FROM node:24-bookworm-slim AS base
@@ -18,7 +19,9 @@ COPY . .
 
 # ---- api: Hono on :4000, runs TypeScript through tsx (also used for migrations/seed)
 FROM source AS api
-RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core python3 ca-certificates && rm -rf /var/lib/apt/lists/*
+# yt-dlp (zipapp, runs on python3) for archive.import: copies of the artist's own public videos.
+ADD --chmod=755 https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp /usr/local/bin/yt-dlp
 ENV NODE_ENV=production
 EXPOSE 4000
 CMD ["pnpm", "--filter", "@bckstage/api", "start"]

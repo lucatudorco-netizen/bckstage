@@ -9,6 +9,7 @@ import { ideasDossier, personaDossier } from "./dossier";
 import { PLANNER, PLANNER_CAPTION, PLANNER_COVER } from "./prompts";
 import { refIndexFor } from "./refs";
 import { cleanHashtags } from "./shared";
+import { humanizeIsoDates } from "../rules/humanQuestions";
 import type { AgentApi } from "./types";
 
 const PUBLISHABLE = new Set(["tiktok", "instagram", "youtube", "facebook"]);
@@ -36,7 +37,7 @@ export const plan: AgentApi["plan"] = async (ctx, input) => {
         : `Plan exactly ${brief.postsCount} posts between ${brief.period.start} and ${brief.period.end}.`,
     ].join("\n"),
     effort: "medium",
-    maxTokens: 16000,
+    maxTokens: 12000,
     inputSummary: { postsCount: brief.postsCount, fixing: feedback?.length ?? 0, answers },
   });
   return guardPlan(out, input);
@@ -53,7 +54,17 @@ export function guardPlan(out: PlannerOutput, input: Parameters<AgentApi["plan"]
 
   const clean = (p: PlannedPostDraft): PlannedPostDraft => {
     const platforms = p.platforms.map((x) => x.toLowerCase()).filter((x) => PUBLISHABLE.has(x));
-    return { ...p, platforms: platforms.length ? [...new Set(platforms)] : [fallbackPlatform], hashtags: cleanHashtags(p.hashtags), dataRefs: index.clean(p.dataRefs) };
+    return {
+      ...p,
+      // Text people read: dates as "Sat 14 Dec", never ISO (the date/time fields stay ISO).
+      title: humanizeIsoDates(p.title),
+      script: humanizeIsoDates(p.script),
+      why: humanizeIsoDates(p.why),
+      servesGoal: humanizeIsoDates(p.servesGoal),
+      platforms: platforms.length ? [...new Set(platforms)] : [fallbackPlatform],
+      hashtags: cleanHashtags(p.hashtags),
+      dataRefs: index.clean(p.dataRefs),
+    };
   };
 
   let posts = out.posts.map(clean);

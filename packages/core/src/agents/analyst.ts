@@ -39,7 +39,7 @@ export const ideaPool: AgentApi["ideaPool"] = async (ctx, { persona, brief, stat
     stable: [statsDossier(stats), personaDossier(persona), preferencesDossier(preferences)],
     volatile: [trendsDossier(trends), "<brief>", JSON.stringify(brief, null, 1), "</brief>", "Build the idea pool for this brief."].join("\n"),
     effort: "medium",
-    maxTokens: 12000,
+    maxTokens: 8000,
     inputSummary: { brief: brief.goal, trends: trends.length },
   });
   return guardIdeas(pool, { persona, stats, trends, preferences });
@@ -74,5 +74,6 @@ export function guardIdeas(pool: IdeaPool, input: Pick<Parameters<AgentApi["idea
     if (reason) excluded.push({ title: idea.title, reason });
     else ideas.push({ ...idea, evidence });
   }
-  return { ideas, excluded };
+  // Keep the pool small: fewer ideas = a faster, cheaper planner prompt.
+  return { ideas: ideas.slice(0, 12), excluded: excluded.slice(0, 8) };
 }

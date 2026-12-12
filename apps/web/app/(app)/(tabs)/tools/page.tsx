@@ -2,29 +2,34 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Clapperboard, Image as ImageIcon, Scissors, Smartphone } from "lucide-react";
+import { ChevronRight, Clapperboard, Image as ImageIcon, Scissors } from "lucide-react";
 import type { Media } from "@bckstage/core/contracts";
-import { EmptyState, ErrorState, LargeTitle, NavBar, Screen, Skeleton } from "@/components/app";
+import { ChipRow, Chip, EmptyState, ErrorState, LargeTitle, Screen, Skeleton } from "@/components/app";
 import { CoverSheet } from "@/components/tools/CoverSheet";
 import { MediaTile } from "@/components/tools/MediaTile";
 import { VideoPickerSheet } from "@/components/tools/VideoPickerSheet";
 import { isVideo } from "@/components/tools/lib";
 import { useMedia } from "@/lib/queries";
 
+/** Tools tab: only the tools that are fully built, then the media library. */
 export default function ToolsPage() {
   const [picking, setPicking] = useState(false);
   const [cover, setCover] = useState<Media | null>(null);
+  const covers = useMedia("cover").data?.length ?? 0;
 
   return (
-    <Screen>
-      <NavBar back="/create" />
-      <LargeTitle title="Tools" className="pt-0" />
+    <Screen tabs>
+      <LargeTitle title="Tools" />
 
       <div className="flex flex-col gap-2">
-        <ToolCard href="/tools/refresh" icon={Clapperboard} title="Content refresh" body="New clips from videos you already have" />
-        <ToolCard href="/tools/shorts" icon={Smartphone} title="Shorts from a music video" body="Upload a music video, get 3 to 5 vertical clips" />
-        <ToolCard onClick={() => setPicking(true)} icon={Scissors} title="Video editor" body="Trim, crop to 9:16 and add text" />
-        <ToolCard href="/tools/cover" icon={ImageIcon} title="Album cover" body="4 cover ideas from your style and release" />
+        <ToolCard
+          href="/tools/cover"
+          icon={ImageIcon}
+          title="Album cover"
+          body={covers ? `Make a cover with AI. ${covers} in your library.` : "Make a cover for your release with AI."}
+        />
+        <ToolCard onClick={() => setPicking(true)} icon={Scissors} title="Edit a clip" body="Trim, crop to 9:16 and add text." />
+        <ToolCard href="/tools/refresh" icon={Clapperboard} title="Clips from your videos" body="New clips cut from your old videos." />
       </div>
 
       <Library onCover={setCover} onUpload={() => setPicking(true)} />
@@ -59,15 +64,40 @@ function ToolCard({ icon: Icon, title, body, href, onClick }: ToolCardProps) {
   );
 }
 
+type Filter = "all" | "videos" | "archive" | "covers";
+const FILTERS: { value: Filter; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "videos", label: "Your clips" },
+  { value: "archive", label: "Your videos" },
+  { value: "covers", label: "Covers" },
+];
+
+const matches = (m: Media, f: Filter) =>
+  f === "all" ? true : f === "covers" ? m.kind === "cover" : f === "archive" ? m.kind === "archive" : isVideo(m) && m.kind !== "archive";
+
 function Library({ onCover, onUpload }: { onCover: (m: Media) => void; onUpload: () => void }) {
   const media = useMedia();
+  const [filter, setFilter] = useState<Filter>("all");
+  const all = [...(media.data ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const shown = all.filter((m) => matches(m, filter));
+  const present = FILTERS.filter((f) => f.value === "all" || all.some((m) => matches(m, f.value)));
 
   return (
     <section aria-labelledby="library" className="flex flex-col gap-3 pt-4">
       <div className="flex items-baseline justify-between">
         <h2 id="library" className="text-title3 font-semibold tracking-sub">Your library</h2>
-        {media.data?.length ? <span className="text-footnote text-dim tabular-nums">{media.data.length} {media.data.length === 1 ? "file" : "files"}</span> : null}
+        {all.length ? <span className="text-footnote text-dim tabular-nums">{all.length} {all.length === 1 ? "file" : "files"}</span> : null}
       </div>
+
+      {present.length > 2 ? (
+        <ChipRow>
+          {present.map((f) => (
+            <Chip key={f.value} selected={filter === f.value} onClick={() => setFilter(f.value)}>
+              {f.label}
+            </Chip>
+          ))}
+        </ChipRow>
+      ) : null}
 
       {media.isPending ? (
         <div className="grid grid-cols-3 gap-2" aria-busy="true" aria-label="Loading your library">
@@ -75,11 +105,11 @@ function Library({ onCover, onUpload }: { onCover: (m: Media) => void; onUpload:
         </div>
       ) : media.error ? (
         <ErrorState message={media.error.message} onRetry={() => void media.refetch()} />
-      ) : media.data.length === 0 ? (
+      ) : all.length === 0 ? (
         <EmptyState
           className="py-6"
           title="Nothing here yet"
-          body="Videos you upload, clips you cut and covers you make all land here."
+          body="Your videos, clips and covers show up here."
           action={
             <button type="button" onClick={onUpload} className="h-11 rounded-full bg-raised px-5 text-subhead font-semibold active:scale-[0.97]">
               Upload a video
@@ -88,7 +118,7 @@ function Library({ onCover, onUpload }: { onCover: (m: Media) => void; onUpload:
         />
       ) : (
         <ul className="grid grid-cols-3 gap-2">
-          {media.data.map((m) => (
+          {shown.map((m) => (
             <li key={m.id}>
               {isVideo(m) ? <MediaTile media={m} href={`/tools/editor/${m.id}`} /> : <MediaTile media={m} onClick={() => onCover(m)} />}
             </li>

@@ -10,7 +10,8 @@ import { StepsList } from "@/components/app/Steps";
 import { FlowHeader } from "@/components/plan/FlowHeader";
 import { QuestionsSheet } from "@/components/plan/QuestionsSheet";
 import { ApiError } from "@/lib/api-client";
-import { useAnswerTimeline, useCreateTimeline, useJob, useTimeline } from "@/lib/queries";
+import { formatLabel, namePlatforms } from "@/components/plan/labels";
+import { useAnswerTimeline, useCreateTimeline, useJob, useProfile, useTimeline } from "@/lib/queries";
 
 type Phase = "loading" | "queued" | "running" | "needs_input" | "failed" | "done";
 
@@ -148,6 +149,8 @@ function Generating() {
 
       {job.data?.steps.length ? <StepsList steps={job.data.steps} /> : <StepsSkeleton />}
 
+      {phase !== "failed" ? <BuildingOn timeline={timeline.data} /> : null}
+
       <StatusLine phase={phase} slow={slow} error={job.data?.error?.message ?? (retry.isError ? retry.error.message : null)} jobError={job.isError ? job.error.message : null} />
 
       <QuestionsSheet
@@ -175,6 +178,46 @@ function StatusLine({ phase, slow, error, jobError }: { phase: Phase; slow: bool
   if (phase === "queued" && slow) return <p className={cls}>Your manager is getting started. You can leave this screen; we&apos;ll notify you when the plan is ready.</p>;
   if (phase === "running") return <p className={cls}>You can leave this screen. We&apos;ll notify you when the plan is ready.</p>;
   return null;
+}
+
+/**
+ * Something real while the plan is written: the ideas as they land (when the planner has saved some),
+ * otherwise what the plan is built on, the artist's own content pillars from the rider.
+ */
+function BuildingOn({ timeline }: { timeline: Timeline | undefined }) {
+  const profile = useProfile();
+  const ideas = (timeline?.posts ?? []).filter((p) => p.status !== "rejected_by_critic").slice(0, 5);
+  if (ideas.length) {
+    return (
+      <section aria-labelledby="ideas" aria-live="polite" className="flex flex-col gap-2">
+        <h2 id="ideas" className="px-1 text-footnote text-dim">Ideas from your own posts</h2>
+        <ul className="rounded-card bg-card px-4 py-1 [&>*+*]:border-t [&>*+*]:border-raised">
+          {ideas.map((p) => (
+            <li key={p.id} className="flex min-h-[52px] items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">
+              <span className="min-w-0 truncate text-body">{namePlatforms(p.title)}</span>
+              <span className="shrink-0 text-caption text-dim">{formatLabel(p.format)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
+  const pillars = [...(profile.data?.persona?.contentPillars ?? [])].sort((a, b) => b.share - a.share).slice(0, 3);
+  if (!pillars.length) return null;
+  return (
+    <section aria-labelledby="building-on" className="flex flex-col gap-2">
+      <h2 id="building-on" className="px-1 text-footnote text-dim">Building on what already works for you</h2>
+      <ul className="rounded-card bg-card px-4 py-1 [&>*+*]:border-t [&>*+*]:border-raised">
+        {pillars.map((p) => (
+          <li key={p.name} className="flex min-h-[52px] items-center justify-between gap-3">
+            <span className="min-w-0 truncate text-body">{namePlatforms(p.name)}</span>
+            <span className="shrink-0 text-subhead text-muted tabular-nums">{Math.round(p.share * 100)}% of your posts</span>
+          </li>
+        ))}
+      </ul>
+      <p className="px-1 text-caption text-dim">From your rider</p>
+    </section>
+  );
 }
 
 function StepsSkeleton() {

@@ -4,7 +4,7 @@
  */
 import type { DataGap, MascotPose, PersonaDraft, PersonaSheet } from "../contracts";
 import { daysBetween } from "../lib/dates";
-import { pillarKey, SPAM_HASHTAGS } from "./policy";
+import { itemMatches, pillarKey, SPAM_HASHTAGS } from "./policy";
 import type { RefIndex } from "./refs";
 import type { AgentApi, ArtistStats } from "./types";
 
@@ -104,4 +104,13 @@ export function splitNeverDo(answer: string | null | undefined): string[] {
     if (item.length > 2 && !items.includes(item)) items.push(item);
   }
   return items;
+}
+
+/** The artist's own "never do" answer as hard limits on a rider (deterministic, no agent call). */
+export function mergeNeverDo<T extends { neverDoes: { item: string; reason: string; from: "artist" | "data" | "rejections" }[] }>(sheet: T, answer: string | null | undefined): T {
+  const neverDoes = [...sheet.neverDoes];
+  for (const item of splitNeverDo(answer)) {
+    if (!neverDoes.some((n) => itemMatches(item, n.item) || itemMatches(n.item, item))) neverDoes.push({ item, reason: "Said so in onboarding", from: "artist" });
+  }
+  return { ...sheet, neverDoes };
 }

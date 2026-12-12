@@ -75,6 +75,9 @@ export type CalendarContext = {
   taken: { date: string; title: string }[];
 };
 
+/** Clarifying question asked right after the brief (max 2, humanized in rules/humanQuestions.ts). */
+export type BriefQuestion = { question: string; options: string[] | null };
+
 export type PreferenceInput = { kind: string; value: string; learnedFrom: number };
 
 export type TrendInput = { id: string; platform: string; kind: string; name: string; genre: string | null; growth: number | null };
@@ -85,7 +88,10 @@ export interface AgentApi {
   /** Agent 2, onboarding: final rider from the draft + the artist's answers (selfVsData, neverDoes). */
   finalizePersona(ctx: AgentCtx, input: { draft: PersonaDraft; answers: OnboardingAnswers | null; stats: ArtistStats }): Promise<PersonaSheet>;
   /** Agent 2, timeline step 1: the brief. */
-  brief(ctx: AgentCtx, input: { persona: PersonaSheet; timeline: TimelineInput; answers: Record<string, string>; preferences: PreferenceInput[] }): Promise<TimelineBrief>;
+  brief(
+    ctx: AgentCtx,
+    input: { persona: PersonaSheet; timeline: TimelineInput; answers: Record<string, string>; preferences: PreferenceInput[] },
+  ): Promise<TimelineBrief & { questions?: BriefQuestion[] }>;
   /** Agent 1, timeline step 2: ideas only from formats the artist already does (+ fitting trends). */
   ideaPool(ctx: AgentCtx, input: { persona: PersonaSheet; brief: TimelineBrief; stats: ArtistStats; trends: TrendInput[]; preferences: PreferenceInput[] }): Promise<IdeaPool>;
   /**

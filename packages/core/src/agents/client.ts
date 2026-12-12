@@ -34,6 +34,30 @@ export const BETAS = ["server-side-fallback-2026-07-01"];
 export type Effort = "low" | "medium" | "high";
 
 /**
+ * Fast mode (`speed: "fast"`): up to 2.5x faster output at 2x price. On by
+ * default; `CLAUDE_FAST=0` turns it off. If fast mode is rate-limited or not
+ * available, the same request is retried once at standard speed.
+ */
+export function fastModeEnabled(): boolean {
+  const v = (process.env.CLAUDE_FAST ?? "").trim().toLowerCase();
+  return !(v === "0" || v === "false" || v === "off" || v === "no");
+}
+
+/**
+ * The fast attempt runs with maxRetries 0, so anything retryable (429 fast-mode
+ * rate limit, 5xx/529, connection errors) or a 4xx about speed/fast falls back
+ * to one standard-speed request (which keeps the SDK's normal retries).
+ */
+function isFastUnavailable(err: unknown): boolean {
+  if (err instanceof Anthropic.APIConnectionError) return true;
+  if (!(err instanceof Anthropic.APIError)) return false;
+  const status = err.status ?? 0;
+  if (status === 429 || status >= 500) return true;
+  const msg = (err.message ?? "").toLowerCase();
+  return (err.status === 400 || err.status === 403 || err.status === 404) && (msg.includes("speed") || msg.includes("fast"));
+}
+
+/**
  * USD per million tokens. Cache writes (5-minute TTL) cost 1.25× input,
  * 1-hour writes 2×, cache reads 0.1× input.
  */
@@ -83,7 +107,10 @@ export function costOf(usage: BetaUsage | null | undefined, model: string = MODE
   const writeTotal = usage?.cache_creation_input_tokens ?? 0;
   const write5m = Math.max(0, writeTotal - write1h);
   const read = usage?.cache_read_input_tokens ?? 0;
+  // Fast mode costs 2x on every token class.
+  const speedFactor = usage?.speed === "fast" ? 2 : 1;
   const costUsd =
+    speedFactor *
     (input * price.input +
       write5m * price.input * CACHE_WRITE_5M +
       write1h * price.input * CACHE_WRITE_1H +
@@ -231,17 +258,31 @@ export async function runAgent<S extends z.ZodType>(opts: RunAgentOptions<S>): P
   };
 
   let message: BetaMessage | null = null;
-  try {
-    const parsed = await anthropic().beta.messages.parse({
+  const request = (fast: boolean) =>
+    anthropic().beta.messages.parse({
       model: MODEL,
       max_tokens: opts.maxTokens ?? 8000,
       betas: BETAS,
       fallbacks: "default",
+      ...(fast ? { speed: "fast" as const } : {}),
       system: [{ type: "text", text: opts.system, cache_control: { type: "ephemeral" } }],
       messages: [{ role: "user", content }],
       output_config: { format, effort: opts.effort },
-    });
+    }, fast ? { maxRetries: 0 } : undefined);
+  let requestedSpeed: "fast" | "standard" = fastModeEnabled() ? "fast" : "standard";
+  try {
+    let parsed;
+    try {
+      parsed = await request(requestedSpeed === "fast");
+    } catch (err) {
+      if (requestedSpeed !== "fast" || !isFastUnavailable(err)) throw err;
+      console.warn(`[agents] ${opts.agent}: fast mode unavailable (${err instanceof Anthropic.APIError ? err.status : "?"}), retrying at standard speed`);
+      requestedSpeed = "standard";
+      parsed = await request(false);
+    }
     message = parsed;
+    const speed = parsed.usage?.speed ?? requestedSpeed;
+    (inputSummary as Record<string, unknown>).speed = speed;
     const usage = costOf(parsed.usage, parsed.model);
     const durationMs = Date.now() - started;
     costMeter.calls++;

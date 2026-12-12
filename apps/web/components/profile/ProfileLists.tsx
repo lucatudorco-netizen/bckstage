@@ -1,14 +1,18 @@
+"use client";
+import { useState } from "react";
 import type { DataGap, Platform, Preference, SocialAccount } from "@bckstage/core/contracts";
 import { Dot, ListGroup, ListRow } from "@/components/app";
 import { PLATFORM_LABEL } from "@/lib/format";
+import { AccountSheet } from "./AccountSheet";
 
-const CONNECT_HREF = "/onboarding/connect?from=profile";
 const PLATFORM_ORDER: Platform[] = ["instagram", "tiktok", "youtube", "spotify", "facebook"];
 
 /** Every platform, with how much we can see of it. */
 export function AccountsGroup({ accounts }: { accounts: SocialAccount[] }) {
+  const [editing, setEditing] = useState<Platform | null>(null);
   return (
-    <ListGroup header="Connected accounts" footer="Connected accounts give us views and let you publish in one tap. A handle alone only gives public numbers.">
+    <>
+    <ListGroup header="Connected accounts" footer="Connect an account to publish in one tap.">
       {PLATFORM_ORDER.map((platform) => {
         const account = accounts.find((a) => a.platform === platform) ?? null;
         return (
@@ -16,17 +20,21 @@ export function AccountsGroup({ accounts }: { accounts: SocialAccount[] }) {
             key={platform}
             title={PLATFORM_LABEL[platform]}
             subtitle={account?.handle ? formatHandle(platform, account.handle) : undefined}
-            trailing={<AccountStatus account={account} />}
-            href={CONNECT_HREF}
+            trailing={<AccountStatus account={account} spotify={platform === "spotify"} />}
+            onClick={() => setEditing(platform)}
+            chevron
           />
         );
       })}
     </ListGroup>
+    <AccountSheet platform={editing} account={accounts.find((a) => a.platform === editing) ?? null} onClose={() => setEditing(null)} />
+    </>
   );
 }
 
-function AccountStatus({ account }: { account: SocialAccount | null }) {
-  if (!account) return <span>Missing</span>;
+function AccountStatus({ account, spotify }: { account: SocialAccount | null; spotify: boolean }) {
+  if (!account) return <span>{spotify ? "Add link" : "Not added"}</span>;
+  if (spotify && account.handle) return <span className="flex items-center gap-1.5"><Dot tone="ok" />Linked</span>;
   if (account.status === "error") return <span className="flex items-center gap-1.5"><Dot tone="bad" />Needs attention</span>;
   if (account.status === "pending") return <span>Connecting</span>;
   if (account.status === "disconnected") return <span>Disconnected</span>;
@@ -34,10 +42,12 @@ function AccountStatus({ account }: { account: SocialAccount | null }) {
   return <span className="flex items-center gap-1.5"><Dot tone="ok" />Connected</span>;
 }
 
-const formatHandle = (platform: Platform, handle: string) => (platform === "spotify" || handle.startsWith("@") ? handle : `@${handle}`);
+const formatHandle = (platform: Platform, handle: string) =>
+  platform === "spotify" ? (/^(https?:|spotify:)/.test(handle) ? "Artist profile" : handle) : handle.startsWith("@") ? handle : `@${handle}`;
 
 /** What we can't see yet, why it matters and how to fix it. */
-export function DataGapsGroup({ gaps }: { gaps: DataGap[] }) {
+export function DataGapsGroup({ gaps, accounts }: { gaps: DataGap[]; accounts: SocialAccount[] }) {
+  const [editing, setEditing] = useState<Platform | null>(null);
   if (gaps.length === 0) {
     return (
       <ListGroup header="Missing data">
@@ -46,6 +56,7 @@ export function DataGapsGroup({ gaps }: { gaps: DataGap[] }) {
     );
   }
   return (
+    <>
     <ListGroup header="Missing data">
       {gaps.map((gap) => (
         <ListRow
@@ -57,11 +68,19 @@ export function DataGapsGroup({ gaps }: { gaps: DataGap[] }) {
               <span className="block">{gap.impact}</span>
             </>
           }
-          {...(/connect/i.test(gap.fix) ? { href: CONNECT_HREF } : {})}
+          {...(platformIn(`${gap.what} ${gap.fix}`) ? { onClick: () => setEditing(platformIn(`${gap.what} ${gap.fix}`)), chevron: true } : {})}
         />
       ))}
     </ListGroup>
+    <AccountSheet platform={editing} account={accounts.find((a) => a.platform === editing) ?? null} onClose={() => setEditing(null)} />
+    </>
   );
+}
+
+/** "Connect TikTok" → "tiktok", so a gap row opens the right account sheet. */
+function platformIn(text: string): Platform | null {
+  const t = text.toLowerCase();
+  return PLATFORM_ORDER.find((p) => t.includes(p)) ?? null;
 }
 
 /** Preferences learned from the artist's decisions ("You don't do: dance challenges"). */

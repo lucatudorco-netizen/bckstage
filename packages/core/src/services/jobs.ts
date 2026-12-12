@@ -27,7 +27,23 @@ export async function startJob(args: {
   return row!.id;
 }
 
-const toJob = (r: typeof jobs.$inferSelect): Job => ({
+/** A job the worker lost (crash, deploy, pg-boss expiry at 30 min) must not spin forever in the UI. */
+const STALE_MS = 35 * 60_000;
+function settleStale(r: typeof jobs.$inferSelect): typeof jobs.$inferSelect {
+  if ((r.status === "running" || r.status === "queued") && Date.now() - r.updatedAt.getTime() > STALE_MS) {
+    return {
+      ...r,
+      status: "failed",
+      steps: r.steps.map((s) => (s.status === "running" ? { ...s, status: "failed" as const } : s)),
+      error: { code: "expired", message: "This took too long and stopped. Try again." },
+    };
+  }
+  return r;
+}
+
+const toJob = (raw: typeof jobs.$inferSelect): Job => {
+  const r = settleStale(raw);
+  return {
   id: r.id,
   type: r.type,
   status: r.status,
@@ -35,7 +51,8 @@ const toJob = (r: typeof jobs.$inferSelect): Job => ({
   progress: r.progress,
   ...(r.result ? { result: r.result } : {}),
   ...(r.error ? { error: r.error } : {}),
-});
+  };
+};
 
 export async function getJob(viewer: Viewer, id: string): Promise<Job> {
   const [r] = await db.select().from(jobs).where(eq(jobs.id, id));

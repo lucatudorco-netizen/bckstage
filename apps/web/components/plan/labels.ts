@@ -26,8 +26,13 @@ export const REJECT_REASONS = ["Not my style", "No footage", "Wrong timing", "To
 
 const PLATFORM_NAMES: Record<string, string> = { tiktok: "TikTok", instagram: "Instagram", youtube: "YouTube", spotify: "Spotify", facebook: "Facebook" };
 
-/** Agent text says "tiktok"; the artist reads "TikTok". */
-export const namePlatforms = (text: string) => text.replace(/\b(tiktok|instagram|youtube|spotify|facebook)\b/gi, (m) => PLATFORM_NAMES[m.toLowerCase()] ?? m);
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** Agent text says "tiktok" and "2026-12-31"; the artist reads "TikTok" and "31 Dec". */
+export const namePlatforms = (text: string) =>
+  text
+    .replace(/\b(tiktok|instagram|youtube|spotify|facebook)\b/gi, (m) => PLATFORM_NAMES[m.toLowerCase()] ?? m)
+    .replace(/\b(\d{4})-(\d{2})-(\d{2})(?:T[\d:.]+Z?)?\b/g, (m, _y, mo, d) => (MONTHS[Number(mo) - 1] ? `${Number(d)} ${MONTHS[Number(mo) - 1]}` : m));
 
 /** "studio_snippet" → "Studio snippet". */
 const FORMAT_NAMES: Record<string, string> = { bts: "Behind the scenes", pov: "POV", grwm: "GRWM", qa: "Q&A", ama: "Q&A" };

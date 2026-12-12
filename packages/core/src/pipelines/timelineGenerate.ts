@@ -1,7 +1,9 @@
 /**
  * timeline.generate (plan/03): brief (Agent 2) → ideas (Agent 1) → plan
  * (Agent 3) → critic, with up to 2 regeneration rounds for rejected posts.
- * Stops in needs_input when the planner has questions; resumes from `plan`.
+ * The clarifying questions come with the brief (a few seconds in): the job
+ * stops in needs_input right there, and after the answers it resumes with
+ * ideas → plan (written once, no more questions) → critic.
  */
 import { and, eq, gte, inArray, isNotNull, lte, ne } from "drizzle-orm";
 import { agents } from "../agents";
@@ -13,6 +15,7 @@ import { todayIn } from "../lib/dates";
 import { demoId } from "../lib/demo-id";
 import { JobFailure, type JobRun } from "../jobs/run";
 import { releaseDeadlines } from "../rules/releaseDeadlines";
+import { humanDate, humanizeIsoDates, humanizeQuestions } from "../rules/humanQuestions";
 import { notify } from "../services/notify";
 import { buildArtistStats } from "./artistStats";
 import { trendFit } from "../rules/trendFit";
@@ -41,7 +44,8 @@ export async function timelineGenerate(job: JobRun) {
   const answers: Record<string, string> = { ...(tl.answers as Record<string, string>) };
   for (const q of answered) answers[q.question] = q.answer!;
 
-  const stats = await buildArtistStats(artistId);
+  const asked = await db.select({ id: pipelineQuestions.id }).from(pipelineQuestions).where(eq(pipelineQuestions.timelineId, timelineId));
+  let questions: { question: string; options: string[] | null }[] = [];
 
   const brief =
     tl.brief && job.isDone("brief")
@@ -55,12 +59,33 @@ export async function timelineGenerate(job: JobRun) {
             answers,
             preferences: prefs,
           });
-          await db.update(timelines).set({ brief: b }).where(eq(timelines.id, timelineId));
-          return b;
+          const { questions: q, ...stored } = b;
+          questions = q ?? [];
+          await db.update(timelines).set({ brief: stored }).where(eq(timelines.id, timelineId));
+          return stored;
           },
           { force: true },
         );
   if (!brief) throw new JobFailure("no_brief", "We couldn't read the plan's brief. Try again.");
+
+  // Questions early: ask before any idea or post is written, once per timeline.
+  questions = humanizeQuestions(questions, { releaseTitle: releaseInfo?.title });
+  if (questions.length && asked.length === 0 && answered.length === 0) {
+    await db.insert(pipelineQuestions).values(questions.map((q) => ({ timelineId, question: q.question, options: q.options })));
+    await db.update(timelines).set({ status: "needs_input" }).where(eq(timelines.id, timelineId));
+    await notify({
+      artistId,
+      type: "needs_input",
+      title: "Quick question about your plan",
+      body: questions[0]!.question,
+      deepLink: `/timeline/${timelineId}/generating`,
+      dedupeKey: `needs_input:${timelineId}:${job.id}`,
+    });
+    await job.needsInput({ timelineId, questions: questions.length });
+    return;
+  }
+
+  const stats = await buildArtistStats(artistId);
 
   const ideas =
     tl.ideas && job.isDone("ideas")
@@ -68,7 +93,7 @@ export async function timelineGenerate(job: JobRun) {
       : await job.step(
           "ideas",
           async () => {
-          const pool = await agents.ideaPool(ctx, { persona: persona.sheet, brief, stats, trends: (await trendsFor(artist.genre)).filter((t) => trendFit(t, persona.sheet, prefs, artist.genre) !== null), preferences: prefs });
+          const pool = await agents.ideaPool(ctx, { persona: persona.sheet, brief, stats, trends: (await trendsFor(artist.genre, { real: !artist.isDemo && !artist.demoKey })).filter((t) => trendFit(t, persona.sheet, prefs, artist.genre) !== null), preferences: prefs });
           await db.update(timelines).set({ ideas: pool }).where(eq(timelines.id, timelineId));
           return pool;
           },
@@ -84,7 +109,7 @@ export async function timelineGenerate(job: JobRun) {
           date: d.date,
           kind: "deadline" as const,
           title: d.title,
-          ref: { type: "release" as const, id: release!.id, label: `${releaseInfo.title}: release day ${releaseInfo.date}` },
+          ref: { type: "release" as const, id: release!.id, label: `${releaseInfo.title}: release day ${humanDate(releaseInfo.date)}` },
         }))
     : [];
   const existing = await db
@@ -107,27 +132,11 @@ export async function timelineGenerate(job: JobRun) {
   };
 
   const planned = await job.step("plan", async () => {
-    const out = await agents.plan(ctx, { persona: persona.sheet, brief, ideas, calendar, answers, noMoreQuestions: answered.length > 0 });
+    // Questions were asked after the brief: the plan is written once.
+    const out = await agents.plan(ctx, { persona: persona.sheet, brief, ideas, calendar, answers, noMoreQuestions: true });
     return out;
   }, { force: true });
   if (!planned) throw new JobFailure("no_plan", "We couldn't place the posts. Try again.");
-
-  if (planned.questions.length && answered.length === 0) {
-    await db.insert(pipelineQuestions).values(planned.questions.map((q) => ({ timelineId, question: q.question, options: q.options })));
-    await db.update(timelines).set({ status: "needs_input" }).where(eq(timelines.id, timelineId));
-    // The plan step will run again after the answers: mark it pending.
-    await job.setStepStatus("plan", "pending");
-    await notify({
-      artistId,
-      type: "needs_input",
-      title: "Quick question about your plan",
-      body: planned.questions[0]!.question,
-      deepLink: `/timeline/${timelineId}/generating`,
-      dedupeKey: `needs_input:${timelineId}:${job.id}`,
-    });
-    await job.needsInput({ timelineId, questions: planned.questions.length });
-    return;
-  }
 
   // Critic, with regeneration of rejected posts (max 2 rounds).
   const result = await job.step("critic", async () => {
@@ -189,7 +198,7 @@ export async function timelineGenerate(job: JobRun) {
         title: d.title,
         kind: "deadline" as const,
         status: "approved" as const,
-        dataRefs: [{ type: "release" as const, id: release.id, label: `${release.title}: release day ${release.releaseDate}` }],
+        dataRefs: [{ type: "release" as const, id: release.id, label: `${release.title}: release day ${humanDate(release.releaseDate)}` }],
       }));
       await db.insert(plannedPosts).values(deadlineRows).onConflictDoNothing();
     }

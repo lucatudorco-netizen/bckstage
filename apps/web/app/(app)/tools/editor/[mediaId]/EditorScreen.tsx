@@ -123,7 +123,7 @@ function Editor({ item, back }: { item: Media; back: string }) {
       status === "failed" || status === "needs_input" ? (
         <Button onClick={() => router.replace(withParams(params, { job: null }), { scroll: false })}>Back to the editor</Button>
       ) : status === "done" && !returnTo ? (
-        <ButtonLink href="/create">Use in a post</ButtonLink>
+        <ButtonLink href="/tools">Done, it&apos;s in your library</ButtonLink>
       ) : (
         <ButtonLink href={leaveTo.href} variant="secondary">{leaveTo.label}</ButtonLink>
       );

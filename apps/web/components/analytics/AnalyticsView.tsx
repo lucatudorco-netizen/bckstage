@@ -57,7 +57,7 @@ export function AnalyticsView({ data }: { data: Analytics }) {
         {data.goalProgress ? (
           <GoalProgressCard goal={data.goalProgress} />
         ) : (
-          <SectionEmpty action={<ButtonLink href="/create" variant="secondary" size="sm">Plan a campaign</ButtonLink>}>
+          <SectionEmpty action={<ButtonLink href="/timeline/new" variant="secondary" size="sm">Plan a campaign</ButtonLink>}>
             No goal set yet. You pick one when you plan your next campaign.
           </SectionEmpty>
         )}
@@ -75,7 +75,7 @@ export function AnalyticsView({ data }: { data: Analytics }) {
         {data.consistency.planned > 0 ? (
           <ConsistencyCard consistency={data.consistency} />
         ) : (
-          <SectionEmpty action={<ButtonLink href="/create" variant="secondary" size="sm">Plan posts</ButtonLink>}>
+          <SectionEmpty action={<ButtonLink href="/timeline/new" variant="secondary" size="sm">Plan posts</ButtonLink>}>
             Nothing is planned yet, so there&apos;s nothing to compare.
           </SectionEmpty>
         )}

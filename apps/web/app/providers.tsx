@@ -1,10 +1,11 @@
 "use client";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { ApiError } from "@/lib/api-client";
 import { ToastProvider } from "@/components/app/Toast";
 import { registerServiceWorker } from "@/lib/push";
+import { useNavTracker } from "@/lib/nav";
 
 /** TanStack Query for the whole app (P0). Track A may add other providers here. */
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -28,6 +29,15 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={client}>
       <ToastProvider>{children}</ToastProvider>
+      <Suspense fallback={null}>
+        <NavTracker />
+      </Suspense>
     </QueryClientProvider>
   );
+}
+
+/** Counts in-app navigations for smart Back (reads the pathname, so it sits in its own Suspense). */
+function NavTracker() {
+  useNavTracker();
+  return null;
 }
