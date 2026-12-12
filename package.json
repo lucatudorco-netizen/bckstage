@@ -12,7 +12,8 @@
     "lint": "pnpm --filter @bckstage/web lint",
     "db:generate": "pnpm --filter @bckstage/core db:generate",
     "db:migrate": "pnpm --filter @bckstage/core db:migrate",
-    "db:studio": "pnpm --filter @bckstage/core db:studio"
+    "db:studio": "pnpm --filter @bckstage/core db:studio",
+    "db:seed": "pnpm --filter @bckstage/core db:seed"
   },
   "devDependencies": {
     "concurrently": "^10.1.0",
