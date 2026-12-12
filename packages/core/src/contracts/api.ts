@@ -478,6 +478,26 @@ export const Analytics = z.object({
   breakouts: z.array(Trend),
   trends: z.array(z.object({ trend: Trend, fitsBecause: z.string() })),
   recommendations: z.array(Recommendation),
+  /**
+   * Best songs, top first (plan/16). Optional until Track B fills it: the UI shows a
+   * fixture-free empty state when it is missing. `coverUrl` is the release artwork.
+   */
+  topSongs: z
+    .array(
+      z.object({
+        title: z.string(),
+        releaseTitle: z.string().nullable(),
+        coverUrl: z.string().nullable(),
+        metric: z.enum(["streams", "views", "plays"]),
+        value: z.number(),
+        delta7d: z.number().nullable(),
+        platform: Platform,
+        url: z.string().nullable(),
+        source: Source,
+        capturedAt: IsoDateTime,
+      }),
+    )
+    .optional(),
 });
 export type Analytics = z.infer<typeof Analytics>;
 
