@@ -10,7 +10,7 @@ export function Chip({ selected, onClick, children, className }: { selected?: bo
       onClick={onClick}
       className={cn(
         "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-subhead transition-colors active:scale-[0.97]",
-        selected ? "bg-fg font-semibold text-bg" : "bg-raised font-medium text-fg",
+        selected ? "bg-fg font-semibold text-bg" : "bg-raised font-medium text-fg in-[.bg-raised]:bg-line",
         className,
       )}
     >

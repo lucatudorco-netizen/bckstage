@@ -2,11 +2,13 @@
 
 UI-ul e construit pe toate rutele (prima versiune funcțională, pe datele demo). Mai jos e ce am găsit pe backend cât am lucrat. Ordinea de mai jos e și prioritatea.
 
-## Bug-uri (blochează demo-ul)
+## Bug-uri
 
-1. **Worker-ul nu are cozi** (`[worker] Backstage worker started (no queues yet)`). Toate job-urile rămân `queued`: `persona.build`, `timeline.generate`, `caption.generate`, `video.edit`, `post.publish`, `cover.generate`. UI-ul afișează deja pașii reali și citește `result.mediaIds` / `result.mediaId` / `timelineId`. Cât timp lipsește worker-ul, planul, descrierea, editarea video, copertele și publicarea nu ajung niciodată la „gata”.
+> **Actualizare după commit-urile tale din 12 dec.** #1 e rezolvat: worker-ul procesează job-urile, iar un plan a ajuns singur la `needs_input` și a apărut întrebarea în UI. #3 pare rezolvat: un upload de 2,2 MB merge prin proxy. Restul n-a fost reverificat.
+
+1. ~~**Worker-ul nu are cozi**~~ (rezolvat) (`[worker] Backstage worker started (no queues yet)`). Toate job-urile rămân `queued`: `persona.build`, `timeline.generate`, `caption.generate`, `video.edit`, `post.publish`, `cover.generate`. UI-ul afișează deja pașii reali și citește `result.mediaIds` / `result.mediaId` / `timelineId`. Cât timp lipsește worker-ul, planul, descrierea, editarea video, copertele și publicarea nu ajung niciodată la „gata”.
 2. **`POST /api/media` dărâmă API-ul.** Un fișier cu tip greșit aruncă `ServiceError` din handler-ul busboy (`apps/api/src/routes/media.ts:30`, `prepareUpload`). Eroarea nu e prinsă, deci se oprește tot procesul Node. Trebuie prinsă și întors 400.
-3. **Upload-urile de peste ~2 MB eșuează.** Un fișier de 2,4 MB a dat 500 prin proxy-ul Next și a rămas agățat direct pe :4000. Fișierele de 100–170 KB merg. Videoclipurile muzicale reale au zeci sau sute de MB (ținta e 500 MB).
+3. ~~**Upload-urile de peste ~2 MB eșuează.**~~ (pare rezolvat; de testat cu 100+ MB) Un fișier de 2,4 MB a dat 500 prin proxy-ul Next și a rămas agățat direct pe :4000. Fișierele de 100–170 KB merg. Videoclipurile muzicale reale au zeci sau sute de MB (ținta e 500 MB).
 4. **`POST /api/tools/cover` cu un `releaseId` care nu e UUID dă 500** (eroare Postgres `22P02`). Trebuie validat UUID-ul și întors 400.
 5. **Posibil race la login-ul demo:** câteva `POST /api/demo/:persona` în paralel au dărâmat API-ul o dată. De verificat.
 6. **Un cont nou creat prin signup nu are rând în `artists`.** Onboarding-ul arată „This account doesn't have an artist profile yet” (B1).
