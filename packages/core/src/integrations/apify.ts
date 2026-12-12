@@ -23,7 +23,7 @@
  */
 import type { Platform } from "../contracts";
 import { arr, date, IntegrationError, isObj, num, requestJson, requireEnv, seconds, str } from "./http";
-import type { ArtistRef, ListenersSource, NormalizedMetric, NormalizedPost, SocialSource } from "./types";
+import type { ArtistRef, ListenersSource, NormalizedMetric, NormalizedPost, SocialSource, SpotifyTrack } from "./types";
 
 export const APIFY_BASE = "https://api.apify.com/v2";
 export const APIFY_ACTORS = {
@@ -58,17 +58,58 @@ export class ApifyListenersSource implements ListenersSource {
   constructor(private opts: { timeoutS?: number } = {}) {}
 
   async monthlyListeners(artist: ArtistRef): Promise<NormalizedMetric | null> {
-    const id = artist.spotifyArtistId?.trim();
-    if (!id || id.startsWith("demo-") || !/^[A-Za-z0-9]{10,40}$/.test(id)) return null;
-    const items = await runActor(
-      APIFY_ACTORS.spotify,
-      { mode: "urls", urls: [`https://open.spotify.com/artist/${id}`], maxResults: 1, includeDiscography: false },
-      { maxItems: 1, timeoutS: this.opts.timeoutS },
-    );
-    const item = items.filter(isObj).find((i) => i.type === "artist" && (str(i.id) === id || !i.id)) ?? items.filter(isObj).find((i) => i.type === "artist");
+    const item = await this.artistItem(artist);
     const value = item ? num(item.monthlyListeners) : null;
     if (!item || value === null) return null;
     return { platform: "spotify", metric: "monthly_listeners", subject: null, value, source: "spotify_scrape", capturedAt: date(item.scrapedAt) ?? new Date() };
+  }
+
+  /** Top tracks from the same actor run (cached), with cover art from Spotify's public oEmbed. */
+  async topTracks(artist: ArtistRef): Promise<SpotifyTrack[]> {
+    const item = await this.artistItem(artist);
+    if (!item) return [];
+    const capturedAt = date(item.scrapedAt) ?? new Date();
+    const tracks = arr(item.topTracks)
+      .filter(isObj)
+      .map((t, i) => ({ trackId: str(t.trackId), title: str(t.title), playCount: num(t.playCount), rank: i + 1 }))
+      .filter((t): t is { trackId: string; title: string; playCount: number; rank: number } => !!t.trackId && !!t.title && t.playCount !== null)
+      .slice(0, 5);
+    return Promise.all(
+      tracks.map(async (t) => {
+        const url = `https://open.spotify.com/track/${t.trackId}`;
+        return { ...t, url, coverUrl: await spotifyCover(url), capturedAt };
+      }),
+    );
+  }
+
+  /** One actor run per artist for a few minutes: listeners and top tracks share it. */
+  private artistItem(artist: ArtistRef): Promise<Record<string, unknown> | null> {
+    const id = artist.spotifyArtistId?.trim();
+    if (!id || id.startsWith("demo-") || !/^[A-Za-z0-9]{10,40}$/.test(id)) return Promise.resolve(null);
+    const hit = artistRuns.get(id);
+    if (hit && Date.now() - hit.at < 5 * 60_000) return hit.run;
+    const run = runActor(
+      APIFY_ACTORS.spotify,
+      { mode: "urls", urls: [`https://open.spotify.com/artist/${id}`], maxResults: 1, includeDiscography: false },
+      { maxItems: 1, timeoutS: this.opts.timeoutS },
+    ).then((items) => items.filter(isObj).find((i) => i.type === "artist" && (str(i.id) === id || !i.id)) ?? items.filter(isObj).find((i) => i.type === "artist") ?? null);
+    artistRuns.set(id, { at: Date.now(), run });
+    run.catch(() => artistRuns.delete(id));
+    return run;
+  }
+}
+
+const artistRuns = new Map<string, { at: number; run: Promise<Record<string, unknown> | null> }>();
+
+/** Cover art for a track: Spotify's public oEmbed (no key). Null when it doesn't answer. */
+async function spotifyCover(trackUrl: string): Promise<string | null> {
+  try {
+    const res = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(trackUrl)}`, { signal: AbortSignal.timeout(5000) });
+    if (!res.ok) return null;
+    const body = (await res.json()) as { thumbnail_url?: unknown };
+    return typeof body.thumbnail_url === "string" ? body.thumbnail_url : null;
+  } catch {
+    return null;
   }
 }
 

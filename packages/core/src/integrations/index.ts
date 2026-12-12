@@ -124,7 +124,10 @@ export const getTrendSource = (): TrendSource => (isLive("scrapecreators") ? (sc
 export const getListenersSource = (opts: { daily?: boolean } = {}): ListenersSource => {
   if (!isLive("apify")) return demo.listeners;
   const live = new ApifyListenersSource({ timeoutS: opts.daily ? undefined : 45 });
-  return { monthlyListeners: (a) => (isDemoArtist(a) ? demo.listeners.monthlyListeners(a) : live.monthlyListeners(a)) };
+  return {
+    monthlyListeners: (a) => (isDemoArtist(a) ? demo.listeners.monthlyListeners(a) : live.monthlyListeners(a)),
+    topTracks: (a) => (isDemoArtist(a) ? Promise.resolve([]) : live.topTracks(a)),
+  };
 };
 
 /** Higgsfield → fal → demo, in that order of availability. */

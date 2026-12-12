@@ -6,7 +6,7 @@
 import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import type { Analytics } from "../contracts";
 import { db } from "../db/client";
-import { metricSnapshots, releases } from "../db/schema";
+import { metricSnapshots, releases, spotifyTracks } from "../db/schema";
 
 type TopSong = NonNullable<Analytics["topSongs"]>[number];
 const DAY = 86_400_000;
@@ -25,6 +25,7 @@ export async function topSongsFor(artistId: string, limit = 5): Promise<TopSong[
     )
     .orderBy(desc(metricSnapshots.capturedAt));
   const rels = await db.select().from(releases).where(eq(releases.artistId, artistId));
+  const tracks = await db.select().from(spotifyTracks).where(eq(spotifyTracks.artistId, artistId));
 
   const bySong = new Map<string, (typeof rows)[number][]>();
   for (const r of rows) bySong.set(r.subject!, [...(bySong.get(r.subject!) ?? []), r]);
@@ -34,15 +35,16 @@ export async function topSongsFor(artistId: string, limit = 5): Promise<TopSong[
     const latest = points[0]!;
     const weekAgo = points.find((p) => latest.capturedAt.getTime() - p.capturedAt.getTime() >= 6.5 * DAY);
     const rel = rels.find((r) => r.title.toLowerCase() === title.toLowerCase());
+    const track = tracks.find((t) => t.title.toLowerCase() === title.toLowerCase());
     songs.push({
       title,
       releaseTitle: rel?.title ?? null,
-      coverUrl: rel?.coverMediaId ? `/api/media/${rel.coverMediaId}/file` : null,
+      coverUrl: rel?.coverMediaId ? `/api/media/${rel.coverMediaId}/file` : (track?.coverUrl ?? null),
       metric: "streams",
       value: latest.value,
       delta7d: weekAgo && weekAgo.value > 0 ? Number(((latest.value - weekAgo.value) / weekAgo.value).toFixed(4)) : null,
       platform: "spotify",
-      url: null,
+      url: track?.url ?? null,
       source: latest.source,
       capturedAt: latest.capturedAt.toISOString(),
     });

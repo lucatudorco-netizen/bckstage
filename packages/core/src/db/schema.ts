@@ -215,6 +215,22 @@ export const preferences = pgTable("preferences", {
   createdAt: createdAt(),
 });
 
+/** The artist's Spotify top tracks (Apify), for "Best songs": cover art and link. Play counts go to metric_snapshots. */
+export const spotifyTracks = pgTable(
+  "spotify_tracks",
+  {
+    id: id(),
+    artistId: uuid("artist_id").notNull().references(() => artists.id, { onDelete: "cascade" }),
+    trackId: text("track_id").notNull(),
+    title: text("title").notNull(),
+    url: text("url").notNull(),
+    coverUrl: text("cover_url"),
+    rank: integer("rank").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex("spotify_tracks_artist_track_uq").on(t.artistId, t.trackId)],
+);
+
 export const releases = pgTable("releases", {
   id: id(),
   artistId: uuid("artist_id").notNull().references(() => artists.id, { onDelete: "cascade" }),

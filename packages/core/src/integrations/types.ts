@@ -109,7 +109,11 @@ export interface PostingProvider {
 /** Spotify monthly listeners (Apify actor; manual entry stays the fallback). */
 export interface ListenersSource {
   monthlyListeners(artist: ArtistRef): Promise<NormalizedMetric | null>;
+  /** Spotify top tracks with play counts (same Apify run as the listeners; optional). */
+  topTracks?(artist: ArtistRef): Promise<SpotifyTrack[]>;
 }
+
+export type SpotifyTrack = { trackId: string; title: string; url: string; coverUrl: string | null; playCount: number; rank: number; capturedAt: Date };
 
 export type GeneratedImage = { bytes: Uint8Array; mime: string };
 

@@ -5,9 +5,9 @@
 import { eq, sql } from "drizzle-orm";
 import type { Platform } from "../contracts";
 import { db } from "../db/client";
-import { artists, metricSnapshots, posts, socialAccounts } from "../db/schema";
+import { artists, metricSnapshots, posts, socialAccounts, spotifyTracks } from "../db/schema";
 import { getListenersSource, getPostingProvider, getSocialSources } from "../integrations";
-import type { ArtistRef, NormalizedMetric, NormalizedPost } from "../integrations/types";
+import type { ArtistRef, NormalizedMetric, NormalizedPost, SpotifyTrack } from "../integrations/types";
 import { classifyArtistPosts } from "./classifyFormats";
 
 export async function artistRef(artistId: string): Promise<ArtistRef> {
@@ -39,6 +39,24 @@ export async function savePosts(artistId: string, rows: NormalizedPost[]) {
   }
 }
 
+/** Spotify top tracks: play counts as `streams` snapshots (subject = title), cover and link per track. */
+export async function saveSpotifyTracks(artistId: string, tracks: SpotifyTrack[]) {
+  if (!tracks.length) return;
+  await saveMetrics(
+    artistId,
+    tracks.map((t) => ({ platform: "spotify" as const, metric: "streams", subject: t.title, value: t.playCount, source: "spotify_scrape" as const, capturedAt: t.capturedAt })),
+  );
+  for (const t of tracks) {
+    await db
+      .insert(spotifyTracks)
+      .values({ artistId, trackId: t.trackId, title: t.title, url: t.url, coverUrl: t.coverUrl, rank: t.rank })
+      .onConflictDoUpdate({
+        target: [spotifyTracks.artistId, spotifyTracks.trackId],
+        set: { title: t.title, url: t.url, coverUrl: t.coverUrl, rank: t.rank, updatedAt: new Date() },
+      });
+  }
+}
+
 /** One snapshot per artist/platform/metric/subject/day: a rerun the same day updates it. */
 export async function saveMetrics(artistId: string, rows: NormalizedMetric[]) {
   if (!rows.length) return;
@@ -61,7 +79,8 @@ export async function ingestArtist(artistId: string, opts: { limit?: number; dai
   const failures: string[] = [];
 
   // Spotify monthly listeners run alongside the social reads (Apify, ~6 s).
-  const listenersRun = getListenersSource({ daily: opts.daily })
+  const listenersSource = getListenersSource({ daily: opts.daily });
+  const listenersRun = listenersSource
     .monthlyListeners(ref)
     .then((m) => ({ ok: true as const, m }))
     .catch((err: unknown) => ({ ok: false as const, err }));
@@ -105,6 +124,16 @@ export async function ingestArtist(artistId: string, opts: { limit?: number; dai
     metricCount += 1;
   } else if (!listeners.ok) {
     failures.push(`spotify: ${(listeners.err as Error).message}`);
+  }
+  // Top tracks come from the same Spotify run: play counts as snapshots, cover and link in spotify_tracks.
+  if (listeners.ok && listenersSource.topTracks) {
+    try {
+      const tracks = await listenersSource.topTracks(ref);
+      await saveSpotifyTracks(artistId, tracks);
+      metricCount += tracks.length;
+    } catch (err) {
+      failures.push(`spotify tracks: ${(err as Error).message}`);
+    }
   }
 
   // New posts get a format (keywords, or one batched Claude call for live artists).
