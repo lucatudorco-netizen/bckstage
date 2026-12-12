@@ -4,7 +4,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import Busboy from "busboy";
 import { Hono } from "hono";
-import { CoverRequest, EditRequest, JobAccepted, Media, MediaList, MediaQuery, ShortsRequest } from "@bckstage/core/contracts";
+import { ArchiveResponse, CoverRequest, EditRequest, JobAccepted, Media, MediaList, MediaQuery, RefreshRequest, ShortsRequest } from "@bckstage/core/contracts";
 import * as svc from "@bckstage/core/services";
 import type { Context } from "hono";
 import type { AppEnv } from "../env";
@@ -70,8 +70,11 @@ export const media = new Hono<AppEnv>()
     const artistId = artistOf(c);
     const up = await receiveUpload(c, artistId);
     const plannedPostId = up.fields.plannedPostId || c.req.query("plannedPostId") || undefined;
+    // kind=archive: a live clip for Content refresh (multipart field or query). Other kinds are set by the server.
+    const kind = (up.fields.kind || c.req.query("kind")) === "archive" ? ("archive" as const) : undefined;
+    const title = up.fields.title || c.req.query("title") || undefined;
     try {
-      return reply(c, Media, await svc.finishUpload({ artistId, id: up.id, rel: up.rel, mime: up.mime, plannedPostId }), 201);
+      return reply(c, Media, await svc.finishUpload({ artistId, id: up.id, rel: up.rel, mime: up.mime, plannedPostId, kind, title }), 201);
     } catch (err) {
       await unlink(up.abs).catch(() => {});
       throw err;
@@ -96,4 +99,8 @@ export const media = new Hono<AppEnv>()
     reply(c, JobAccepted, await svc.startShorts(artistOf(c), c.req.valid("json").mediaId), 202),
   )
   .post("/tools/edit", validate("json", EditRequest), async (c) => reply(c, JobAccepted, await svc.startEdit(artistOf(c), c.req.valid("json")), 202))
+  // ---- Content refresh (archive → new clips)
+  .get("/archive", async (c) => reply(c, ArchiveResponse, await svc.listArchive(artistOf(c))))
+  .post("/archive/import", async (c) => reply(c, JobAccepted, await svc.startArchiveImport(artistOf(c)), 202))
+  .post("/refresh", validate("json", RefreshRequest), async (c) => reply(c, JobAccepted, await svc.startRefresh(artistOf(c), c.req.valid("json")), 202))
   .post("/tools/cover", validate("json", CoverRequest), async (c) => reply(c, JobAccepted, await svc.startCover(artistOf(c), c.req.valid("json")), 202));

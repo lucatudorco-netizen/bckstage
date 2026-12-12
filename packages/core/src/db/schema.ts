@@ -32,6 +32,8 @@ import type {
   JobType,
   MascotMessage,
   MediaKind,
+  ArchiveSource,
+  ArchiveStatus,
   NotificationType,
   OnboardingAnswers,
   PersonaSheet,
@@ -304,6 +306,10 @@ export const plannedPosts = pgTable(
     /** Set when the artist approves (decision or accept-all). post.publish refuses without it. */
     approvedAt: timestamp("approved_at", { withTimezone: true }),
     approvedBy: text("approved_by"),
+    /** Date before the last reschedule, so "undo" can move it back even when that day has passed. */
+    rescheduledFrom: date("rescheduled_from", { mode: "string" }),
+    /** A refresh clip proposed for this post when there's no new footage. */
+    suggestedRefreshMediaId: uuid("suggested_refresh_media_id"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -331,9 +337,38 @@ export const media = pgTable(
     width: integer("width"),
     height: integer("height"),
     parentMediaId: uuid("parent_media_id"),
+    description: text("description"),
+    sourceItems: jsonb("source_items").$type<string[]>(),
+    aiGenerated: boolean("ai_generated").default(false).notNull(),
     createdAt: createdAt(),
   },
   (t) => [index("media_artist_idx").on(t.artistId), index("media_planned_post_idx").on(t.plannedPostId)],
+);
+
+/** The artist's existing videos, used by Content refresh. */
+export const archiveItems = pgTable(
+  "archive_items",
+  {
+    id: id(),
+    artistId: uuid("artist_id").notNull().references(() => artists.id, { onDelete: "cascade" }),
+    source: text("source").$type<ArchiveSource>().notNull(),
+    /** Id on the platform (video id); null for uploads. */
+    externalId: text("external_id"),
+    title: text("title").notNull(),
+    url: text("url"),
+    thumbUrl: text("thumb_url"),
+    durationSec: doublePrecision("duration_sec"),
+    views: integer("views"),
+    viewsSource: text("views_source").$type<Source>(),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    status: text("status").$type<ArchiveStatus>().default("listed").notNull(),
+    mediaId: uuid("media_id").references(() => media.id, { onDelete: "set null" }),
+    capturedAt: timestamp("captured_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    index("archive_items_artist_idx").on(t.artistId),
+    uniqueIndex("archive_items_external_idx").on(t.artistId, t.source, t.externalId),
+  ],
 );
 
 export const editJobs = pgTable("edit_jobs", {

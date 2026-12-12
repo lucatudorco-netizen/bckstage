@@ -11,6 +11,9 @@ import { scrapeArtist } from "./scrapeArtist";
 import { timelineGenerate } from "./timelineGenerate";
 import { videoEdit } from "./videoEdit";
 
+import { archiveImport } from "./archiveImport";
+import { refreshGenerate } from "./refreshGenerate";
+
 export const handlers: Record<JobType, (job: JobRun) => Promise<void>> = {
   "persona.build": personaBuild,
   "timeline.generate": timelineGenerate,
@@ -21,4 +24,6 @@ export const handlers: Record<JobType, (job: JobRun) => Promise<void>> = {
   "scrape.artist": scrapeArtist,
   "analytics.daily": analyticsDaily,
   "reminders.tick": remindersTick,
+  "archive.import": archiveImport,
+  "refresh.generate": refreshGenerate,
 };

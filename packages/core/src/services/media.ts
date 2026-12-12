@@ -6,7 +6,7 @@ import type { Media, MediaKind } from "../contracts";
 import { config } from "../config";
 import { db } from "../db/client";
 import { probe } from "../video";
-import { media, plannedPosts } from "../db/schema";
+import { archiveItems, media, plannedPosts } from "../db/schema";
 import { getPlannedPostRow } from "./artist";
 import { badRequest, notFound } from "./errors";
 import { toMedia } from "./mappers";
@@ -37,7 +37,8 @@ export async function prepareUpload(artistId: string, mime: string) {
 }
 
 /** Saves the media row once the file is on disk; an approved post with media becomes media_ready. */
-export async function finishUpload(args: { artistId: string; id: string; rel: string; mime: string; plannedPostId?: string; kind?: MediaKind }) {
+export async function finishUpload(args: { artistId: string; id: string; rel: string; mime: string; plannedPostId?: string; kind?: MediaKind; title?: string }) {
+  if (args.kind === "archive" && !args.mime.startsWith("video/")) throw badRequest("not_video", "Archive clips must be videos (MP4, MOV, WebM).");
   if (args.plannedPostId) await getPlannedPostRow(args.artistId, args.plannedPostId);
   // Duration and size from ffprobe (best effort: an unreadable file still uploads).
   let meta: { durationSec: number | null; width: number | null; height: number | null } = { durationSec: null, width: null, height: null };
@@ -61,11 +62,23 @@ export async function finishUpload(args: { artistId: string; id: string; rel: st
       ...meta,
     })
     .returning();
-  if (args.plannedPostId) {
+  if (args.plannedPostId && args.kind !== "archive") {
     await db
       .update(plannedPosts)
       .set({ status: "media_ready" })
       .where(and(eq(plannedPosts.id, args.plannedPostId), eq(plannedPosts.status, "approved")));
+  }
+  // A live clip uploaded for Content refresh goes straight into the archive, ready to use.
+  if (args.kind === "archive") {
+    await db.insert(archiveItems).values({
+      artistId: args.artistId,
+      source: "upload",
+      title: args.title?.trim() || "Live clip",
+      durationSec: meta.durationSec,
+      status: "ready",
+      mediaId: row!.id,
+      publishedAt: new Date(),
+    });
   }
   return toMedia(row!);
 }

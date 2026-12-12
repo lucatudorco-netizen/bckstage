@@ -34,6 +34,9 @@ export const toMedia = (m: Row<typeof media>): Media => ({
   parentMediaId: m.parentMediaId,
   plannedPostId: m.plannedPostId,
   createdAt: m.createdAt.toISOString(),
+  description: m.description,
+  sourceItems: m.sourceItems ?? undefined,
+  aiGenerated: m.aiGenerated,
 });
 
 export const toPublishResult = (p: Row<typeof publishJobs>): PublishResult => ({
@@ -66,6 +69,7 @@ export const toPlannedPost = (
   media: (extra.media ?? []).map(toMedia),
   publish: (extra.publish ?? []).map(toPublishResult),
   approvedAt: p.approvedAt?.toISOString() ?? null,
+  suggestedRefreshMediaId: p.suggestedRefreshMediaId,
   results: (extra.results ?? []).map(toPostSummary),
 });
 

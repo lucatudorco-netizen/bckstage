@@ -26,6 +26,8 @@ export const KIND_LABEL: Record<MediaKind, string> = {
   edited: "Edited",
   short: "Short",
   cover: "Cover",
+  archive: "Archive",
+  refresh: "Refresh",
 };
 
 export const isVideo = (m: Pick<Media, "mime">) => m.mime.startsWith("video/");

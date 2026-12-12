@@ -54,6 +54,9 @@ export const DataRef = z.object({
   type: z.enum(["post", "metric", "release", "answer", "trend"]),
   id: z.string(),
   label: z.string(),
+  /** Where the number behind this ref comes from, and when (additive; filled for posts and metrics). */
+  source: Source.optional(),
+  capturedAt: IsoDateTime.optional(),
 });
 export type DataRef = z.infer<typeof DataRef>;
 
@@ -77,6 +80,8 @@ export const JobType = z.enum([
   "scrape.artist",
   "analytics.daily",
   "reminders.tick",
+  "archive.import",
+  "refresh.generate",
 ]);
 export type JobType = z.infer<typeof JobType>;
 

@@ -68,7 +68,8 @@ export type PlannedPostStatus = z.infer<typeof PlannedPostStatus>;
 export const PlannedPostKind = z.enum(["content", "deadline", "key_moment"]);
 export type PlannedPostKind = z.infer<typeof PlannedPostKind>;
 
-export const MediaKind = z.enum(["raw", "edited", "short", "cover"]);
+/** `archive` = an old video kept for Content refresh; `refresh` = a new clip made from the archive. */
+export const MediaKind = z.enum(["raw", "edited", "short", "cover", "archive", "refresh"]);
 export type MediaKind = z.infer<typeof MediaKind>;
 
 export const Media = z.object({
@@ -83,8 +84,48 @@ export const Media = z.object({
   parentMediaId: z.string().nullable(),
   plannedPostId: z.string().nullable(),
   createdAt: IsoDateTime,
+  /** Short description, e.g. "Refresh: Beton live + the chorus from the video" (refresh clips). */
+  description: z.string().nullable().optional(),
+  /** Archive items a refresh clip was cut from. */
+  sourceItems: z.array(z.string()).optional(),
+  /** True for AI-generated images (covers): the UI shows the AI badge (additive). */
+  aiGenerated: z.boolean().optional(),
 });
 export type Media = z.infer<typeof Media>;
+
+// ---------- Content refresh (archive → new clips) ----------
+
+export const ArchiveSource = z.enum(["youtube", "tiktok", "instagram", "upload"]);
+export type ArchiveSource = z.infer<typeof ArchiveSource>;
+export const ArchiveStatus = z.enum(["listed", "downloading", "ready", "failed"]);
+export type ArchiveStatus = z.infer<typeof ArchiveStatus>;
+
+/** One of the artist's existing videos (music video, old post, live clip). */
+export const ArchiveItem = z.object({
+  id: z.string(),
+  source: ArchiveSource,
+  title: z.string(),
+  /** Original URL; null for uploads. */
+  url: z.string().nullable(),
+  thumbUrl: z.string().nullable(),
+  durationSec: z.number().nullable(),
+  views: Metric.nullable(),
+  publishedAt: IsoDateTime.nullable(),
+  status: ArchiveStatus,
+  /** Local copy once downloaded (status "ready"). */
+  mediaId: z.string().nullable(),
+});
+export type ArchiveItem = z.infer<typeof ArchiveItem>;
+export const ArchiveResponse = z.object({ items: z.array(ArchiveItem) });
+export type ArchiveResponse = z.infer<typeof ArchiveResponse>;
+
+/** POST /api/refresh → { jobId }; the job's result is `{ mediaIds }` (media of kind "refresh"). */
+export const RefreshRequest = z.object({
+  archiveItemIds: z.array(z.uuid()).max(10).optional(),
+  count: z.number().int().min(1).max(5),
+  plannedPostId: z.uuid().optional(),
+});
+export type RefreshRequest = z.infer<typeof RefreshRequest>;
 
 export const PublishStatus = z.enum(["queued", "publishing", "posted", "failed"]);
 export type PublishStatus = z.infer<typeof PublishStatus>;
@@ -121,6 +162,8 @@ export const PlannedPost = z.object({
   approvedAt: IsoDateTime.nullable().optional(),
   /** Stats of the real posts this plan item became (publish external id ↔ post). Additive. */
   results: z.array(z.lazy(() => PostSummary)).optional(),
+  /** A Content refresh clip proposed for this post (the artist can use it instead of new footage). */
+  suggestedRefreshMediaId: z.string().nullable().optional(),
 });
 export type PlannedPost = z.infer<typeof PlannedPost>;
 

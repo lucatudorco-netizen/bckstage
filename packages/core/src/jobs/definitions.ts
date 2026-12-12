@@ -49,6 +49,16 @@ const STEPS: Record<JobType, StepDef[]> = {
     { key: "insights", label: "Writing today's recommendation" },
   ],
   "reminders.tick": [{ key: "reminders", label: "Sending reminders" }],
+  "archive.import": [
+    { key: "list", label: "Listing the videos on your accounts" },
+    { key: "download", label: "Saving them to your archive" },
+    { key: "done", label: "Your archive is ready" },
+  ],
+  "refresh.generate": [
+    { key: "pick", label: "Picking the best moments from your archive" },
+    { key: "render", label: "Cutting new vertical clips" },
+    { key: "save", label: "Saving them to your library" },
+  ],
 };
 
 export function stepsFor(type: JobType, opts: { platforms?: PublishPlatform[]; postCount?: number } = {}): JobStep[] {

@@ -19,3 +19,4 @@ export { runDevScenario } from "./devScenarios";
 export { handleZernioWebhook } from "./webhooks";
 export * from "./shows";
 export * from "./login";
+export * from "./archive";

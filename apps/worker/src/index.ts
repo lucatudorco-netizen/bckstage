@@ -11,7 +11,7 @@ import { handlers } from "@bckstage/core/pipelines";
 
 const TZ = "Europe/Bucharest";
 // Long jobs (video, publish polling) run alone; short ones can overlap.
-const CONCURRENCY: Partial<Record<JobType, number>> = { "video.edit": 1, "cover.generate": 1, "analytics.daily": 1, "reminders.tick": 1 };
+const CONCURRENCY: Partial<Record<JobType, number>> = { "video.edit": 1, "archive.import": 1, "refresh.generate": 1, "cover.generate": 1, "analytics.daily": 1, "reminders.tick": 1 };
 
 async function runJob(type: JobType, jobId: string | undefined) {
   // Cron messages carry no jobId: create the row here (without re-enqueueing).
