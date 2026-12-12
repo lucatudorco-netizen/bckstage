@@ -8,6 +8,7 @@ import { multiplesVsMedian } from "../rules/stats";
 import { trendFit } from "../rules/trendFit";
 import { getArtist, goalsFor, latestPersona } from "./artist";
 import { latestInsights } from "./home";
+import { topSongsFor } from "./topSongs";
 import { toPostSummary, toTrend } from "./mappers";
 import { metricLabel, metricSeries, platformName } from "./metrics";
 
@@ -107,5 +108,6 @@ export async function getAnalytics(artistId: string): Promise<Analytics> {
       .slice(0, 5)
       .map((x) => ({ trend: toTrend(x.t), fitsBecause: x.fits })),
     recommendations: insights?.recommendations ?? [],
+    topSongs: await topSongsFor(artistId),
   };
 }

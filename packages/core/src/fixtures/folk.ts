@@ -93,6 +93,10 @@ export const folk: ArtistFixture = {
     { platform: "youtube", metric: "subscribers", today: 6_400, dailyGrowth: 0.002 },
     { platform: "tiktok", metric: "followers", today: 2_100, dailyGrowth: 0.001 },
     { platform: "facebook", metric: "followers", today: 5_400, dailyGrowth: 0.001 },
+    // Songs (for "Best songs"): streams per track.
+    { platform: "spotify", metric: "song_streams", subject: "Pe drum", today: 341_200, dailyGrowth: 0.001 },
+    { platform: "spotify", metric: "song_streams", subject: "Dealul", today: 118_700, dailyGrowth: 0.002 },
+    { platform: "spotify", metric: "song_streams", subject: "Mama", today: 61_400, dailyGrowth: 0.003 },
   ],
   release: { title: "Pe drum", type: "single", offset: -360 },
   goal: { title: "Instagram → 25K followers before the spring tour", metric: "instagram:followers", target: 25_000, deadlineOffset: 60 },

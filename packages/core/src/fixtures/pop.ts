@@ -93,6 +93,9 @@ export const pop: ArtistFixture = {
     { platform: "tiktok", metric: "followers", today: 64_200, dailyGrowth: 0.005 },
     { platform: "instagram", metric: "followers", today: 41_300, dailyGrowth: 0.003 },
     { platform: "youtube", metric: "subscribers", today: 12_100, dailyGrowth: 0.002 },
+    // Older songs (for "Best songs"); Neon's streams are the series above.
+    { platform: "spotify", metric: "song_streams", subject: "Lumini", today: 212_600, dailyGrowth: 0.002 },
+    { platform: "spotify", metric: "song_streams", subject: "Acasă", today: 88_900, dailyGrowth: 0.001 },
   ],
   release: { title: "Neon", type: "single", offset: -10 },
   goal: { title: "Neon → 100K streams", metric: "spotify:streams", subject: "Neon", target: 100_000, deadlineOffset: 20 },
