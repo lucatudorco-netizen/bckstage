@@ -12,6 +12,15 @@ export class ServiceError extends Error {
   }
 }
 
-export const notFound = (what: string) => new ServiceError(404, "not_found", `We couldn't find that ${what}.`);
+/**
+ * 404 with a readable message. Pass a noun ("artist" → "We couldn't find that artist.")
+ * or a full sentence, which is used as-is ("This invite link doesn't exist.").
+ */
+export const notFound = (what: string) => {
+  const t = what.trim();
+  const sentence = /[.!?]$/.test(t) || /^[A-Z]/.test(t) || t.split(/\s+/).length > 3;
+  const message = sentence ? (/[.!?]$/.test(t) ? t : `${t}.`) : `We couldn't find that ${t}.`;
+  return new ServiceError(404, "not_found", message);
+};
 export const conflict = (code: string, message: string) => new ServiceError(409, code, message);
 export const badRequest = (code: string, message: string) => new ServiceError(400, code, message);

@@ -18,6 +18,9 @@ export function TodayCard({ post, isToday }: { post: PlannedPost; isToday: boole
         <p className="text-subhead text-muted text-pretty">{post.why.text}</p>
       </div>
       <StatusNote status={post.status} />
+      {post.suggestedRefreshMediaId && post.media.length === 0 && (post.status === "approved" || post.status === "missed") ? (
+        <p className="-mt-1 text-footnote text-muted">No time to film? I cut a clip from your archive. It&apos;s on the post.</p>
+      ) : null}
       <ButtonLink href={`/post/${post.id}`} className="h-[50px]">
         {actionLabel(post)}
       </ButtonLink>

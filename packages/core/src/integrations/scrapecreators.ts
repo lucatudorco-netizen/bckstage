@@ -15,7 +15,7 @@
  * There is no "popular sounds" endpoint any more: trends come from the trending feed.
  */
 import type { Platform } from "../contracts";
-import { arr, date, IntegrationError, isObj, num, requestJson, requireEnv, str, TtlCache } from "./http";
+import { arr, date, IntegrationError, isObj, num, requestJson, requireEnv, seconds, str, TtlCache } from "./http";
 import type { ArtistRef, NormalizedMetric, NormalizedPost, SocialSource, TrendItem, TrendSource } from "./types";
 
 export const SCRAPECREATORS_BASE = "https://api.scrapecreators.com";
@@ -58,6 +58,8 @@ export function normalizeTikTok(raw: unknown, handle: string, capturedAt: Date):
     comments: num(s.comment_count),
     shares: num(s.share_count),
     sound: str(music.title),
+    // aweme video.duration is in ms; some payloads carry a top-level duration in seconds.
+    durationSec: seconds(video.duration, "auto") ?? seconds(raw.duration, "auto"),
     source: "tiktok_scrape",
     capturedAt,
   };
@@ -85,6 +87,7 @@ export function normalizeInstagram(raw: unknown, capturedAt: Date): NormalizedPo
     comments: num(raw.comment_count),
     shares: null,
     sound: null,
+    durationSec: seconds(raw.video_duration),
     source: "instagram_scrape",
     capturedAt,
   };

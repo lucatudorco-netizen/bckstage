@@ -6,7 +6,7 @@
  */
 import { useCallback } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { CreateTimelineRequest, DecisionRequest, MediaKind, NotificationSettings, OnboardingAnswers, PlannedPostPatch, ProfilePatch } from "@bckstage/core/contracts";
+import type { CreateTimelineRequest, DecisionRequest, MediaKind, NotificationSettings, OnboardingAnswers, PlannedPostPatch, ProfilePatch, RefreshRequest } from "@bckstage/core/contracts";
 import { api } from "./api-client";
 
 export const keys = {
@@ -25,6 +25,8 @@ export const keys = {
   invites: ["invites"] as const,
   inviteInfo: (id: string) => ["invite-info", id] as const,
   job: (id: string) => ["job", id] as const,
+  archive: ["archive"] as const,
+  releases: ["releases"] as const,
 };
 
 // ---------- Reads
@@ -34,8 +36,12 @@ export const useCalendar = (from: string, to: string) => useQuery({ queryKey: ke
 /** `pollMs` keeps it fresh while a job rewrites the rider in the background. */
 export const useProfile = (pollMs: number | false = false) => useQuery({ queryKey: keys.profile, queryFn: api.profile, refetchInterval: pollMs });
 export const useTimeline = (id: string) => useQuery({ queryKey: keys.timeline(id), queryFn: () => api.timeline(id) });
-export const usePlannedPost = (id: string) => useQuery({ queryKey: keys.plannedPost(id), queryFn: () => api.plannedPost(id) });
+/** An empty id waits (no request): screens that may or may not have a post. */
+export const usePlannedPost = (id: string) => useQuery({ queryKey: keys.plannedPost(id), queryFn: () => api.plannedPost(id), enabled: Boolean(id) });
 export const useMedia = (kind?: MediaKind) => useQuery({ queryKey: keys.media(kind), queryFn: () => api.media(kind) });
+export const useReleases = () => useQuery({ queryKey: keys.releases, queryFn: api.releases });
+/** `pollMs` keeps the list fresh while an import downloads items. */
+export const useArchive = (pollMs: number | false = false) => useQuery({ queryKey: keys.archive, queryFn: api.archive, refetchInterval: pollMs });
 export const useAnalytics = () => useQuery({ queryKey: keys.analytics, queryFn: api.analytics });
 export const useNotifications = () => useQuery({ queryKey: keys.notifications, queryFn: api.notifications });
 export const useNotificationSettings = () => useQuery({ queryKey: keys.notificationSettings, queryFn: api.notificationSettings });
@@ -155,6 +161,23 @@ export const usePublish = (id: string) => useMutation({ mutationFn: () => api.pu
 export const useShorts = () => useMutation({ mutationFn: (mediaId: string) => api.shorts(mediaId) });
 export const useEdit = () => useMutation({ mutationFn: api.edit });
 export const useCover = () => useMutation({ mutationFn: ({ releaseId, mood }: { releaseId: string; mood: string[] }) => api.cover(releaseId, mood) });
+
+/** Puts one file on a planned post (replacing what was there): a refresh clip, a suggestion. */
+export function useAttachMedia() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: ({ postId, mediaId }: { postId: string; mediaId: string }) => api.patchPlannedPost(postId, { mediaIds: [mediaId] }),
+    onSuccess: (post) => invalidate(keys.plannedPost(post.id), keys.home, ["calendar"], ["media"]),
+  });
+}
+
+export const useImportArchive = () => useMutation({ mutationFn: () => api.importArchive() });
+export const useRefresh = () => useMutation({ mutationFn: (body: RefreshRequest) => api.refresh(body) });
+
+export function useUploadArchive() {
+  const invalidate = useInvalidate();
+  return useMutation({ mutationFn: (file: File) => api.uploadArchive(file, file.name.replace(/\.[^.]+$/, "")), onSuccess: () => invalidate(keys.archive, ["media"]) });
+}
 
 export function useMarkRead() {
   const invalidate = useInvalidate();

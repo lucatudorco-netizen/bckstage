@@ -14,7 +14,7 @@
  * Cost: free; 10k quota units/day, each list call costs 1 unit → 3 units per artist.
  */
 import type { Platform } from "../contracts";
-import { arr, date, isObj, num, requestJson, requireEnv, str, TtlCache } from "./http";
+import { arr, date, isObj, isoDurationSeconds, num, requestJson, requireEnv, str, TtlCache } from "./http";
 import type { ArtistRef, NormalizedMetric, NormalizedPost, SocialSource } from "./types";
 
 export const YOUTUBE_BASE = "https://youtube.googleapis.com/youtube/v3";
@@ -27,13 +27,24 @@ async function yt<T>(label: string, path: string, params: Record<string, string>
   return res.body;
 }
 
+/**
+ * What the artist typed → a channel id (UC…) or a handle. Accepts "@name", "name",
+ * "name-p1r" (handle with suffix) and channel/handle URLs.
+ */
+export function youtubeChannelRef(input: string): string {
+  const t = input.trim();
+  const url = /youtube\.com\/(?:channel\/(UC[\w-]{22})|(@[\w.-]+))/i.exec(t);
+  if (url) return url[1] ?? url[2]!;
+  return t.replace(/[/?#].*$/, "");
+}
+
 export class YouTubeSource implements SocialSource {
   readonly name = "youtube";
   readonly platforms: Platform[] = ["youtube"];
   private channels = new TtlCache<Channel | null>(10 * 60_000);
 
   private channel(handle: string): Promise<Channel | null> {
-    const h = handle.trim();
+    const h = youtubeChannelRef(handle);
     return this.channels.get(h.toLowerCase(), async () => {
       // A raw channel id (UC…) works too; otherwise treat it as a handle.
       const filter: Record<string, string> = /^UC[\w-]{22}$/.test(h) ? { id: h } : { forHandle: h.startsWith("@") ? h : `@${h}` };
@@ -64,7 +75,7 @@ export class YouTubeSource implements SocialSource {
       .map((i) => (isObj(i) && isObj(i.contentDetails) ? str(i.contentDetails.videoId) : null))
       .filter((v): v is string => !!v);
     if (!ids.length) return [];
-    const videos = await yt<{ items?: unknown[] }>("GET videos", "/videos", { part: "snippet,statistics", id: ids.join(",") });
+    const videos = await yt<{ items?: unknown[] }>("GET videos", "/videos", { part: "snippet,statistics,contentDetails", id: ids.join(",") });
     const capturedAt = new Date();
     const out: NormalizedPost[] = [];
     for (const v of arr(videos?.items)) {
@@ -74,6 +85,7 @@ export class YouTubeSource implements SocialSource {
       const postedAt = date(snippet.publishedAt);
       if (!id || !postedAt) continue;
       const stats = isObj(v.statistics) ? v.statistics : {};
+      const details = isObj(v.contentDetails) ? v.contentDetails : {};
       const thumbs = isObj(snippet.thumbnails) ? snippet.thumbnails : {};
       const thumb = [thumbs.high, thumbs.medium, thumbs.default].find(isObj);
       out.push({
@@ -88,6 +100,7 @@ export class YouTubeSource implements SocialSource {
         comments: num(stats.commentCount),
         shares: null,
         sound: null,
+        durationSec: isoDurationSeconds(details.duration),
         source: "youtube_api",
         capturedAt,
       });

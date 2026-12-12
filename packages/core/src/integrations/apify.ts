@@ -1,6 +1,7 @@
 /**
- * Apify actors via the synchronous run endpoint. Slow (up to 300 s): for the
- * daily cron only, never on a screen where the artist waits.
+ * Apify actors via the synchronous run endpoint. TikTok/Instagram runs are slow
+ * (up to 300 s): daily cron only. The Spotify actor answers in ~6 s, so monthly
+ * listeners also run during onboarding analysis, with a 45 s limit.
  *
  * Docs (read 2026-12-12):
  *   - API auth + base:   https://docs.apify.com/api/v2 (`Authorization: Bearer <token>`, `/v2/actors/` prefix;
@@ -21,7 +22,7 @@
  * (~$0.08 for 30 posts + $0.003 for the profile). Free credit: $5/month.
  */
 import type { Platform } from "../contracts";
-import { arr, date, IntegrationError, isObj, num, requestJson, requireEnv, str } from "./http";
+import { arr, date, IntegrationError, isObj, num, requestJson, requireEnv, seconds, str } from "./http";
 import type { ArtistRef, ListenersSource, NormalizedMetric, NormalizedPost, SocialSource } from "./types";
 
 export const APIFY_BASE = "https://api.apify.com/v2";
@@ -34,15 +35,16 @@ export const APIFY_ACTORS = {
 const RUN_TIMEOUT_S = 300;
 
 /** Runs an actor and returns its dataset items. No retries: every run costs money. */
-export async function runActor(actor: string, input: unknown, opts: { maxItems?: number } = {}): Promise<unknown[]> {
+export async function runActor(actor: string, input: unknown, opts: { maxItems?: number; timeoutS?: number } = {}): Promise<unknown[]> {
+  const timeoutS = Math.min(opts.timeoutS ?? RUN_TIMEOUT_S, RUN_TIMEOUT_S);
   const token = requireEnv("apify", "APIFY_TOKEN");
-  const q = new URLSearchParams({ timeout: String(RUN_TIMEOUT_S), format: "json", clean: "true" });
+  const q = new URLSearchParams({ timeout: String(timeoutS), format: "json", clean: "true" });
   if (opts.maxItems) q.set("maxItems", String(opts.maxItems));
   const res = await requestJson<unknown>("apify", `POST run-sync ${actor}`, `${APIFY_BASE}/actors/${actor}/run-sync-get-dataset-items?${q}`, {
     method: "POST",
     json: input,
     headers: { authorization: `Bearer ${token}` },
-    timeoutMs: (RUN_TIMEOUT_S + 20) * 1000,
+    timeoutMs: (timeoutS + 20) * 1000,
     retries: 1, // only 429 (refused, nothing ran) is retried for non-idempotent calls
     idempotent: false,
   });
@@ -52,13 +54,16 @@ export async function runActor(actor: string, input: unknown, opts: { maxItems?:
 
 /** Spotify monthly listeners. Manual entry stays the fallback when this breaks. */
 export class ApifyListenersSource implements ListenersSource {
+  /** `timeoutS`: shorter run limit for interactive flows (onboarding); the cron uses the default 300 s. */
+  constructor(private opts: { timeoutS?: number } = {}) {}
+
   async monthlyListeners(artist: ArtistRef): Promise<NormalizedMetric | null> {
     const id = artist.spotifyArtistId?.trim();
     if (!id || id.startsWith("demo-") || !/^[A-Za-z0-9]{10,40}$/.test(id)) return null;
     const items = await runActor(
       APIFY_ACTORS.spotify,
       { mode: "urls", urls: [`https://open.spotify.com/artist/${id}`], maxResults: 1, includeDiscography: false },
-      { maxItems: 1 },
+      { maxItems: 1, timeoutS: this.opts.timeoutS },
     );
     const item = items.filter(isObj).find((i) => i.type === "artist" && (str(i.id) === id || !i.id)) ?? items.filter(isObj).find((i) => i.type === "artist");
     const value = item ? num(item.monthlyListeners) : null;
@@ -143,6 +148,7 @@ export function normalizeApifyTikTok(raw: unknown, capturedAt: Date): Normalized
     comments: num(raw.commentCount),
     shares: num(raw.shareCount),
     sound: str(music.musicName),
+    durationSec: seconds(video.duration),
     source: "tiktok_scrape",
     capturedAt,
   };
@@ -165,6 +171,7 @@ export function normalizeApifyInstagram(raw: unknown, capturedAt: Date): Normali
     comments: num(raw.commentsCount),
     shares: null,
     sound: null,
+    durationSec: seconds(raw.videoDuration),
     source: "instagram_scrape",
     capturedAt,
   };

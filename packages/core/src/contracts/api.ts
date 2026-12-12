@@ -47,6 +47,11 @@ export const SocialAccount = z.object({
   /** `provider` = connected through Zernio; `manual` = we only know the public handle. */
   connection: z.enum(["provider", "manual"]),
   status: SocialAccountStatus,
+  /**
+   * Account we publish to through the provider (Zernio), when connected. Can differ
+   * from `handle` (the public account we read), e.g. "publishes to @x". Optional, additive.
+   */
+  publishHandle: z.string().nullable().optional(),
 });
 export type SocialAccount = z.infer<typeof SocialAccount>;
 

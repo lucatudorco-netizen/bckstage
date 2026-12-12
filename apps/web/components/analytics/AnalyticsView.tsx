@@ -6,6 +6,7 @@ import { GoalProgressCard } from "./GoalProgressCard";
 import { GrowthCard } from "./GrowthCard";
 import { RecommendationCard } from "./RecommendationCard";
 import { Section, SectionEmpty } from "./Section";
+import { TopSongs } from "./TopSongs";
 import { BreakoutsList, TrendsList } from "./TrendLists";
 import { WhatWorkedList } from "./WhatWorkedList";
 
@@ -33,6 +34,14 @@ export function AnalyticsView({ data }: { data: Analytics }) {
         <LargeTitle title="Analytics" />
         <p className="text-footnote text-dim">{updatedLine(data)}</p>
       </div>
+
+      <Section title="Best songs">
+        {data.topSongs?.length ? (
+          <TopSongs songs={data.topSongs} />
+        ) : (
+          <SectionEmpty>We don&apos;t have per-song numbers yet. They show up once Spotify or YouTube reports streams for your tracks.</SectionEmpty>
+        )}
+      </Section>
 
       <Section title="Growth">
         {data.growth.length > 0 ? (
@@ -111,7 +120,8 @@ function isEmpty(d: Analytics) {
     d.consistency.planned === 0 &&
     d.breakouts.length === 0 &&
     d.trends.length === 0 &&
-    d.recommendations.length === 0
+    d.recommendations.length === 0 &&
+    !d.topSongs?.length
   );
 }
 
@@ -128,6 +138,7 @@ function updatedLine(d: Analytics) {
     ...d.breakouts.map((t) => t.source),
     ...d.trends.map((t) => t.trend.source),
     ...(d.goalProgress?.current ? [d.goalProgress.current.source] : []),
+    ...(d.topSongs ?? []).map((s) => s.source),
   ]);
   const real = [...new Set([...sources].filter((s) => s !== "demo").map(sourceLabel))];
   const from = real.length === 0 ? "Simulated data." : `From ${real.join(", ")}${sources.has("demo") ? ", plus simulated data" : ""}.`;

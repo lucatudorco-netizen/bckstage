@@ -166,3 +166,38 @@ export const DailyInsightsOutput = z.object({
 });
 export type DailyInsightsOutput = z.infer<typeof DailyInsightsOutput>;
 
+
+// ---------- Post format classifier (batched, cheap) ----------
+
+/** Format keys we store on posts (same keys as the demo fixtures). Descriptions: rules/postFormat.ts. */
+export const PostFormatKey = z.enum([
+  "music_video",
+  "release_promo",
+  "studio_snippet",
+  "live_crew",
+  "concert",
+  "acoustic",
+  "lyric",
+  "bts",
+  "song_story",
+  "fan_talk",
+  "dark_visual",
+  "photo",
+  "dance",
+  "skit",
+  "lip_sync",
+  "trend_sound",
+  "other",
+]);
+export type PostFormatKey = z.infer<typeof PostFormatKey>;
+
+export const PostFormatClassification = z.object({
+  posts: z.array(
+    z.object({
+      postIndex: z.number().int(),
+      format: PostFormatKey,
+      confidence: z.enum(["high", "medium", "low"]),
+    }),
+  ),
+});
+export type PostFormatClassification = z.infer<typeof PostFormatClassification>;

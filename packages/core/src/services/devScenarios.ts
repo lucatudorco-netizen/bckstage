@@ -146,7 +146,8 @@ async function review(today: string): Promise<Result> {
 async function today_(today: string): Promise<Result> {
   await resetArtist("pop", today);
   const id = plannedPostId("pop", 0);
-  await db.update(t.plannedPosts).set({ status: "approved" }).where(eq(t.plannedPosts.id, id));
+  // "Approved, no video yet": no caption either (the caption is written after the video).
+  await db.update(t.plannedPosts).set({ status: "approved", caption: "", hashtags: [] }).where(eq(t.plannedPosts.id, id));
   await db.delete(t.media).where(eq(t.media.plannedPostId, id));
   return { userId: demoUserFor("pop").id, redirectTo: `/post/${id}` };
 }

@@ -5,9 +5,10 @@
 import { eq, sql } from "drizzle-orm";
 import type { Platform } from "../contracts";
 import { db } from "../db/client";
-import { artists, metricSnapshots, posts } from "../db/schema";
+import { artists, metricSnapshots, posts, socialAccounts } from "../db/schema";
 import { getListenersSource, getPostingProvider, getSocialSources } from "../integrations";
 import type { ArtistRef, NormalizedMetric, NormalizedPost } from "../integrations/types";
+import { classifyArtistPosts } from "./classifyFormats";
 
 export async function artistRef(artistId: string): Promise<ArtistRef> {
   const [a] = await db.select().from(artists).where(eq(artists.id, artistId));
@@ -27,6 +28,9 @@ export async function savePosts(artistId: string, rows: NormalizedPost[]) {
           likes: p.likes,
           comments: p.comments,
           shares: p.shares,
+          durationSec: sql`coalesce(excluded.duration_sec, ${posts.durationSec})`,
+          // A format we already have (classified or seeded) is kept.
+          format: sql`coalesce(${posts.format}, excluded.format)`,
           caption: sql`coalesce(nullif(excluded.caption, ''), ${posts.caption})`,
           source: p.source,
           capturedAt: p.capturedAt,
@@ -56,11 +60,22 @@ export async function ingestArtist(artistId: string, opts: { limit?: number; dai
   let metricCount = 0;
   const failures: string[] = [];
 
+  // Spotify monthly listeners run alongside the social reads (Apify, ~6 s).
+  const listenersRun = getListenersSource({ daily: opts.daily })
+    .monthlyListeners(ref)
+    .then((m) => ({ ok: true as const, m }))
+    .catch((err: unknown) => ({ ok: false as const, err }));
+
   // Connected accounts first: the posting provider sees stats for posts made outside it too.
-  if (ref.providerProfileId && !ref.demoKey) {
+  // Only for platforms where the connected account IS the account we read: a publish-only
+  // account (e.g. our demo test account) must never feed the artist's numbers.
+  const readViaProvider = await providerReadPlatforms(artistId);
+  if (ref.providerProfileId && !ref.demoKey && readViaProvider.size) {
     try {
       const provider = getPostingProvider();
-      const [p, m] = await Promise.all([provider.postStats(ref), provider.accountStats(ref)]);
+      const [allP, allM] = await Promise.all([provider.postStats(ref), provider.accountStats(ref)]);
+      const p = allP.filter((x) => readViaProvider.has(x.platform));
+      const m = allM.filter((x) => readViaProvider.has(x.platform));
       await savePosts(artistId, p);
       await saveMetrics(artistId, m);
       postCount += p.length;
@@ -84,16 +99,37 @@ export async function ingestArtist(artistId: string, opts: { limit?: number; dai
     }
   }
 
+  const listeners = await listenersRun;
+  if (listeners.ok && listeners.m) {
+    await saveMetrics(artistId, [listeners.m]);
+    metricCount += 1;
+  } else if (!listeners.ok) {
+    failures.push(`spotify: ${(listeners.err as Error).message}`);
+  }
+
+  // New posts get a format (keywords, or one batched Claude call for live artists).
   try {
-    const listeners = await getListenersSource({ daily: opts.daily }).monthlyListeners(ref);
-    if (listeners) {
-      await saveMetrics(artistId, [listeners]);
-      metricCount += 1;
-    }
+    await classifyArtistPosts(artistId);
   } catch (err) {
-    failures.push(`spotify: ${(err as Error).message}`);
+    failures.push(`classify: ${(err as Error).message}`);
   }
 
   if (failures.length) console.warn(`[ingest] ${artistId}: ${failures.join("; ")}`);
   return { postCount, metricCount, failures };
+}
+
+/** Same handle, ignoring "@" and case. */
+const sameHandle = (a: string | null, b: string | null) => !!a && !!b && a.trim().replace(/^@/, "").toLowerCase() === b.trim().replace(/^@/, "").toLowerCase();
+
+/**
+ * Platforms whose provider-connected account is also the account we read. A row with a
+ * `publish_handle` different from its read `handle` is publish-only.
+ */
+async function providerReadPlatforms(artistId: string): Promise<Set<Platform>> {
+  const rows = await db.select().from(socialAccounts).where(eq(socialAccounts.artistId, artistId));
+  return new Set(
+    rows
+      .filter((r) => r.connection === "provider" && r.providerAccountId && (!r.publishHandle || !r.handle || sameHandle(r.handle, r.publishHandle)))
+      .map((r) => r.platform),
+  );
 }

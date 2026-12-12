@@ -110,7 +110,7 @@ export async function getInviteInfo(id: string): Promise<InviteInfo> {
     .from(invitation)
     .innerJoin(organization, eq(organization.id, invitation.organizationId))
     .where(eq(invitation.id, id));
-  if (!row) throw new ServiceError(404, "not_found", "This invite link doesn't exist.");
+  if (!row) throw notFound("This invite link doesn't exist. Ask your label for a new one.");
   const expired = row.inv.status === "pending" && row.inv.expiresAt < new Date();
   let status: InviteInfo["status"] = expired ? "expired" : (row.inv.status as InviteInfo["status"]);
   if (status === "pending" && (await seatsLeft(row.org.id, row.org.seats)) <= 0) status = "full";

@@ -17,6 +17,7 @@ import { WhyFits } from "@/components/plan/WhyFits";
 import { CaptionEditor } from "@/components/post/CaptionEditor";
 import { PlatformPicker } from "@/components/post/PlatformPicker";
 import { PublishResults } from "@/components/post/PublishResults";
+import { RefreshSuggestion } from "@/components/post/RefreshSuggestion";
 import { Section } from "@/components/post/Section";
 import { TikTokConsent } from "@/components/post/TikTokConsent";
 import { usePublishPost } from "@/components/post/usePublishPost";
@@ -214,6 +215,7 @@ function DaySheet({ post, refetch }: { post: PlannedPost; refetch: () => void })
         </section>
       ) : null}
 
+      {!locked && !media && post.suggestedRefreshMediaId ? <RefreshSuggestion post={post} /> : null}
       <VideoSlot post={post} locked={locked} />
       {post.status !== "posted" ? <CaptionEditor post={post} locked={locked} hasMedia={Boolean(media)} /> : null}
       <PlatformPicker post={post} locked={locked} />

@@ -124,6 +124,7 @@ export const toSocialAccount = (s: Row<typeof socialAccounts>): SocialAccount =>
   handle: s.handle,
   connection: s.connection,
   status: s.status,
+  publishHandle: s.publishHandle,
 });
 
 export const toNotification = (n: Row<typeof notifications>): Notification => ({

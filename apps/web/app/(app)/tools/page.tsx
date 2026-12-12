@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Image as ImageIcon, Scissors, Smartphone } from "lucide-react";
+import { ChevronRight, Clapperboard, Image as ImageIcon, Scissors, Smartphone } from "lucide-react";
 import type { Media } from "@bckstage/core/contracts";
 import { EmptyState, ErrorState, LargeTitle, NavBar, Screen, Skeleton } from "@/components/app";
 import { CoverSheet } from "@/components/tools/CoverSheet";
@@ -21,6 +21,7 @@ export default function ToolsPage() {
       <LargeTitle title="Tools" className="pt-0" />
 
       <div className="flex flex-col gap-2">
+        <ToolCard href="/tools/refresh" icon={Clapperboard} title="Content refresh" body="New clips from videos you already have" />
         <ToolCard href="/tools/shorts" icon={Smartphone} title="Shorts from a music video" body="Upload a music video, get 3 to 5 vertical clips" />
         <ToolCard onClick={() => setPicking(true)} icon={Scissors} title="Video editor" body="Trim, crop to 9:16 and add text" />
         <ToolCard href="/tools/cover" icon={ImageIcon} title="Album cover" body="4 cover ideas from your style and release" />

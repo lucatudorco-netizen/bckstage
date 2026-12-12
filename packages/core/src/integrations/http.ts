@@ -289,6 +289,23 @@ export function sniffImageMime(bytes: Uint8Array, fallback: string | null): stri
 // ---------- small normalization helpers (unknown → null, never invented) ----------
 
 export const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+/** Seconds from a number that may be seconds or milliseconds (values over 1000 are taken as ms). */
+export const seconds = (v: unknown, unit: "s" | "ms" | "auto" = "s"): number | null => {
+  const n = typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN;
+  if (!Number.isFinite(n) || n <= 0) return null;
+  const s = unit === "ms" || (unit === "auto" && n > 1000) ? n / 1000 : n;
+  return Math.round(s);
+};
+
+/** ISO 8601 duration ("PT3M12S", YouTube contentDetails.duration) → seconds. */
+export const isoDurationSeconds = (v: unknown): number | null => {
+  if (typeof v !== "string") return null;
+  const m = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?$/.exec(v);
+  if (!m) return null;
+  const total = Number(m[1] ?? 0) * 86400 + Number(m[2] ?? 0) * 3600 + Number(m[3] ?? 0) * 60 + Number(m[4] ?? 0);
+  return total > 0 ? Math.round(total) : null;
+};
+
 export const str = (v: unknown): string | null => (typeof v === "string" && v.length ? v : null);
 /** Numbers or numeric strings (YouTube sends counts as strings). */
 export const num = (v: unknown): number | null => {

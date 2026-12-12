@@ -101,6 +101,12 @@ export const socialAccounts = pgTable(
     handle: text("handle"),
     connection: text("connection").$type<"provider" | "manual">().notNull(),
     providerAccountId: text("provider_account_id"),
+    /**
+     * Username of the provider (Zernio) account we publish to. It can differ from
+     * `handle`, the public account we READ (e.g. a demo test account publishes while
+     * the artist's real handle is scraped). A connection never overwrites `handle`.
+     */
+    publishHandle: text("publish_handle"),
     status: text("status").$type<"connected" | "pending" | "error" | "disconnected">().notNull(),
     createdAt: createdAt(),
   },
@@ -129,6 +135,8 @@ export const posts = pgTable(
     comments: integer("comments"),
     shares: integer("shares"),
     sound: text("sound"),
+    /** Video length in seconds, when the source gives it (used to classify the format). */
+    durationSec: integer("duration_sec"),
     source: source(),
     capturedAt: capturedAt(),
   },

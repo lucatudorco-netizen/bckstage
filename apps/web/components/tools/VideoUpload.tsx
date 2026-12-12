@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { Film, Upload } from "lucide-react";
 import type { Media } from "@bckstage/core/contracts";
 import { buttonClass } from "@/components/app";
-import { useUpload } from "@/lib/queries";
+import { useUpload, useUploadArchive } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { fileSize } from "./lib";
 
@@ -14,6 +14,8 @@ type Props = {
   onUploaded: (media: Media) => void;
   /** Render the picker as the screen's primary bottom button instead of a card. */
   asButton?: boolean;
+  /** Save it to the Content refresh archive (a live clip) instead of the plain library. */
+  archive?: boolean;
   className?: string;
 };
 
@@ -21,9 +23,11 @@ type Props = {
  * Picks a video from the phone and uploads it through useUpload.
  * fetch() gives no byte progress, so the bar says "uploading" without a fake percentage.
  */
-export function VideoUpload({ label, hint, onUploaded, asButton = false, className }: Props) {
+export function VideoUpload({ label, hint, onUploaded, asButton = false, archive = false, className }: Props) {
   const inputId = useId();
-  const upload = useUpload();
+  const libraryUpload = useUpload();
+  const archiveUpload = useUploadArchive();
+  const upload = archive ? archiveUpload : libraryUpload;
   const [file, setFile] = useState<File | null>(null);
 
   const start = (f: File) => {

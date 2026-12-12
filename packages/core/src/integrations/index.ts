@@ -6,8 +6,9 @@
  * we never spend credits on fixture handles, and seeded numbers stay stable.
  *
  * Speed rule: ScrapeCreators (~3 s) is for interactive flows (onboarding);
- * Apify (minutes) is for the daily cron only. Interactive callers use the
- * defaults; the cron passes `{ daily: true }`.
+ * Apify TikTok/IG (tens of seconds to minutes) is for the daily cron only; the
+ * Apify Spotify actor (~6 s) runs in both. Interactive callers use the defaults;
+ * the cron passes `{ daily: true }`.
  */
 import { isLive } from "../config";
 import { ApifyListenersSource, ApifySocialSource } from "./apify";
@@ -113,13 +114,16 @@ export const getSocialSources = (opts: { daily?: boolean } = {}): SocialSource[]
 export const getTrendSource = (): TrendSource => (isLive("scrapecreators") ? (scrapeCreators ??= new ScrapeCreatorsSource()) : demo.trends);
 
 /**
- * Spotify monthly listeners. The Apify run takes minutes, so it's only used with
- * `{ daily: true }` (cron). Interactive callers get demo data for demo artists and
- * null otherwise (manual entry stays available).
+ * Spotify monthly listeners. Apify's Spotify actor answers in ~6 s (tested live
+ * 12 dec), so it runs for interactive flows too (onboarding analysis, scrape.artist),
+ * not only the 06:00 cron: a new account gets the number right away. Interactive
+ * runs get a short timeout so a slow actor can't hold up the analysis.
+ * Demo artists always get their fixture number; with apify off, everyone else gets
+ * null (manual entry stays available).
  */
 export const getListenersSource = (opts: { daily?: boolean } = {}): ListenersSource => {
-  if (!opts.daily || !isLive("apify")) return demo.listeners;
-  const live = new ApifyListenersSource();
+  if (!isLive("apify")) return demo.listeners;
+  const live = new ApifyListenersSource({ timeoutS: opts.daily ? undefined : 45 });
   return { monthlyListeners: (a) => (isDemoArtist(a) ? demo.listeners.monthlyListeners(a) : live.monthlyListeners(a)) };
 };
 

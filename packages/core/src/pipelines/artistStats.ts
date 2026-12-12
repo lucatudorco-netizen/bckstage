@@ -1,11 +1,14 @@
 /** Builds the numbers agents receive (computed in code, never by the LLM). */
-import { and, desc, eq, gte } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import type { ArtistStats } from "../agents/types";
 import type { Platform } from "../contracts";
 import { platformName } from "../services/metrics";
 import { db } from "../db/client";
 import { artists, metricSnapshots, posts, socialAccounts } from "../db/schema";
 import { bestSlots, multiplesVsMedian, postsPerWeek, statsByFormat } from "../rules/stats";
+
+/** A platform with no post in the window still shows its latest posts (up to this many), e.g. a YouTube channel that uploads a few times a year. */
+const OLDER_PER_QUIET_PLATFORM = 10;
 
 const KNOWN_GAPS: { platform: string; what: string }[] = [
   { platform: "instagram", what: "Instagram reach and saves" },
@@ -17,11 +20,22 @@ export async function buildArtistStats(artistId: string, days = 90): Promise<Art
   const [artist] = await db.select().from(artists).where(eq(artists.id, artistId));
   if (!artist) throw new Error(`artist ${artistId} not found`);
   const since = new Date(Date.now() - days * 86_400_000);
-  const [rows, metricRows, accounts] = await Promise.all([
-    db.select().from(posts).where(and(eq(posts.artistId, artistId), gte(posts.postedAt, since))).orderBy(desc(posts.postedAt)),
+  const [allRows, metricRows, accounts] = await Promise.all([
+    db.select().from(posts).where(eq(posts.artistId, artistId)).orderBy(desc(posts.postedAt)).limit(500),
     db.select().from(metricSnapshots).where(eq(metricSnapshots.artistId, artistId)).orderBy(desc(metricSnapshots.capturedAt)),
     db.select().from(socialAccounts).where(eq(socialAccounts.artistId, artistId)),
   ]);
+  // Posts in the window, plus the latest posts of any platform that has none in it
+  // (otherwise 3 YouTube videos from the summer would show up as "YouTube posts missing").
+  const recent = allRows.filter((p) => p.postedAt >= since);
+  const recentPlatforms = new Set(recent.map((p) => p.platform));
+  const olderByPlatform = new Map<string, typeof allRows>();
+  for (const p of allRows) {
+    if (recentPlatforms.has(p.platform) || p.postedAt >= since) continue;
+    const list = olderByPlatform.get(p.platform) ?? [];
+    if (list.length < OLDER_PER_QUIET_PLATFORM) olderByPlatform.set(p.platform, [...list, p]);
+  }
+  const rows = [...recent, ...[...olderByPlatform.values()].flat()].sort((a, b) => b.postedAt.getTime() - a.postedAt.getTime());
   const forStats = rows.map((p) => ({ id: p.id, format: p.format, platform: p.platform, views: p.views, postedAt: p.postedAt }));
   const multiples = multiplesVsMedian(forStats);
 
@@ -69,7 +83,8 @@ export async function buildArtistStats(artistId: string, days = 90): Promise<Art
       capturedAt: p.capturedAt.toISOString(),
     })),
     formats: statsByFormat(forStats),
-    postsPerWeek: Number(postsPerWeek(forStats).toFixed(2)),
+    // Cadence is about now: only posts inside the window count.
+    postsPerWeek: Number(postsPerWeek(forStats.filter((p) => p.postedAt >= since)).toFixed(2)),
     bestSlots: bestSlots(forStats, artist.timezone),
     metrics: [...latest.values()],
     missing,

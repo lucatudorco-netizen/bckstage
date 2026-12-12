@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import type { AccountsRequest, OnboardingAnswers, PersonaSheet, Profile, ProfilePatch, PublishPlatform } from "../contracts";
 import type { z } from "zod";
 import { config, isLive } from "../config";
@@ -69,27 +69,36 @@ async function ensureProviderProfile(artistId: string, name: string, current: st
   return profileId;
 }
 
-/** After the OAuth redirect: read connected accounts from the provider into social_accounts. */
+const cleanHandle = (h: string | null | undefined) => h?.trim().replace(/^@/, "") || null;
+
+/**
+ * After the OAuth redirect: read connected accounts from the provider into social_accounts.
+ *
+ * A provider connection is the account we PUBLISH to. It never replaces a read handle
+ * the artist already gave us (e.g. the demo publishes to our own test account while the
+ * artist's real public handle keeps being scraped). The connected username goes to
+ * `publish_handle`; `handle` and `artists.handles` only take it when there was no read
+ * handle for that platform yet.
+ */
 export async function syncAccounts(artistId: string) {
   const artist = await getArtist(artistId);
   const profileId = await ensureProviderProfile(artistId, artist.name, artist.providerProfileId);
   const connected = await getPostingProvider().listAccounts(profileId);
+  const existing = await db.select().from(socialAccounts).where(eq(socialAccounts.artistId, artistId));
   const handles = { ...artist.handles };
   for (const acc of connected) {
-    if (acc.username) handles[acc.platform] = acc.username.replace(/^@/, "");
+    const username = cleanHandle(acc.username);
+    const row = existing.find((r) => r.platform === acc.platform);
+    const readHandle = cleanHandle(handles[acc.platform]) ?? cleanHandle(row?.handle);
+    const handle = readHandle ?? username;
+    if (handle && !handles[acc.platform]) handles[acc.platform] = handle;
+    const status = acc.active ? ("connected" as const) : ("error" as const);
     await db
       .insert(socialAccounts)
-      .values({
-        artistId,
-        platform: acc.platform,
-        handle: acc.username,
-        connection: "provider",
-        providerAccountId: acc.accountId,
-        status: acc.active ? "connected" : "error",
-      })
+      .values({ artistId, platform: acc.platform, handle, publishHandle: username, connection: "provider", providerAccountId: acc.accountId, status })
       .onConflictDoUpdate({
         target: [socialAccounts.artistId, socialAccounts.platform],
-        set: { handle: acc.username, connection: "provider", providerAccountId: acc.accountId, status: acc.active ? "connected" : "error" },
+        set: { handle, publishHandle: username, connection: "provider", providerAccountId: acc.accountId, status },
       });
   }
   await db.update(artists).set({ handles }).where(eq(artists.id, artistId));
@@ -113,7 +122,11 @@ export async function saveAccounts(artistId: string, body: z.infer<typeof Accoun
       })
       .onConflictDoUpdate({
         target: [socialAccounts.artistId, socialAccounts.platform],
-        set: { handle: acc.handle, connection: acc.connection },
+        // Editing the read handle keeps a provider connection (we still publish through it).
+        set: {
+          handle: acc.handle,
+          connection: sql`case when ${socialAccounts.providerAccountId} is not null then 'provider' else excluded.connection end`,
+        },
       });
   }
   const spotifyId = body.spotifyArtistUrl?.match(/artist\/([A-Za-z0-9]+)/)?.[1] ?? artist.spotifyArtistId;

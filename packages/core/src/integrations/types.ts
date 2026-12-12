@@ -19,6 +19,10 @@ export type NormalizedPost = {
   comments: number | null;
   shares: number | null;
   sound: string | null;
+  /** Video length in seconds, when the source gives it (optional: used by the format classifier). */
+  durationSec?: number | null;
+  /** Format key when the source already knows it (demo fixtures). Live posts are classified after ingest. */
+  format?: string | null;
   source: Source;
   capturedAt: Date;
 };

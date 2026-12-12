@@ -74,6 +74,7 @@ function shadowPosts(s: ShadowArtistFixture, today: string, capturedAt: Date): N
       comments: Math.round(views * 0.006),
       shares: Math.round(views * 0.01),
       sound: null,
+      format,
       source: "demo",
       capturedAt,
     });
@@ -100,6 +101,7 @@ function demoPosts(d: Demo, platform: Platform, limit: number): NormalizedPost[]
       comments: p.comments,
       shares: p.shares,
       sound: p.sound,
+      format: p.format,
       source: "demo" as const,
       capturedAt,
     }));

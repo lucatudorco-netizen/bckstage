@@ -8,6 +8,9 @@
 import {
   AccountsResponse,
   Analytics,
+  AnswersResponse,
+  ArchiveResponse,
+  ReleasesResponse,
   CalendarResponse,
   ConnectUrlResponse,
   CreateTimelineResponse,
@@ -46,6 +49,7 @@ import {
   type PlannedPostPatch,
   type ProfilePatch,
   type PublishPlatform,
+  type RefreshRequest,
 } from "@bckstage/core/contracts";
 import { z } from "zod";
 
@@ -118,7 +122,7 @@ export const api = {
     post(AccountsResponse, "/onboarding/accounts", body),
   analyze: () => post(JobAccepted, "/onboarding/analyze"),
   /** `jobId` once the API returns the finalize job it starts when a rider already exists (asked of Track B). */
-  saveAnswers: (body: OnboardingAnswers) => post(Ok.extend({ jobId: z.string().nullish() }), "/onboarding/answers", body),
+  saveAnswers: (body: OnboardingAnswers) => post(AnswersResponse, "/onboarding/answers", body),
   profile: () => get(Profile, "/artist/profile"),
   patchProfile: (body: ProfilePatch) => patch(Profile, "/artist/profile", body),
 
@@ -154,6 +158,20 @@ export const api = {
   edit: (body: EditRequest) => post(JobAccepted, "/tools/edit", body),
   cover: (releaseId: string, mood: string[]) => post(JobAccepted, "/tools/cover", { releaseId, mood }),
   media: (kind?: MediaKind) => get(MediaList, "/media", { kind }),
+  releases: () => get(ReleasesResponse, "/releases"),
+
+  // Content refresh (archive → new clips)
+  archive: () => get(ArchiveResponse, "/archive"),
+  importArchive: () => post(JobAccepted, "/archive/import"),
+  /** A live clip for the archive: same upload route, `kind=archive`. */
+  uploadArchive: (file: File, title?: string) => {
+    const form = new FormData();
+    form.append("kind", "archive");
+    if (title) form.append("title", title);
+    form.append("file", file);
+    return request(Media, "POST", "/media", { form });
+  },
+  refresh: (body: RefreshRequest) => post(JobAccepted, "/refresh", body),
 
   // Analytics
   analytics: () => get(Analytics, "/analytics"),

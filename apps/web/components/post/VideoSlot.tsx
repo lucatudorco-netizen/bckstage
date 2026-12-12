@@ -98,6 +98,11 @@ export function VideoSlot({ post, locked }: { post: PlannedPost; locked: boolean
             <span className="text-footnote text-dim">From your camera roll or files</span>
           </span>
         </button>
+        {post.suggestedRefreshMediaId ? null : (
+          <Link href={`/tools/refresh?post=${post.id}`} className="flex min-h-11 items-center justify-center text-footnote text-muted active:opacity-60">
+            No time to film? Cut a clip from your archive
+          </Link>
+        )}
         {picker}
         {error}
       </Section>
@@ -129,7 +134,7 @@ export function VideoSlot({ post, locked }: { post: PlannedPost; locked: boolean
         <div className="flex w-full items-center justify-between gap-3 px-1">
           <span className="flex min-w-0 items-center gap-1.5 text-footnote text-dim tabular-nums">
             <Film className="size-3.5 shrink-0" aria-hidden="true" />
-            {media.kind === "edited" ? "Edited version" : media.kind === "short" ? "Short" : "Your upload"}
+            {media.kind === "edited" ? "Edited version" : media.kind === "short" ? "Short" : media.kind === "refresh" ? "From your archive" : "Your upload"}
             {media.durationSec ? ` · ${Math.round(media.durationSec)}s` : ""}
           </span>
           {locked ? null : (
