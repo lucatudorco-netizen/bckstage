@@ -1,0 +1,520 @@
+import { z } from "zod";
+import {
+  DataRef,
+  IsoDate,
+  IsoDateTime,
+  Metric,
+  Platform,
+  PublishPlatform,
+  Source,
+  TimeOfDay,
+} from "./common";
+import { DataGap, MascotMessage, PersonaSheet, Recommendation } from "./agents";
+
+/**
+ * Request and response schemas for every `/api/*` endpoint.
+ * The endpoint list lives in plan/08-api-brief-dennis.md; names here follow it.
+ * JSON is camelCase, dates are ISO 8601.
+ */
+
+// =====================================================================
+// Shared entities
+// =====================================================================
+
+export const ArtistSummary = z.object({
+  id: z.string(),
+  name: z.string(),
+  genre: z.string(),
+  city: z.string().nullable(),
+  avatarUrl: z.string().nullable(),
+  isDemo: z.boolean(),
+});
+export type ArtistSummary = z.infer<typeof ArtistSummary>;
+
+export const OrgSummary = z.object({
+  id: z.string(),
+  name: z.string(),
+  seats: z.number().int(),
+  used: z.number().int(),
+});
+export type OrgSummary = z.infer<typeof OrgSummary>;
+
+export const SocialAccountStatus = z.enum(["connected", "pending", "error", "disconnected"]);
+export const SocialAccount = z.object({
+  id: z.string(),
+  platform: Platform,
+  handle: z.string().nullable(),
+  /** `provider` = connected through Zernio; `manual` = we only know the public handle. */
+  connection: z.enum(["provider", "manual"]),
+  status: SocialAccountStatus,
+});
+export type SocialAccount = z.infer<typeof SocialAccount>;
+
+// ---------- Planned posts: the backbone of every flow (plan/06) ----------
+
+export const PlannedPostStatus = z.enum([
+  "proposed",
+  "rejected_by_critic",
+  "pending_artist",
+  "approved",
+  "rejected",
+  "media_ready",
+  "publishing",
+  "posted",
+  "missed",
+]);
+export type PlannedPostStatus = z.infer<typeof PlannedPostStatus>;
+
+export const PlannedPostKind = z.enum(["content", "deadline", "key_moment"]);
+export type PlannedPostKind = z.infer<typeof PlannedPostKind>;
+
+export const MediaKind = z.enum(["raw", "edited", "short", "cover"]);
+export type MediaKind = z.infer<typeof MediaKind>;
+
+export const Media = z.object({
+  id: z.string(),
+  kind: MediaKind,
+  mime: z.string(),
+  /** Stream URL: `/api/media/:id/file`. */
+  url: z.string(),
+  durationSec: z.number().nullable(),
+  width: z.number().int().nullable(),
+  height: z.number().int().nullable(),
+  parentMediaId: z.string().nullable(),
+  plannedPostId: z.string().nullable(),
+  createdAt: IsoDateTime,
+});
+export type Media = z.infer<typeof Media>;
+
+export const PublishStatus = z.enum(["queued", "publishing", "posted", "failed"]);
+export type PublishStatus = z.infer<typeof PublishStatus>;
+
+export const PublishResult = z.object({
+  platform: PublishPlatform,
+  status: PublishStatus,
+  url: z.string().nullable(),
+  error: z.string().nullable(),
+});
+export type PublishResult = z.infer<typeof PublishResult>;
+
+export const PlannedPost = z.object({
+  id: z.string(),
+  timelineId: z.string().nullable(),
+  date: IsoDate,
+  time: TimeOfDay.nullable(),
+  platforms: z.array(PublishPlatform),
+  format: z.string(),
+  title: z.string(),
+  script: z.string(),
+  caption: z.string(),
+  hashtags: z.array(z.string()),
+  /** "Why this fits you", always backed by the artist's own data. */
+  why: z.object({ text: z.string(), dataRefs: z.array(DataRef) }),
+  kind: PlannedPostKind,
+  status: PlannedPostStatus,
+  criticVerdict: z.enum(["approve", "reject"]).nullable(),
+  criticReason: z.string().nullable(),
+  rejectReason: z.string().nullable(),
+  media: z.array(Media),
+  publish: z.array(PublishResult),
+});
+export type PlannedPost = z.infer<typeof PlannedPost>;
+
+export const Goal = z.object({
+  id: z.string(),
+  title: z.string(),
+  metric: z.string(),
+  target: z.number(),
+  /** Where we are now. Null when we don't have the number (say so in the UI). */
+  current: Metric.nullable(),
+  subject: z.string().nullable(),
+  deadline: IsoDate,
+  status: z.enum(["active", "achieved", "missed"]),
+});
+export type Goal = z.infer<typeof Goal>;
+
+/** A number on Home / roster. When `metric` is null, `missingMessage` says what's missing. */
+export const Stat = z.object({
+  key: z.string(),
+  label: z.string(),
+  metric: Metric.nullable(),
+  missingMessage: z.string().nullable(),
+});
+export type Stat = z.infer<typeof Stat>;
+
+export const PostSummary = z.object({
+  id: z.string(),
+  platform: Platform,
+  url: z.string().nullable(),
+  caption: z.string(),
+  coverUrl: z.string().nullable(),
+  postedAt: IsoDateTime,
+  views: z.number().nullable(),
+  likes: z.number().nullable(),
+  comments: z.number().nullable(),
+  shares: z.number().nullable(),
+  source: Source,
+  capturedAt: IsoDateTime,
+});
+export type PostSummary = z.infer<typeof PostSummary>;
+
+export const Trend = z.object({
+  id: z.string(),
+  platform: Platform,
+  kind: z.enum(["sound", "hashtag", "breakout_artist"]),
+  name: z.string(),
+  /** Growth between daily snapshots, as a fraction. */
+  growth: z.number().nullable(),
+  url: z.string().nullable(),
+  source: Source,
+  capturedAt: IsoDateTime,
+});
+export type Trend = z.infer<typeof Trend>;
+
+export const SeriesPoint = z.object({ date: IsoDate, value: z.number() });
+export const Series = z.object({
+  platform: Platform,
+  metric: z.string(),
+  label: z.string(),
+  points: z.array(SeriesPoint),
+  source: Source,
+  capturedAt: IsoDateTime,
+});
+export type Series = z.infer<typeof Series>;
+
+export const CalendarItemKind = z.enum(["post", "deadline", "key_moment", "missed"]);
+export type CalendarItemKind = z.infer<typeof CalendarItemKind>;
+
+export const CalendarItem = z.object({
+  id: z.string(),
+  date: IsoDate,
+  time: TimeOfDay.nullable(),
+  kind: CalendarItemKind,
+  title: z.string(),
+  description: z.string().nullable(),
+  /** Set for posts, missed posts and deadlines that are planned posts. */
+  plannedPostId: z.string().nullable(),
+  status: PlannedPostStatus.nullable(),
+});
+export type CalendarItem = z.infer<typeof CalendarItem>;
+
+export const Consistency = z.object({
+  planned: z.number().int(),
+  posted: z.number().int(),
+  missed: z.number().int(),
+});
+export type Consistency = z.infer<typeof Consistency>;
+
+// =====================================================================
+// Demo, session, dev
+// =====================================================================
+
+export const DemoPersona = z.enum(["trap", "pop", "folk", "label"]);
+export type DemoPersona = z.infer<typeof DemoPersona>;
+export const DemoResponse = z.object({ redirectTo: z.string() });
+
+export const Role = z.enum(["artist", "label_admin"]);
+export type Role = z.infer<typeof Role>;
+
+export const Me = z.object({
+  user: z.object({ id: z.string(), name: z.string(), email: z.string() }).nullable(),
+  role: Role.nullable(),
+  artist: ArtistSummary.nullable(),
+  org: OrgSummary.nullable(),
+  isDemo: z.boolean(),
+  /** True once the persona exists; the UI sends new artists to onboarding otherwise. */
+  onboarded: z.boolean(),
+});
+export type Me = z.infer<typeof Me>;
+
+/** Dev scenarios (plan/06-lucru-in-paralel.md). */
+export const DevScenario = z.enum([
+  "fresh",
+  "onboarded",
+  "needs-input",
+  "review",
+  "today",
+  "media-ready",
+  "posted",
+  "missed",
+  "label",
+]);
+export type DevScenario = z.infer<typeof DevScenario>;
+export const DevScenarioResponse = z.object({ ok: z.literal(true), redirectTo: z.string() });
+
+export const Health = z.object({ ok: z.literal(true) });
+
+// =====================================================================
+// Onboarding and profile
+// =====================================================================
+
+export const ConnectUrlQuery = z.object({ platform: PublishPlatform });
+export const ConnectUrlResponse = z.object({ url: z.string() });
+
+export const AccountsRequest = z.object({
+  accounts: z.array(
+    z.object({ platform: Platform, handle: z.string().nullable(), connection: z.enum(["provider", "manual"]) }),
+  ),
+  spotifyArtistUrl: z.string().nullable().optional(),
+});
+export const AccountsResponse = z.array(SocialAccount);
+
+export const OnboardingAnswers = z.object({
+  goal: z.string(),
+  yearsMakingMusic: z.number().int().min(0),
+  release: z.object({ title: z.string(), date: IsoDate }).nullable(),
+  threeWords: z.array(z.string()).max(3),
+  neverDo: z.string(),
+});
+export type OnboardingAnswers = z.infer<typeof OnboardingAnswers>;
+
+export const Preference = z.object({
+  id: z.string(),
+  kind: z.enum(["rejected_format", "liked_format", "note"]),
+  value: z.string(),
+  /** How many rejections taught us this ("learned from 2 rejections"). */
+  learnedFrom: z.number().int(),
+  createdAt: IsoDateTime,
+});
+export type Preference = z.infer<typeof Preference>;
+
+export const Profile = z.object({
+  artist: ArtistSummary,
+  persona: PersonaSheet.nullable(),
+  personaVersion: z.number().int().nullable(),
+  dataGaps: z.array(DataGap),
+  preferences: z.array(Preference),
+  accounts: z.array(SocialAccount),
+});
+export type Profile = z.infer<typeof Profile>;
+
+export const ProfilePatch = z.object({ persona: PersonaSheet.partial() });
+export type ProfilePatch = z.infer<typeof ProfilePatch>;
+
+// =====================================================================
+// Home and calendar
+// =====================================================================
+
+export const WeekDay = z.object({
+  date: IsoDate,
+  isToday: z.boolean(),
+  kinds: z.array(CalendarItemKind),
+  /** Status of the day's content post, if there is one. */
+  postStatus: PlannedPostStatus.nullable(),
+});
+export type WeekDay = z.infer<typeof WeekDay>;
+
+export const Home = z.object({
+  greeting: z.string(),
+  mascotMessage: MascotMessage,
+  stats: z.array(Stat).length(3),
+  goal: Goal.nullable(),
+  week: z.array(WeekDay).length(7),
+  today: PlannedPost.nullable(),
+  next: PlannedPost.nullable(),
+  recommendation: Recommendation.nullable(),
+});
+export type Home = z.infer<typeof Home>;
+
+export const CalendarQuery = z.object({ from: IsoDate, to: IsoDate });
+export const CalendarResponse = z.object({ items: z.array(CalendarItem) });
+export type CalendarResponse = z.infer<typeof CalendarResponse>;
+
+export const RescheduleRequest = z.object({ date: IsoDate });
+
+// =====================================================================
+// Content planner (timeline)
+// =====================================================================
+
+export const TimelineType = z.enum(["release_campaign", "always_on", "tour", "milestone_push"]);
+export type TimelineType = z.infer<typeof TimelineType>;
+
+export const TimelineStatus = z.enum(["draft", "generating", "needs_input", "review", "active"]);
+export type TimelineStatus = z.infer<typeof TimelineStatus>;
+
+export const CreateTimelineRequest = z.object({
+  type: TimelineType,
+  goal: z.string(),
+  periodStart: IsoDate,
+  periodEnd: IsoDate,
+  postsCount: z.number().int().min(1).max(60),
+  releaseDate: IsoDate.optional(),
+  releaseTitle: z.string().optional(),
+});
+export type CreateTimelineRequest = z.infer<typeof CreateTimelineRequest>;
+export const CreateTimelineResponse = z.object({ timelineId: z.string(), jobId: z.string() });
+
+export const PipelineQuestion = z.object({
+  id: z.string(),
+  question: z.string(),
+  options: z.array(z.string()).nullable(),
+  answer: z.string().nullable(),
+});
+export type PipelineQuestion = z.infer<typeof PipelineQuestion>;
+
+export const Timeline = z.object({
+  id: z.string(),
+  type: TimelineType,
+  status: TimelineStatus,
+  goal: z.string(),
+  periodStart: IsoDate,
+  periodEnd: IsoDate,
+  postsCount: z.number().int(),
+  release: z.object({ title: z.string(), date: IsoDate }).nullable(),
+  /** The job currently working on this timeline, if any. */
+  jobId: z.string().nullable(),
+  /** Unanswered pop-up questions (non-empty while `status` is `needs_input`). */
+  questions: z.array(PipelineQuestion),
+  /** `pending_artist`, `approved`, `rejected` and `rejected_by_critic` (with `criticReason`). */
+  posts: z.array(PlannedPost),
+});
+export type Timeline = z.infer<typeof Timeline>;
+
+export const TimelineAnswersRequest = z.object({
+  answers: z.array(z.object({ questionId: z.string(), answer: z.string() })).min(1),
+});
+
+export const DecisionRequest = z.object({
+  decision: z.enum(["approve", "reject"]),
+  /** Required in the UI for reject: quick chips ("not my style") and/or free text. */
+  reason: z.string().optional(),
+});
+export type DecisionRequest = z.infer<typeof DecisionRequest>;
+
+// =====================================================================
+// Daily: today's post
+// =====================================================================
+
+export const UploadMediaFields = z.object({ plannedPostId: z.string().optional() });
+
+export const PlannedPostPatch = z.object({
+  caption: z.string().optional(),
+  hashtags: z.array(z.string()).optional(),
+  platforms: z.array(PublishPlatform).optional(),
+  mediaIds: z.array(z.string()).optional(),
+});
+export type PlannedPostPatch = z.infer<typeof PlannedPostPatch>;
+
+// =====================================================================
+// Tools
+// =====================================================================
+
+export const ShortsRequest = z.object({ mediaId: z.string() });
+
+export const TextPreset = z.enum(["clean", "bold", "subtitle"]);
+export const EditRequest = z.object({
+  mediaId: z.string(),
+  trim: z.object({ start: z.number().min(0), end: z.number().positive() }),
+  /** Horizontal offset of the 9:16 window, 0 = left edge, 1 = right edge. */
+  crop: z.object({ x: z.number().min(0).max(1) }),
+  text: z
+    .object({ value: z.string(), position: z.enum(["top", "center", "bottom"]), preset: TextPreset })
+    .optional(),
+  plannedPostId: z.string().optional(),
+});
+export type EditRequest = z.infer<typeof EditRequest>;
+
+export const CoverRequest = z.object({ releaseId: z.string(), mood: z.array(z.string()).min(1) });
+
+export const MediaQuery = z.object({ kind: MediaKind.optional() });
+export const MediaList = z.array(Media);
+
+// =====================================================================
+// Analytics (precomputed every morning at 06:00 Europe/Bucharest)
+// =====================================================================
+
+export const Analytics = z.object({
+  updatedAt: IsoDateTime,
+  growth: z.array(Series),
+  goalProgress: Goal.nullable(),
+  whatWorked: z.array(z.object({ post: PostSummary, multiple: z.number(), why: z.string() })),
+  consistency: Consistency,
+  breakouts: z.array(Trend),
+  trends: z.array(z.object({ trend: Trend, fitsBecause: z.string() })),
+  recommendations: z.array(Recommendation),
+});
+export type Analytics = z.infer<typeof Analytics>;
+
+// =====================================================================
+// Notifications (plan/07-track-a.md §5)
+// =====================================================================
+
+export const NotificationType = z.enum([
+  "post_day",
+  "deadline_tomorrow",
+  "missed_post",
+  "quiet_streak",
+  "milestone",
+  "plan_ready",
+  "needs_input",
+  "published",
+  "publish_failed",
+  "daily_brief",
+]);
+export type NotificationType = z.infer<typeof NotificationType>;
+
+export const Notification = z.object({
+  id: z.string(),
+  type: NotificationType,
+  title: z.string(),
+  body: z.string(),
+  deepLink: z.string(),
+  createdAt: IsoDateTime,
+  readAt: IsoDateTime.nullable(),
+});
+export type Notification = z.infer<typeof Notification>;
+export const NotificationList = z.array(Notification);
+
+export const NotificationSettings = z.object({
+  disabledTypes: z.array(NotificationType),
+  quietHours: z.object({ start: TimeOfDay, end: TimeOfDay }),
+});
+export type NotificationSettings = z.infer<typeof NotificationSettings>;
+
+export const PushSubscribeRequest = z.object({
+  endpoint: z.url(),
+  keys: z.object({ p256dh: z.string(), auth: z.string() }),
+});
+
+// =====================================================================
+// Record label (admin only)
+// =====================================================================
+
+export const RosterArtist = z.object({
+  artist: ArtistSummary,
+  stats: z.array(Stat),
+  consistency: Consistency,
+  goal: Goal.nullable(),
+  trend: z.enum(["up", "flat", "down"]),
+});
+export type RosterArtist = z.infer<typeof RosterArtist>;
+
+export const Roster = z.object({
+  org: OrgSummary,
+  /** Breakout Radar: artists whose growth is accelerating (7d slope vs 30d slope). */
+  radar: z.array(z.object({ artist: ArtistSummary, acceleration: z.number(), series: z.array(SeriesPoint) })),
+  artists: z.array(RosterArtist),
+});
+export type Roster = z.infer<typeof Roster>;
+
+export const LabelArtistDetail = z.object({
+  artist: ArtistSummary,
+  stats: z.array(Stat),
+  goals: z.array(Goal),
+  consistency: Consistency,
+  calendar: z.array(CalendarItem),
+  posts: z.array(PostSummary),
+});
+export type LabelArtistDetail = z.infer<typeof LabelArtistDetail>;
+
+export const InviteRequest = z.object({ email: z.email().optional() });
+export const InviteResponse = z.object({ url: z.string() });
+export const Invite = z.object({
+  id: z.string(),
+  email: z.string().nullable(),
+  url: z.string(),
+  status: z.enum(["pending", "accepted", "expired", "canceled"]),
+  createdAt: IsoDateTime,
+});
+export type Invite = z.infer<typeof Invite>;
+export const InviteList = z.array(Invite);

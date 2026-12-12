@@ -1,3 +1,6 @@
 // @bckstage/core: contracts, DB, fixtures, agents, integrations, rules and services.
-// Filled in during the next P0 chunks (see plan/tasks/p0-fundatie.md).
+// Import from subpaths so the frontend never pulls server code:
+//   @bckstage/core/contracts  → Zod schemas + types (safe for apps/web)
+//   @bckstage/core/db         → Drizzle client (server only)
+//   @bckstage/core/db/schema  → tables
 export const APP_NAME = "Backstage";
