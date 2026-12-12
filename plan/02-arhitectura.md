@@ -6,7 +6,8 @@
 |---|---|---|
 | Limbaj | **TypeScript** peste tot | O singură limbă pentru amândoi; tipurile din `packages/core` sunt contractul dintre front și back |
 | Package manager | **pnpm workspaces** | Monorepo simplu, fără Turborepo (nu merită pentru 24h) |
-| App | **Next.js (App Router)** + **Tailwind** + **shadcn/ui** | Același cod pentru telefon, desktop și PWA. API-ul stă în route handlers |
+| Frontend | **Next.js (App Router)** + **Tailwind** + **shadcn/ui** + **TanStack Query** (`apps/web`) | Același cod pentru telefon, desktop și PWA. Nu conține cod de server |
+| API | **Hono** pe Node (`apps/api`, portul 4000) | Separat de frontend, deținut de Track B. Același domeniu prin proxy: `rewrites` din Next în dev, Caddy în producție |
 | Grafice | **Recharts** | Stats, creștere, radar |
 | Calendar | Componentă proprie, mobile-first (grilă lunară + listă) | FullCalendar e greu pe telefon. O grilă simplă se face în 1-2h |
 | DB | **PostgreSQL 16** + **Drizzle ORM** | Tabele JSONB pentru ce scot agenții, migrații simple |
@@ -24,13 +25,14 @@
 ```
 bckstage/
 ├── apps/
-│   ├── web/                      # Next.js — UI (Track A) + /app/api (Track B)
+│   ├── api/                      # Hono — toate endpoint-urile /api/* (Track B)
+│   ├── web/                      # Next.js — doar UI (Track A)
 │   │   ├── app/
 │   │   │   ├── (marketing)/      # landing, demo picker
 │   │   │   ├── (auth)/           # login, signup, invite
 │   │   │   ├── (app)/            # artist: home, calendar, timeline, post, tools, analytics, profile
 │   │   │   ├── (label)/          # label admin
-│   │   │   └── api/              # route handlers → packages/core services
+│   │   │   └── dev/              # scenariile de dezvoltare
 │   │   ├── components/           # ui/ (shadcn), app/ (componentele noastre)
 │   │   ├── lib/api-client.ts     # client tipizat peste contracte
 │   │   └── public/               # manifest, icons, sw.js
@@ -43,7 +45,7 @@ bckstage/
 │       ├── src/agents/           # prompturi + apeluri Claude (analyst, assistant, planner, critic)
 │       ├── src/integrations/     # posting, scraping, chartmetric, youtube, covers, push
 │       ├── src/rules/            # termenele lansării, momentele de nerefuzat, radar (cod determinist)
-│       └── src/services/         # logica folosită de api/ și worker/
+│       └── src/services/         # logica folosită de apps/api și apps/worker
 ├── infra/                        # docker-compose.yml, Caddyfile, Dockerfile-uri, deploy.sh
 ├── plan/                         # planul acesta
 ├── .claude/agents/               # subagenții Claude Code pentru construcție
@@ -78,7 +80,9 @@ Fiecare rând cu o cifră are `source` (`tiktok_scrape | instagram_scrape | inst
 
 `status` pentru `planned_posts`: `proposed → rejected_by_critic | pending_artist → approved | rejected → media_ready → publishing → posted | missed`.
 
-## API (route handlers, toate validate cu Zod din `contracts/`)
+## API (`apps/api`, Hono, toate validate cu Zod din `contracts/`)
+
+> Lista completă și actuală e în `plan/08-api-brief-dennis.md`. Lista de mai jos e versiunea inițială.
 
 ```
 POST /api/demo/:persona                  → creează o sesiune demo (trap|pop|folk|label)
@@ -133,10 +137,12 @@ POST /api/label/invites                  → {email?} → link
 
 ## Deploy (Hetzner)
 
-- 1 VM (4 vCPU / 8 GB e suficient), Ubuntu, Docker și Compose.
-- `infra/docker-compose.yml`: `postgres`, `web` (next start), `worker`, `caddy`. Volumele sunt `pgdata` și `uploads`.
-- Un domeniu sau subdomeniu care să pointeze spre IP-ul VM-ului (ex. `bckstage.<domeniu>`). Caddy face certificatul automat.
-- `infra/deploy.sh`: `git pull && docker compose up -d --build`.
+- **Unde:** `bck.atlas-scales.ro`, pe **serverul Hetzner Atlas Scales** care există deja. DNS: `A` pentru `bck` → IP-ul serverului.
+- `infra/docker-compose.yml` conține `postgres`, `api` (Hono), `web` (next start) și `worker`. Volumele sunt `pgdata` și `uploads`.
+  - `web` și `api` sunt expuse doar pe localhost: `127.0.0.1:3100` și `127.0.0.1:4100`.
+  - Postgres-ul nostru e separat de orice altă bază de pe server și nu expune niciun port.
+- **Proxy:** serverul e comun, deci folosim reverse proxy-ul care rulează deja pe 80/443. Adăugăm un site pentru `bck.atlas-scales.ro`: `/api/*` → `:4100`, restul → `:3100`, upload de până la 500 MB. Blocurile gata de lipit sunt în `infra/proxy-snippets.md`. Caddy-ul din compose e opțional (profilul `caddy`), doar pentru un server gol.
+- `infra/deploy.sh`: `git pull && docker compose up -d --build` + migrațiile. Deploy-ul automat din `main` îl face un GitHub Action prin SSH (B10).
 
 ## Setup local (o singură dată pe fiecare laptop)
 
@@ -146,7 +152,7 @@ brew install postgresql@16 && brew services start postgresql@16
 pnpm install
 cp .env.example .env          # completează cheile
 pnpm db:migrate && pnpm db:seed
-pnpm dev                      # web pe :3000 + worker
+pnpm dev                      # web :3000 + api :4000 + worker
 ```
 
 ## Variabile de mediu

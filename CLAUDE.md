@@ -9,6 +9,7 @@ Backstage is an AI marketing manager for music artists. Artists get a persona sh
 - `plan/03-agenti-ai.md`: the AI agents (analyst, assistant/critic, planner), schemas, rules
 - `plan/04-impartire.md`: who owns what, phases, git workflow
 - `plan/05-integrari.md`: external services and how data flows
+- `plan/07-track-a.md`: design system, UX rules, PWA, mascot (a speaker character), notifications. `plan/08-api-brief-dennis.md`: the full endpoint list and server jobs.
 - `plan/06-lucru-in-paralel.md`: how the two tracks work in parallel. Flows connect only through DB state, contracts and media ids. Every endpoint and job exists from P0 as a stub or simulation. Dev scenarios live at `/dev`.
 - `plan/tasks/`: task cards (`p0-fundatie.md`, `track-a.md`, `track-b.md`)
 
@@ -25,8 +26,9 @@ The plan docs are in Romanian; code, comments, commit messages and the UI are in
 
 ## Ownership (avoid conflicts)
 
-- **Track A (UI):** `apps/web/app/(marketing|auth|app|label)/**`, `apps/web/components/**`, `apps/web/public/**`
-- **Track B (data/AI/integrations):** `packages/core/**`, `apps/worker/**`, `apps/web/app/api/**`, `infra/**`
+- **Track A (UI):** all of `apps/web/**`. It is a pure frontend with no server code.
+- **Track B (data/AI/integrations):** `apps/api/**` (Hono, every `/api/*` endpoint), `apps/worker/**`, `packages/core/**`, `infra/**`
+- `/api/*` is same-origin: Next `rewrites` proxy to `localhost:4000` in dev, and Caddy routes it in prod.
 - **Shared contract:** `packages/core/src/contracts/**`, the Zod schemas for API requests/responses and agent outputs. Additive, optional fields are OK. Breaking changes need both people to agree. If a task needs a contract change, say so explicitly in the summary.
 
 Only touch files in your task's track unless the task says otherwise.
@@ -40,8 +42,9 @@ The DB schema (`packages/core/src/db/schema.ts`) is edited only by Track B. Buil
 ## Stack and conventions
 
 - TypeScript strict everywhere. pnpm workspaces. Next.js App Router + Tailwind + shadcn/ui + Recharts. PostgreSQL + Drizzle. Better Auth (organization plugin = labels with seats). pg-boss jobs in `apps/worker`. ffmpeg for video. Web Push for notifications.
-- Route handlers only validate with Zod and call `packages/core/src/services`. No business logic in handlers or components.
-- UI reads data through `apps/web/lib/api-client.ts`, typed from the contracts. If an endpoint isn't ready, the client falls back to `packages/core/src/fixtures` (flag `USE_FIXTURES`).
+- API routes in `apps/api` only validate with Zod and call `packages/core/src/services`. Long work returns `{ jobId }` and runs in the worker. No business logic in routes or components.
+- The frontend only calls endpoints. It reads data through `apps/web/lib/api-client.ts` (typed from the contracts) plus TanStack Query hooks, one per resource. Long actions poll `GET /api/jobs/:id`. `USE_FIXTURES` is only a safety net.
+- Design system, UX rules, mascot (a speaker character, no name) and notifications: `plan/07-track-a.md`. The full endpoint list: `plan/08-api-brief-dennis.md`.
 - Deterministic logic (release deadlines, key moments, stats, missed days, breakout radar) lives in `packages/core/src/rules` and is plain code, not LLM.
 - Every screen has loading (skeleton), empty and error states. One primary action per screen, as a large button at the bottom.
 
@@ -57,7 +60,7 @@ The DB schema (`packages/core/src/db/schema.ts`) is edited only by Track B. Buil
 ## Commands
 
 ```bash
-pnpm dev          # web :3000 + worker
+pnpm dev          # web :3000 + api :4000 + worker
 pnpm typecheck    # must pass before every push
 pnpm db:generate  # after editing the Drizzle schema
 pnpm db:migrate

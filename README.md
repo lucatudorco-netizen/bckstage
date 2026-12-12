@@ -18,6 +18,8 @@ Everything about what we build and who builds it is in [`plan/`](plan/):
 | [04-impartire.md](plan/04-impartire.md) | Who builds what, phases, git workflow |
 | [05-integrari.md](plan/05-integrari.md) | External services |
 | [06-lucru-in-paralel.md](plan/06-lucru-in-paralel.md) | How the two tracks work in parallel without blocking |
+| [07-track-a.md](plan/07-track-a.md) | Track A: design system, UX rules, deploy and PWA, mascot and notifications |
+| [08-api-brief-dennis.md](plan/08-api-brief-dennis.md) | Endpoint list and server automations (brief for Track B) |
 | [tasks/](plan/tasks/) | Task cards: P0, Track A, Track B |
 
 Claude Code instructions are in [`CLAUDE.md`](CLAUDE.md). Subagents are in [`.claude/agents/`](.claude/agents/).

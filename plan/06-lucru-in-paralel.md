@@ -47,7 +47,7 @@ stateDiagram-v2
 
 Regula: un ecran sau un job **citește un status și scrie următorul status**. Nu știe cine a scris statusul dinainte.
 
-## Ce face P0 în plus, ca să nu așteptăm (o fac eu înainte să porniți)
+## Ce face P0 în plus, ca să nu așteptăm (o face Dennis, primul)
 
 1. **Toate contractele și schema DB, complete și înghețate.** După P0 doar le extindem (câmpuri opționale), nu le schimbăm.
 2. **Toate endpoint-urile există de la început, ca stub-uri.** Fiecare rută din `02-arhitectura.md` răspunde deja cu forma corectă, cu date din seed. Track A lucrează pe API-ul real din primul minut. Track B înlocuiește interiorul stub-urilor unul câte unul, fără să schimbe forma. Nimic nu se „leagă” la final.
@@ -77,7 +77,7 @@ Nimeni nu așteaptă după celălalt. Coloanele sunt independente; la punctele d
 
 | Ore | Track A (tu) | Track B (Dennis) | Ce se schimbă pentru celălalt |
 |---|---|---|---|
-| 0-1,5 | — P0 (Claude) — | — P0 (Claude) — | Amândoi aveți aplicația care merge pe stub-uri |
+| 0-1,5 | Schițe în Claude Design (Home, Day sheet, Review, Rider, Calendar) | P0 (Dennis) | La final, amândoi aveți aplicația care merge pe stub-uri și designul aprobat |
 | 1,5-4 | A1 Landing + demo, A3 Home, A4 Calendar (pe stub-uri) | B1 Auth reală + demo; B2 Ingest | Login-ul real înlocuiește sesiunea stub. A nu schimbă nimic |
 | 4-7 | A2 Onboarding, A5 Wizard/Generating/Review (pe pipeline-ul simulat) | B3 persona reală; B4 pipeline-ul real de timeline + critic | Pipeline-ul real înlocuiește simularea: aceleași stări, alt conținut |
 | **~7** | **Sincronizare 1:** onboarding → timeline → review → calendar cap-coadă, cu agenți reali | | |

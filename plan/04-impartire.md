@@ -5,7 +5,7 @@
 | | **Track A — Interfață și produs** | **Track B — Date, agenți AI, integrări** |
 |---|---|---|
 | Cine | lucatudorco-netizen (propunere) | DennisNegoita (propunere) |
-| Deține | `apps/web/app/(marketing\|auth\|app\|label)/**`, `apps/web/components/**`, `apps/web/public/**` (PWA, sw) | `packages/core/**` (în afară de `contracts/`, care e comun), `apps/worker/**`, `apps/web/app/api/**`, `infra/**` |
+| Deține | tot `apps/web/**` (frontend pur, plus PWA și service worker) | `apps/api/**` (Hono, toate endpoint-urile), `apps/worker/**`, `packages/core/**` (în afară de `contracts/`, care e comun), `infra/**` |
 | Livrează | Toate ecranele din `01-flow.md`, pe telefon, cu fixture-uri, apoi legate la API | API-ul, DB-ul, cei 3 agenți, job-urile, integrările (postare, date, imagini), ffmpeg, deploy-ul |
 
 > Track-urile se pot inversa; contează doar ca fiecare să-și dețină folderele.
@@ -18,7 +18,7 @@
 
 | Faza | Ore | Track A | Track B |
 |---|---|---|---|
-| **P0 — Fundația** | 0-1,5 | *Făcută de Claude în sesiunea de setup, împinsă pe `main` înainte să începeți:* monorepo, Next + shadcn + shell-ul de telefon, schema Drizzle, contractele, fixture-urile celor 3 artiști demo + casa, seed, scheletul worker-ului, docker-compose, `.env.example` | (aceeași) |
+| **P0 — Fundația** | 0-1,5 | *Făcută de **Dennis** (a pornit-o deja), împinsă pe `main`. Track A face între timp schițele în Claude Design:* monorepo, Next + shadcn + shell-ul de telefon, schema Drizzle, contractele, fixture-urile celor 3 artiști demo + casa, seed, scheletul worker-ului, docker-compose, `.env.example` | (aceeași) |
 | **P1 — Bucla principală** | 1,5-7 | A1 Landing + demo + auth UI · A2 Onboarding · A3 Home · A4 Calendar | B1 Auth + demo + API de bază · B2 Ingest (date) · B3 Agenții: persona · B4 Agenții: timeline + critic |
 | **P2 — Timeline și Daily** | 7-12 | A5 Wizard + Generating + Review · A6 Post today (upload → descriere → aprobare → publicare) | B5 Reguli (termene, momente, ratări) + reminders + push · B6 Publicarea prin serviciul de postare |
 | **P3 — Analytics, casa de discuri, Tools** | 12-16 | A7 Analytics + Profile · A8 Label admin · A9 Tools UI | B7 analytics.daily + radar + recomandări · B8 ffmpeg: shorts + editor · B9 Generatorul de coperte |
@@ -62,8 +62,8 @@ Task-uri independente se pot da în paralel la doi subagenți, cât timp nu atin
 ## Ce trebuie făcut de oameni (nu de Claude)
 
 - [ ] Dennis acceptă invitația pe GitHub.
-- [ ] Contul Hetzner: un VM Ubuntu, IP-ul, plus un domeniu sau subdomeniu care să pointeze spre el.
+- [ ] DNS: `A` pentru `bck.atlas-scales.ro` → IP-ul serverului Hetzner Atlas Scales. Plus acces SSH pentru deploy și verificarea proxy-ului existent (nginx, Caddy sau Traefik).
 - [ ] Cheile puse în `.env` pe fiecare laptop și pe server: Anthropic plus ce iese din research.
 - [ ] Conturile la serviciile alese în `05-integrari.md`: postare, date, imagini.
 - [ ] Conturi de test pe TikTok, IG și YouTube pentru publicarea reală din demo.
-- [ ] Numele și stilul mascotei.
+- [ ] Mascota (boxa): ipostazele generate în Higgsfield + numele.

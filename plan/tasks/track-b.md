@@ -2,7 +2,7 @@
 
 Reguli pentru toate task-urile:
 
-- Logica stă în `packages/core/src/services`. `app/api/**` doar validează (Zod din `contracts/`) și apelează serviciile. Worker-ul apelează aceleași servicii.
+- Logica stă în `packages/core/src/services`. `apps/api` (Hono) doar validează (Zod din `contracts/`) și apelează serviciile. Worker-ul apelează aceleași servicii.
 - Orice integrare are implementarea `demo`, iar fără cheie se folosește automat cea demo.
 - **Înlocuiești stub-uri, nu creezi forme noi.** Fiecare endpoint și job există de la P0, ca stub sau simulare. Schimbi interiorul din `services/` sau din handler-ul worker-ului, iar contractul, statusurile și pașii de progres rămân la fel. Așa UI-ul lui Track A merge mai departe fără nicio schimbare.
 - Testează pe scenariile din `/dev` (`06-lucru-in-paralel.md`), nu pe date făcute de mână.
