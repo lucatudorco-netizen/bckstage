@@ -29,6 +29,8 @@ import {
   NotificationList,
   NotificationSettings,
   Ok,
+  Show,
+  ShowList,
   PlannedPost,
   Profile,
   Roster,
@@ -61,7 +63,7 @@ type Query = Record<string, string | number | undefined>;
 
 async function request<S extends z.ZodType>(
   schema: S,
-  method: "GET" | "POST" | "PATCH",
+  method: "GET" | "POST" | "PATCH" | "DELETE",
   path: string,
   opts: { body?: unknown; query?: Query; form?: FormData } = {},
 ): Promise<z.infer<S>> {
@@ -167,4 +169,8 @@ export const api = {
   acceptInvite: (id: string) => post(InviteAcceptResponse, `/invites/${id}/accept`),
   syncAccounts: () => post(AccountsResponse, "/onboarding/sync-accounts"),
   pushPublicKey: () => get(PushPublicKey, "/push/public-key"),
+  shows: () => get(ShowList, "/shows"),
+  addShow: (body: { date: string; city: string; venue?: string | null; ticketUrl?: string | null }) => post(Show, "/shows", body),
+  deleteShow: (id: string) => request(Ok, "DELETE", `/shows/${id}`, {}),
+  readScreenshot: (mediaId: string) => post(JobAccepted, `/media/${mediaId}/read-screenshot`),
 };
