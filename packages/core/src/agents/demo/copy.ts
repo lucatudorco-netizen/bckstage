@@ -1,8 +1,3 @@
-/**
- * Copy bank of the demo agents: deterministic scripts and captions per kind
- * of content pillar. Titles and scripts are Romanian (the app's language,
- * plan/20); captions follow the artist's voice (language, caption length, emoji).
- */
 import type { PersonaSheet } from "../../contracts";
 import { captionLengthOk, hasEmoji } from "../policy";
 
@@ -21,7 +16,6 @@ export type Kind =
   | "tryout"
   | "generic";
 
-// English keys/names plus the Romanian pillar names (format keys come first in the text, so they decide for known formats).
 const KIND_RULES: [Kind, RegExp][] = [
   ["story", /\bstor(y|ies)\b|\bpovest/i],
   ["lyric", /lyric|\bversuri/i],
@@ -37,7 +31,6 @@ const KIND_RULES: [Kind, RegExp][] = [
   ["tryout", /tr(y|ies)|short|încerc/i],
 ];
 
-/** Which kind of content a format/pillar is, from its key or name. */
 export function kindOf(...names: string[]): Kind {
   const text = names.join(" ").replace(/[_-]+/g, " ");
   return KIND_RULES.find(([, re]) => re.test(text))?.[0] ?? "generic";
@@ -45,7 +38,6 @@ export function kindOf(...names: string[]): Kind {
 
 export type Moment = "announce" | "teaser" | "countdown" | "release" | "sustain";
 
-/** Idea titles per kind (Romanian). `song` = the release title or null. */
 export function ideaTitles(kind: Kind, song: string | null, pillarName: string): string[] {
   const s = song ? `„${song}”` : null;
   const crew = /crew/i.test(pillarName);
@@ -81,7 +73,6 @@ export function ideaTitles(kind: Kind, song: string | null, pillarName: string):
   }
 }
 
-/** Hook-first script (Romanian): shot, length, what to film and the first 2 seconds. */
 export function scriptFor(kind: Kind, song: string | null, moment: Moment | null, pillarName: string): string {
   const din = song ? `din „${song}”` : "din piesă";
   const end =
@@ -138,7 +129,6 @@ function ro(kind: Kind, len: PersonaSheet["voice"]["captionLength"], song: strin
     const list = bank[kind];
     return list ? list[i % list.length]! : `${t}, pentru voi`;
   }
-  // long: a story, 2-3 sentences
   const song_ = song ? `«${song}»` : "piesa asta";
   if (moment === "announce")
     return `Peste ${days} zile iese ${song_}. Am lucrat la ea mai mult decât la orice altceva anul ăsta și abia aștept să o auziți întreagă. Linkul de pre-save e în bio.`;
@@ -196,10 +186,6 @@ function en(kind: Kind, len: PersonaSheet["voice"]["captionLength"], song: strin
   return `Here's a piece of what I'm working on right now. I sat on it for a long time before showing it, but it feels like the moment. Tell me honestly how it lands for you.`;
 }
 
-/**
- * A caption in the artist's voice. For "1-3 words" without a release moment,
- * it reuses the artist's own example captions (their real voice).
- */
 export function captionFor(persona: PersonaSheet, kind: Kind, song: string | null, moment: Moment | null, days: number | null, i: number): string {
   const len = persona.voice.captionLength;
   let text: string;
@@ -210,7 +196,6 @@ export function captionFor(persona: PersonaSheet, kind: Kind, song: string | nul
     text = isRomanian(persona) ? ro(kind, len, song, moment, days, i) : en(kind, len, song, moment, days, i);
   }
   if (!captionLengthOk(text, len).ok) {
-    // Never hand back a caption in the wrong length for this artist.
     if (len === "1-3 words") text = persona.voice.examples.find((e) => captionLengthOk(e, len).ok) ?? text.split(/\s+/).slice(0, 3).join(" ");
     else if (len === "short") text = text.split(/\s+/).slice(0, 20).join(" ");
     else text = `${text} ${isRomanian(persona) ? "Vă las aici povestea întreagă și o să vă mai spun și altele curând." : "Here's the whole story, and there are more to come soon."}`;
@@ -222,7 +207,6 @@ export function captionFor(persona: PersonaSheet, kind: Kind, song: string | nul
   return text;
 }
 
-/** 2-3 hashtags: the song, the genre scene, the kind. */
 export function hashtagsFor(persona: PersonaSheet, kind: Kind, song: string | null): string[] {
   const slug = (s: string) =>
     s

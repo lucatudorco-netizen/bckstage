@@ -13,12 +13,6 @@ type Mode = "signup" | "login";
 
 const FORM_ID = "auth-form";
 
-/**
- * Email + password. Sign up goes through Better Auth (`/api/auth/sign-up/email`).
- * Log in goes through `POST /api/login`, which also creates the account when the
- * email is new (demo: email + password is enough). Same-origin, so the session
- * cookie just works. With an `invite`, the label seat is accepted right after.
- */
 export function AuthForm({ mode, invite, next }: { mode: Mode; invite?: string | null; next?: string | null }) {
   const router = useRouter();
   const qc = useQueryClient();
@@ -137,14 +131,12 @@ async function callAuth(mode: Mode, body: { name: string; email: string; passwor
     return { kind: "error", message: authCopy.offline };
   }
   if (res.ok) return { kind: "ok" };
-  // Auth routes not mounted (or email sign-up turned off): say so plainly and offer the demo.
   if (res.status === 404 || res.status === 501) return { kind: "unavailable" };
   const json = (await res.json().catch(() => null)) as { message?: string; code?: string } | null;
   if (json?.code === "EMAIL_PASSWORD_SIGN_UP_DISABLED" || json?.code === "EMAIL_PASSWORD_DISABLED") return { kind: "unavailable" };
   return { kind: "error", message: friendlyAuthError(json) };
 }
 
-/** `POST /api/login`: signs in, or creates the account when the email is new. */
 async function quickLogin(body: { email: string; password: string }): Promise<AuthResult> {
   try {
     const { redirectTo } = await api.login({ email: body.email, password: body.password });
@@ -155,7 +147,6 @@ async function quickLogin(body: { email: string; password: string }): Promise<Au
   }
 }
 
-/** Signed in with an invite link: take the label seat. A failure never blocks the login. */
 async function joinLabel(invite: string): Promise<{ kind: "ok"; redirectTo: string } | { kind: "error"; message: string }> {
   try {
     const { redirectTo } = await api.acceptInvite(invite);
@@ -181,17 +172,11 @@ function friendlyAuthError(json: { message?: string; code?: string } | null): st
   }
 }
 
-/**
- * The guard sends people to `/login?next=/calendar`: go back there once signed in, but only
- * when the server would send them to Today anyway (not mid-onboarding, not a label admin),
- * and only to a path inside the app.
- */
 function resumeOr(next: string | null | undefined, target: string): string {
   const safe = next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/login") && !next.startsWith("/signup");
   return safe && target === "/home" ? next : target;
 }
 
-/** After login: label admins go to the roster, artists without a rider to onboarding, everyone else to Today. */
 async function nextRoute(mode: Mode): Promise<string> {
   if (mode === "signup") return "/onboarding/connect";
   try {

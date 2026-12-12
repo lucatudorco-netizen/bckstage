@@ -5,7 +5,6 @@ import { useSmartBack } from "@/lib/nav";
 import { ChevronLeft, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** Large title block at the top of a top-level screen. */
 export function LargeTitle({ eyebrow, title, subtitle, trailing, className }: { eyebrow?: string; title: React.ReactNode; subtitle?: React.ReactNode; trailing?: React.ReactNode; className?: string }) {
   return (
     <header className={cn("flex items-end justify-between gap-3 pt-2", className)}>
@@ -19,10 +18,6 @@ export function LargeTitle({ eyebrow, title, subtitle, trailing, className }: { 
   );
 }
 
-/**
- * Navigation bar for pushed screens: back (or close), optional centre/progress, optional right action.
- * `back="/x"` goes back through history when the previous page is ours, else to `/x`. `fixedBack` always goes to `/x` (wizard steps).
- */
 export function NavBar({ back, close, title, progress, right, fixedBack = false }: { back?: string | true; close?: string; title?: string; progress?: { step: number; of: number }; right?: React.ReactNode; fixedBack?: boolean }) {
   const router = useRouter();
   const smartBack = useSmartBack(typeof back === "string" ? back : "/home");
@@ -48,7 +43,6 @@ export function NavBar({ back, close, title, progress, right, fixedBack = false 
   );
 }
 
-/** Segmented step progress (onboarding, wizards). */
 export function Segments({ step, of }: { step: number; of: number }) {
   return (
     <div aria-label={`Pasul ${step} din ${of}`} className="grid w-full max-w-[240px] gap-1.5" style={{ gridTemplateColumns: `repeat(${of}, minmax(0, 1fr))` }}>

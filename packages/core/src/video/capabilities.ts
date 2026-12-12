@@ -1,7 +1,3 @@
-/**
- * What the local ffmpeg build can do, detected once per process.
- * Homebrew's default ffmpeg has no drawtext (no freetype); Debian's apt ffmpeg has it.
- */
 import { access } from "node:fs/promises";
 import { FFMPEG, run } from "./run";
 
@@ -9,18 +5,13 @@ export type FontRef = { kind: "file"; path: string } | { kind: "fontconfig"; pat
 export type Capabilities = {
   drawtext: boolean;
   fontconfig: boolean;
-  /** Regular and bold fonts to use with drawtext, or null when text must be skipped. */
   fonts: { regular: FontRef; bold: FontRef } | null;
 };
 
-/** Known font files; fontfile= works even when ffmpeg was built without fontconfig. */
 const FONT_FILES: Array<{ regular: string; bold: string }> = [
-  // Debian/Ubuntu `fonts-dejavu-core`
   { regular: "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", bold: "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" },
-  // Alpine `ttf-dejavu`, Fedora `dejavu-sans-fonts`
   { regular: "/usr/share/fonts/dejavu/DejaVuSans.ttf", bold: "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf" },
   { regular: "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans.ttf", bold: "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans-Bold.ttf" },
-  // macOS dev machines
   { regular: "/System/Library/Fonts/Supplemental/Arial.ttf", bold: "/System/Library/Fonts/Supplemental/Arial Bold.ttf" },
 ];
 
@@ -66,7 +57,6 @@ export function capabilities(): Promise<Capabilities> {
   return cached;
 }
 
-/** True when text can be drawn; logs one warning per process otherwise. */
 export async function canDrawText(): Promise<Capabilities["fonts"]> {
   const caps = await capabilities();
   if (caps.fonts) return caps.fonts;

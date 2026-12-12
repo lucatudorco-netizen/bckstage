@@ -4,7 +4,6 @@ import { count } from "./ui";
 
 const usedPct = (org: OrgSummary) => (org.seats > 0 ? (org.used / org.seats) * 100 : 0);
 
-/** Compact seat count for the roster header, with the way to invite more. */
 export function SeatsStrip({ org }: { org: OrgSummary }) {
   return (
     <Card className="flex flex-col gap-3">
@@ -24,7 +23,6 @@ export function SeatsStrip({ org }: { org: OrgSummary }) {
   );
 }
 
-/** Large seat summary for the Seats screen. */
 export function SeatsSummary({ org }: { org: OrgSummary }) {
   const free = Math.max(0, org.seats - org.used);
   return (

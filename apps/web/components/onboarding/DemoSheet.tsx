@@ -9,7 +9,6 @@ import { FormMessage } from "./Field";
 
 const ICONS: Record<DemoPersona, LucideIcon> = { trap: Mic, pop: Disc3, folk: Guitar, label: Building2 };
 
-/** Bottom sheet with the four demo profiles. Signs in as the picked one and opens its start screen. */
 export function DemoSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const router = useRouter();
   const demo = useDemoLogin();

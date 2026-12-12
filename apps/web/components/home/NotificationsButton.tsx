@@ -8,7 +8,6 @@ import { relativeDay } from "@/lib/format";
 import { useMarkRead, useNotifications } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
-/** Bell in the Home header: unread dot + the inbox as a bottom sheet. */
 export function NotificationsButton() {
   const [open, setOpen] = useState(false);
   const { data } = useNotifications();
@@ -83,7 +82,6 @@ function Inbox({ onOpen }: { onOpen: () => void }) {
   );
 }
 
-/** "08:00" today, otherwise "Ieri" / "joi 10 dec.". */
 function timeLabel(iso: string): string {
   const d = new Date(iso);
   if (d.toDateString() === new Date().toDateString()) return d.toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" });

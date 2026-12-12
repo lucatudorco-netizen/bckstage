@@ -1,6 +1,5 @@
 import { cn } from "@/lib/utils";
 
-/** Staggered fade-up for the rider reveal. Off when the artist prefers reduced motion. */
 export function revealProps(reveal: boolean, order: number): { className: string; style?: React.CSSProperties } {
   if (!reveal) return { className: "" };
   return {
@@ -9,7 +8,6 @@ export function revealProps(reveal: boolean, order: number): { className: string
   };
 }
 
-/** A titled block of the rider: title, optional trailing control, content, optional footnote. */
 export function Section({
   title,
   footer,
@@ -41,7 +39,6 @@ export function Section({
   );
 }
 
-/** Card whose direct children are rows separated by hairlines. */
 export function RowCard({ children, className }: { children: React.ReactNode; className?: string }) {
   return <div className={cn("overflow-hidden rounded-card bg-card [&>*+*]:border-t [&>*+*]:border-raised", className)}>{children}</div>;
 }

@@ -4,9 +4,7 @@ import { ChevronLeft, X } from "lucide-react";
 import { Segments } from "@/components/app/Header";
 
 type Props = {
-  /** Custom back (wizard steps). Without it, back goes to the previous page or to `fallback`. */
   onBack?: () => void;
-  /** Where back goes when there's no history (opened from a notification). */
   fallback?: string;
   icon?: "back" | "close";
   progress?: { step: number; of: number };
@@ -14,7 +12,6 @@ type Props = {
   right?: React.ReactNode;
 };
 
-/** Navigation bar for pushed screens that also works when the page is opened cold from a push. */
 export function FlowHeader({ onBack, fallback = "/home", icon = "back", progress, title, right }: Props) {
   const smartBack = useSmartBack(fallback);
   const goBack = () => (onBack ? onBack() : smartBack());

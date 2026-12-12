@@ -1,19 +1,3 @@
-/**
- * ScrapeCreators: public TikTok/Instagram data by handle (fast, ~3 s per call),
- * used for onboarding and artists who haven't connected through Zernio.
- *
- * Docs (read 2026-12-12):
- *   - Intro + auth:        https://docs.scrapecreators.com/introduction (header `x-api-key`)
- *   - TikTok profile:      https://docs.scrapecreators.com/v1/tiktok/profile        → stats.followerCount
- *   - TikTok videos (v3):  https://docs.scrapecreators.com/v3/tiktok/profile/videos → aweme_list[], has_more, max_cursor
- *   - TikTok trending:     https://docs.scrapecreators.com/v1/tiktok/get-trending-feed → aweme_list[] (desc, statistics, url)
- *   - Instagram profile:   https://docs.scrapecreators.com/v1/instagram/profile     → data.user.edge_followed_by.count
- *   - Instagram posts (v2) https://docs.scrapecreators.com/v2/instagram/user/posts  → items[], more_available, next_max_id
- *
- * Cost: 1 credit per request (empty pages too). 100 free credits, then $47 / 25k
- * credits (~$0.0019 per call). A TikTok fetch here = 1 profile + 1-2 video pages.
- * There is no "popular sounds" endpoint any more: trends come from the trending feed.
- */
 import type { Platform } from "../contracts";
 import { arr, date, IntegrationError, isObj, num, requestJson, requireEnv, seconds, str, TtlCache } from "./http";
 import type { ArtistRef, NormalizedMetric, NormalizedPost, SocialSource, TrendItem, TrendSource } from "./types";
@@ -27,7 +11,6 @@ async function sc<T>(label: string, path: string, params: Record<string, string>
   const res = await requestJson<T>("scrapecreators", label, `${SCRAPECREATORS_BASE}${path}?${new URLSearchParams(params)}`, {
     headers: { "x-api-key": key },
     timeoutMs: 30_000,
-    // Every attempt costs a credit: one retry on 429/5xx only.
     retries: 1,
   });
   return res.body;
@@ -58,7 +41,6 @@ export function normalizeTikTok(raw: unknown, handle: string, capturedAt: Date):
     comments: num(s.comment_count),
     shares: num(s.share_count),
     sound: str(music.title),
-    // aweme video.duration is in ms; some payloads carry a top-level duration in seconds.
     durationSec: seconds(video.duration, "auto") ?? seconds(raw.duration, "auto"),
     source: "tiktok_scrape",
     capturedAt,
@@ -81,7 +63,6 @@ export function normalizeInstagram(raw: unknown, capturedAt: Date): NormalizedPo
     caption: caption ?? "",
     coverUrl: firstImage ? str(firstImage.url) : null,
     postedAt,
-    // Docs: play_count is the main play metric (may exclude Facebook views); photos have none.
     views: num(raw.play_count) ?? num(raw.ig_play_count),
     likes: num(raw.like_count),
     comments: num(raw.comment_count),
@@ -93,7 +74,6 @@ export function normalizeInstagram(raw: unknown, capturedAt: Date): NormalizedPo
   };
 }
 
-/** Sum of views over posts from the last 7 days, only when we saw the whole week and every count is known. */
 export function views7d(recent: Recent, now: Date): number | null {
   if (!recent.coversWeek) return null;
   const week = recent.posts.filter((p) => now.getTime() - p.postedAt.getTime() <= WEEK_MS);
@@ -104,7 +84,6 @@ export function views7d(recent: Recent, now: Date): number | null {
 export class ScrapeCreatorsSource implements SocialSource, TrendSource {
   readonly name = "scrapecreators";
   readonly platforms: Platform[] = ["tiktok", "instagram"];
-  /** posts + metrics run in parallel in ingest: share one fetch per handle for 10 minutes. */
   private cache = new TtlCache<Recent>(10 * 60_000);
 
   private recent(platform: "tiktok" | "instagram", handle: string, limit: number): Promise<Recent> {
@@ -128,7 +107,6 @@ export class ScrapeCreatorsSource implements SocialSource, TrendSource {
       hasMore = body?.has_more === 1 || body?.has_more === true;
       cursor = str(body?.max_cursor) ?? (typeof body?.max_cursor === "number" ? String(body.max_cursor) : null);
       if (!cursor) hasMore = false;
-      // Stop paging once we're past a week and have enough for the persona.
       const oldest = posts.at(-1)?.postedAt.getTime() ?? Date.now();
       if (Date.now() - oldest > WEEK_MS && posts.length >= Math.min(limit, 30)) break;
     }
@@ -205,16 +183,10 @@ export class ScrapeCreatorsSource implements SocialSource, TrendSource {
       const v = views7d(recent.value, now);
       if (v !== null) out.push({ platform, metric: "views_7d", subject: null, value: v, source, capturedAt: recent.value.posts[0]?.capturedAt ?? now });
     }
-    // Both failed: surface the error instead of pretending there's no data.
     if (profile.status === "rejected" && recent.status === "rejected") throw profile.reason;
     return out;
   }
 
-  /**
-   * Trending feed → hashtags (counted across the feed) and named sounds.
-   * Growth is null: a single snapshot has no growth; analytics.daily derives it
-   * from our own snapshots over time.
-   */
   async fetchTrends(opts: { region: string; genres: string[] }): Promise<TrendItem[]> {
     const region = /^[A-Za-z]{2}$/.test(opts.region) ? opts.region.toUpperCase() : "US";
     const body = await sc<Record<string, unknown>>("GET /v1/tiktok/get-trending-feed", "/v1/tiktok/get-trending-feed", { region });
@@ -228,7 +200,6 @@ export class ScrapeCreatorsSource implements SocialSource, TrendSource {
         const tag = m[1]!.toLowerCase();
         if (!GENERIC_TAGS.has(tag)) tags.set(tag, (tags.get(tag) ?? 0) + 1);
       }
-      // `music` isn't shown in the trending-feed docs; read it only if present.
       const music = isObj(raw.music) ? raw.music : null;
       const title = music ? str(music.title) : null;
       if (title && !/^original sound/i.test(title)) sounds.set(title, (sounds.get(title) ?? 0) + 1);
@@ -262,5 +233,4 @@ export class ScrapeCreatorsSource implements SocialSource, TrendSource {
   }
 }
 
-/** Tags that say nothing about a trend. */
 const GENERIC_TAGS = new Set(["fyp", "foryou", "foryoupage", "fy", "viral", "trending", "xyzbca", "tiktok", "parati", "pourtoi", "fürdich", "fypシ"]);

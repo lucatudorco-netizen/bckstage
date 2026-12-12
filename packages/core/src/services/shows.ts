@@ -1,7 +1,3 @@
-/**
- * Concerts (B5). Each show is mirrored as a key_moment on the calendar, so the
- * planner sees it as a fixed date and the calendar shows it.
- */
 import { and, asc, eq } from "drizzle-orm";
 import type { Show, ShowRequest } from "../contracts";
 import type { z } from "zod";
@@ -36,7 +32,6 @@ export async function listShows(artistId: string): Promise<Show[]> {
   return rows.map((r) => toShow(r, top));
 }
 
-/** Writes (or rewrites) the calendar key moment of a show. */
 export async function syncShowMoment(artistId: string, show: typeof shows.$inferSelect, top?: string[]) {
   const cities = top ?? (await topCitiesOf(artistId));
   const topCity = isTopCity(show.city, cities);

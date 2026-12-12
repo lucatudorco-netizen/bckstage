@@ -1,7 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* Backstage design system v2 (plan/07-track-a.md §1): black and white, Opal-inspired, native iOS feel. */
 @theme {
   --color-bg: #000000;
   --color-card: #111111;

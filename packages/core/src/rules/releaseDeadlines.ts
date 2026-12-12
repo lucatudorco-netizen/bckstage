@@ -1,6 +1,5 @@
 import { addDays } from "../lib/dates";
 
-/** Release checklist, counted back from release day R (plan/01-flow.md). */
 export const RELEASE_DEADLINES = [
   { offset: -28, key: "distributor", title: "Trimite piesa la distribuitor" },
   { offset: -21, key: "announce", title: "Anunță data, pre-save-ul și primul fragment" },

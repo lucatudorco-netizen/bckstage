@@ -1,9 +1,3 @@
-/**
- * refresh.generate (Content refresh): new 9:16 clips cut from the artist's archive.
- * Each clip joins the strongest moment of one archive video with the strongest
- * moment of another (or two moments of the same one when there's only one).
- * Local ffmpeg only.
- */
 import { unlink, writeFile } from "node:fs/promises";
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "../db/client";
@@ -38,7 +32,6 @@ export async function refreshGenerate(job: JobRun) {
   if (!items.length) throw new JobFailure("archive_empty", "Arhiva e goală. Importă video-urile tale sau încarcă un clip live.");
   const count = Math.max(1, Math.min(5, input.count));
 
-  // 1. Best moments per archive video (6–10 s each), strongest first.
   const byItem = await job.step("pick", async () => {
     const out: Moment[][] = [];
     for (const item of items) {
@@ -51,7 +44,6 @@ export async function refreshGenerate(job: JobRun) {
   });
   if (!byItem?.length) throw new JobFailure("no_moments", "N-am găsit momente bune în video-urile astea. Încearcă clipuri mai lungi.");
 
-  // 2. Pair moments: clip i = moment i of video A + moment i of video B (rotating through the videos).
   const outputIds: string[] = [];
   await job.setLabel("render", `Tai ${count === 1 ? "un clip vertical nou" : `${count} clipuri verticale noi`}`);
   await job.step("render", async () => {
@@ -94,7 +86,6 @@ export async function refreshGenerate(job: JobRun) {
     }
   });
 
-  // 3. Suggest the first clip on the post it was made for (the artist still picks it).
   await job.step("save", async () => {
     if (input.plannedPostId && outputIds[0]) {
       await db.update(plannedPosts).set({ suggestedRefreshMediaId: outputIds[0] }).where(and(eq(plannedPosts.id, input.plannedPostId), eq(plannedPosts.artistId, artistId)));

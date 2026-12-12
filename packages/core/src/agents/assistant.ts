@@ -1,7 +1,3 @@
-/**
- * Agent 2, the assistant (live, Claude): final persona, timeline brief, daily insight.
- * The critic role lives in critic.ts.
- */
 import { z } from "zod";
 import { DailyInsightsOutput, PersonaSheet, TimelineBrief, type DataRef, type MascotMessage } from "../contracts";
 import { humanizeQuestions } from "../rules/humanQuestions";
@@ -27,7 +23,6 @@ export const finalizePersona: AgentApi["finalizePersona"] = async (ctx, { draft,
     maxTokens: 16000,
     inputSummary: { answers: answers ?? null },
   });
-  // The artist's own "never do" items are hard limits: make sure none got lost.
   const neverDoes = [...sheet.neverDoes];
   for (const item of splitNeverDo(answers?.neverDo)) {
     if (!neverDoes.some((n) => itemMatches(item, n.item) || itemMatches(n.item, item))) {
@@ -38,7 +33,6 @@ export const finalizePersona: AgentApi["finalizePersona"] = async (ctx, { draft,
   return sanitizePersona({ ...sheet, neverDoes, selfVsData: answers ? sheet.selfVsData : [] }, stats, index);
 };
 
-/** The brief plus the clarifying questions, asked right away (not after the plan). Internal schema. */
 const BriefWithQuestions = TimelineBrief.extend({
   questions: z.array(z.object({ question: z.string(), options: z.array(z.string()) })),
 });
@@ -65,7 +59,6 @@ export const brief: AgentApi["brief"] = async (ctx, { persona, timeline, answers
     maxTokens: 3000,
     inputSummary: { timeline },
   });
-  // Facts of the request are not the model's to change.
   return {
     ...out,
     goal: timeline.goal,
@@ -103,10 +96,8 @@ export const dailyInsights: AgentApi["dailyInsights"] = async (ctx, input) => {
   const index = refIndexFor({ stats: input.stats, persona: input.persona, trends: input.trends, refs: input.refs });
   const recommendations = out.recommendations
     .map((r) => ({ ...r, dataRefs: index.clean(r.dataRefs), action: r.action && safeLink(r.action.deepLink) ? r.action : null }))
-    // Contract: every recommendation cites at least one ref from the input; drop the rest.
     .filter((r) => r.dataRefs.length > 0)
     .slice(0, 3);
-  // Mascot refs (optional in the contract): only real ids, and only when the text quotes a number.
   const modelMascot = out.mascotMessage as MascotMessage & { dataRefs?: DataRef[] };
   const mascotRefs = index.clean(modelMascot.dataRefs ?? []);
   const fallbackRefs = recommendations[0]?.dataRefs.slice(0, 2) ?? [];

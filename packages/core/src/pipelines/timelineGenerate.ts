@@ -1,10 +1,3 @@
-/**
- * timeline.generate (plan/03): brief (Agent 2) → ideas (Agent 1) → plan
- * (Agent 3) → critic, with up to 2 regeneration rounds for rejected posts.
- * The clarifying questions come with the brief (a few seconds in): the job
- * stops in needs_input right there, and after the answers it resumes with
- * ideas → plan (written once, no more questions) → critic.
- */
 import { and, eq, gte, inArray, isNotNull, lte, ne } from "drizzle-orm";
 import { agents } from "../agents";
 import type { CalendarContext } from "../agents/types";
@@ -68,7 +61,6 @@ export async function timelineGenerate(job: JobRun) {
         );
   if (!brief) throw new JobFailure("no_brief", "N-am putut citi brief-ul planului. Încearcă din nou.");
 
-  // Questions early: ask before any idea or post is written, once per timeline.
   questions = humanizeQuestions(questions, { releaseTitle: releaseInfo?.title });
   if (questions.length && asked.length === 0 && answered.length === 0) {
     await db.insert(pipelineQuestions).values(questions.map((q) => ({ timelineId, question: q.question, options: q.options })));
@@ -101,7 +93,6 @@ export async function timelineGenerate(job: JobRun) {
         );
   if (!ideas) throw new JobFailure("no_ideas", "N-am putut strânge idei. Încearcă din nou.");
 
-  // Calendar context: deadlines, key moments and posts already planned in the period.
   const fixed: CalendarContext["fixed"] = releaseInfo
     ? releaseDeadlines(releaseInfo.date, releaseInfo.title)
         .filter((d) => d.date >= tl.periodStart && d.date <= tl.periodEnd)
@@ -132,13 +123,11 @@ export async function timelineGenerate(job: JobRun) {
   };
 
   const planned = await job.step("plan", async () => {
-    // Questions were asked after the brief: the plan is written once.
     const out = await agents.plan(ctx, { persona: persona.sheet, brief, ideas, calendar, answers, noMoreQuestions: true });
     return out;
   }, { force: true });
   if (!planned) throw new JobFailure("no_plan", "N-am putut așeza postările. Încearcă din nou.");
 
-  // Critic, with regeneration of rejected posts (max 2 rounds).
   const result = await job.step("critic", async () => {
     let posts: PlannedPostDraft[] = planned.posts;
     let verdicts = (await agents.critique(ctx, { persona: persona.sheet, preferences: prefs, posts })).verdicts;
@@ -154,8 +143,6 @@ export async function timelineGenerate(job: JobRun) {
       const feedback = rejected.filter((v) => posts[v.postIndex]).map((v) => ({ post: posts[v.postIndex]!, reason: v.reason, fix: v.fix }));
       const redo = await agents.plan(ctx, { persona: persona.sheet, brief, ideas, calendar, answers, feedback, noMoreQuestions: true });
       const kept = posts.filter((_, i) => !rejected.some((v) => v.postIndex === i));
-      // The planner returns a whole plan again: take only posts that aren't already kept
-      // (same slot or same title), so a redo fills the gaps instead of doubling a post.
       const taken = new Set(kept.flatMap((p) => [slotKey(p), titleKey(p)]));
       const replacements: PlannedPostDraft[] = [];
       for (const p of redo.posts) {
@@ -173,7 +160,6 @@ export async function timelineGenerate(job: JobRun) {
   if (!result) throw new JobFailure("no_critic", "N-am putut verifica planul. Încearcă din nou.");
 
   await job.step("ready", async () => {
-    // Replace anything this timeline proposed before (a resumed or regenerated run).
     await db
       .delete(plannedPosts)
       .where(and(eq(plannedPosts.timelineId, timelineId), inArray(plannedPosts.status, ["proposed", "pending_artist", "rejected_by_critic"])));
@@ -188,7 +174,6 @@ export async function timelineGenerate(job: JobRun) {
       })),
     ];
     if (rows.length) await db.insert(plannedPosts).values(rows);
-    // Release deadlines go on the calendar with the plan (idempotent ids).
     if (releaseInfo && release) {
       const deadlineRows = releaseDeadlines(releaseInfo.date, releaseInfo.title).map((d) => ({
         id: demoId(`deadline/${release.id}/${d.key}`),
@@ -220,7 +205,6 @@ export async function timelineGenerate(job: JobRun) {
 const slotKey = (p: PlannedPostDraft) => `slot:${p.date}|${p.time}`;
 const titleKey = (p: PlannedPostDraft) => `title:${p.title.trim().toLowerCase()}`;
 
-/** Last guard against a doubled post: one post per slot and per title. */
 function uniquePosts(posts: PlannedPostDraft[]): PlannedPostDraft[] {
   const seen = new Set<string>();
   return posts.filter((p) => {

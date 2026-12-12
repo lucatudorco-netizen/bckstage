@@ -22,7 +22,6 @@ type Draft = {
   releaseDate: string;
   periodStart: string;
   periodEnd: string;
-  /** Once the artist picks an end date, the release date stops moving it. */
   endTouched: boolean;
   postsCount: number;
 };
@@ -35,7 +34,6 @@ function initialDraft(): Draft {
   return { type: null, goal: "", releaseTitle: "", releaseDate: "", periodStart: today, periodEnd: addDays(today, 27), endTouched: false, postsCount: 8 };
 }
 
-/** What blocks the current step, as a sentence the artist can act on. Null when it's fine. */
 function stepProblem(step: number, d: Draft): string | null {
   if (step === 0 && !d.type) return "Alege tipul de plan.";
   if (step === 1 && d.goal.trim().length < 3) return "Scrie obiectivul în câteva cuvinte.";

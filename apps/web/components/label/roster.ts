@@ -9,10 +9,8 @@ export const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: "name", label: "Nume" },
 ];
 
-/** Below this share of planned posts actually posted, the roster flags the artist. */
 const LOW_CONSISTENCY = 0.6;
 
-/** Posted / planned over the last 30 days, or null when nothing was planned. */
 export function consistencyRatio(c: Consistency): number | null {
   return c.planned > 0 ? c.posted / c.planned : null;
 }
@@ -27,10 +25,8 @@ export function consistencyLine(c: Consistency): string {
   return `A postat ${c.posted} din ${c.planned} (30 de zile)`;
 }
 
-/** The number each roster row leads with: the first stat (monthly listeners). */
 export const keyStat = (a: RosterArtist): Stat | undefined => a.stats[0];
 
-/** The stat the Breakout Radar series is built from: the main platform's followers. */
 export function followersStat(stats: Stat[]): Stat | undefined {
   return stats.find((s) => s.key.endsWith(":followers")) ?? stats[1];
 }
@@ -51,13 +47,11 @@ export function sortRoster(list: RosterArtist[], by: SortKey): RosterArtist[] {
   });
 }
 
-/** Share of the goal reached, 0–100, or null when we don't have the current number. */
 export function goalPercent(goal: Goal): number | null {
   if (!goal.current || goal.target <= 0) return null;
   return Math.min(100, (goal.current.value / goal.target) * 100);
 }
 
-/** Short goal status for a roster row. */
 export function goalStatus(goal: Goal | null): string {
   if (!goal) return "Fără obiectiv";
   if (goal.status === "achieved") return "Obiectiv atins";
@@ -69,13 +63,11 @@ export function goalStatus(goal: Goal | null): string {
 
 export const goalDeadline = (goal: Goal) => `până pe ${shortDate(goal.deadline)}`;
 
-/** "3.07" (7-day slope over 30-day slope) → "3,1×". */
 export function accelerationLabel(acceleration: number): string {
   const rounded = Math.round(acceleration * 10) / 10;
   return `${rounded.toFixed(rounded >= 10 ? 0 : 1).replace(".", ",")}×`;
 }
 
-/** Same source and date for every metric? Then one footer line is enough. */
 export function sharedSource(metrics: (Metric | null | undefined)[]): Pick<Metric, "source" | "capturedAt"> | null {
   const present = metrics.filter((m): m is Metric => Boolean(m));
   const first = present[0];

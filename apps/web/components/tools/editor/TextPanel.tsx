@@ -16,7 +16,6 @@ const PRESETS: { value: TextOverlay["preset"]; label: string }[] = [
   { value: "subtitle", label: "Subtitrare" },
 ];
 
-/** Text, position and one of 3 white style presets. */
 export function TextPanel({ text, onChange }: { text: TextOverlay; onChange: (t: TextOverlay) => void }) {
   const id = useId();
   return (

@@ -13,7 +13,6 @@ const POSE: Record<MascotPose, "idle" | "playing" | "off"> = {
   sleeping: "off",
 };
 
-/** The speaker's one-line note for today. Quiet on purpose: a row, not a card. */
 export function MascotLine({ message }: { message: MascotMessage }) {
   const body = (
     <>

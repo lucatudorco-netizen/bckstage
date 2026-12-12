@@ -1,4 +1,3 @@
-/** video.edit: auto shorts (3–5 vertical clips) or trim/crop/text, all local ffmpeg. */
 import path from "node:path";
 import { and, eq } from "drizzle-orm";
 import { db } from "../db/client";
@@ -71,7 +70,6 @@ export async function videoEdit(job: JobRun) {
     await job.step("save", async () => {
       await saveOutput({ artistId, ...out!, kind: "edited", parentId: input.mediaId, plannedPostId: input.plannedPostId ?? null });
       if (input.plannedPostId) {
-        // The edited version replaces the raw one on the post; an approved post becomes media_ready.
         await db
           .update(media)
           .set({ plannedPostId: null })

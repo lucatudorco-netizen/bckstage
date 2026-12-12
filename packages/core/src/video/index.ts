@@ -1,12 +1,3 @@
-/**
- * Video tools for Backstage: local ffmpeg/ffprobe only (free, no API).
- * ffmpeg runs through `spawn` with argument arrays (see run.ts); user text is
- * passed to drawtext through temp files, never through the command line.
- *
- * Requirements: `ffmpeg` + `ffprobe` on PATH (or FFMPEG_PATH / FFPROBE_PATH).
- * Text overlays need an ffmpeg with drawtext (freetype) and a font: in Docker
- * `apt-get install ffmpeg fonts-dejavu-core`. Without them text is skipped.
- */
 export type { ProbeResult, Segment, TextOverlay, ProgressFn } from "./types";
 export { VideoError, type VideoErrorCode } from "./run";
 

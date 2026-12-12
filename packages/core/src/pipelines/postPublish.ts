@@ -1,8 +1,3 @@
-/**
- * post.publish: one step per platform. The provider (Zernio or demo) gets the
- * media + caption; we poll until every platform settles, then update
- * publish_jobs and the planned post (posted, or back to media_ready on failure).
- */
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type { PublishPlatform, PublishRequestBody } from "../contracts";
 import { db } from "../db/client";
@@ -22,17 +17,14 @@ export async function postPublish(job: JobRun) {
   const artistId = job.row.artistId!;
   const [post] = await db.select().from(plannedPosts).where(eq(plannedPosts.id, plannedPostId));
   if (!post) throw new JobFailure("no_post", "N-am găsit postarea.");
-  // Second guard (after media_ready): nothing goes out without the artist's approval.
   if (!post.approvedAt) throw new JobFailure("not_approved", "Aprobă postarea înainte s-o publici.");
   await job.start();
 
-  // Platforms still to publish (a retry skips the ones already posted).
   const records = await db.select().from(publishJobs).where(eq(publishJobs.plannedPostId, plannedPostId)).orderBy(desc(publishJobs.createdAt));
   const pending = records.filter((r) => r.status === "queued");
   const platforms = [...new Set(pending.map((r) => r.platform))] as PublishPlatform[];
   if (!platforms.length) throw new JobFailure("nothing_to_publish", "Nu mai e nimic de publicat.");
 
-  // Prefer edited/short versions over the raw upload.
   const files = await db.select().from(media).where(eq(media.plannedPostId, plannedPostId)).orderBy(desc(media.createdAt));
   const file = files.find((f) => f.kind === "edited" || f.kind === "short") ?? files[0];
   if (!file) throw new JobFailure("no_media", "Adaugă video-ul înainte să publici.");
@@ -81,7 +73,6 @@ export async function postPublish(job: JobRun) {
     await setRecords(states);
   }
 
-  // Anything still not settled after polling counts as failed (can be retried).
   states = states.map((s) => (s.status === "posted" || s.status === "failed" ? s : { ...s, status: "failed" as const, error: "Timed out" }));
   await setRecords(states);
   const all = await db.select().from(publishJobs).where(eq(publishJobs.plannedPostId, plannedPostId));

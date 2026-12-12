@@ -1,9 +1,5 @@
 import type { DemoPersona, PublishPlatform } from "@bckstage/core/contracts";
 
-/**
- * Copy for welcome, auth and onboarding. Screen names are not final (plan/07 §1).
- * Lives here because lib/copy.ts is outside this group's files; move it there when it exists.
- */
 export const welcomeCopy = {
   title: "Backstage",
   pitch: "Un manager de marketing care îți știe muzica, cifrele și stilul.",

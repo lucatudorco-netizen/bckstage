@@ -14,7 +14,6 @@ type Props = {
   onSubmit: (answers: { questionId: string; answer: string }[]) => void;
 };
 
-/** The pipeline paused to ask something only the artist knows ("Is the video shot yet?"). */
 export function QuestionsSheet({ open, onClose, questions, sending, error, onSubmit }: Props) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const complete = questions.length > 0 && questions.every((q) => (answers[q.id] ?? "").trim());

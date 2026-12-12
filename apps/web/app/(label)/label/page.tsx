@@ -6,7 +6,6 @@ import { SeatsStrip } from "@/components/label/Seats";
 import { loadErrorMessage } from "@/components/label/ui";
 import { useRoster } from "@/lib/queries";
 
-/** Label home: seats, Breakout Radar and the whole roster (Flow 6). */
 export default function RosterPage() {
   const roster = useRoster();
 

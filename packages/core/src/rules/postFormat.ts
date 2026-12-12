@@ -1,12 +1,3 @@
-/**
- * Post format vocabulary + the deterministic keyword classifier.
- *
- * The keys are the same ones the demo fixtures use (studio_snippet, live_crew,
- * bts…), so pillars, the critic and the planner read live posts the same way
- * they read demo posts. The live classifier (agents/classifier.ts) picks from
- * this list too; this keyword version is its fallback when Claude isn't live
- * (or fails), and is what demo artists always get.
- */
 import type { PostFormatKey } from "../contracts/agents";
 
 export const POST_FORMATS = {
@@ -36,19 +27,15 @@ export const isPostFormat = (v: unknown): v is PostFormat => typeof v === "strin
 export type FormatInput = {
   platform: string;
   caption: string;
-  /** Sound title (TikTok), e.g. "original sound - name". */
   sound?: string | null;
   durationSec?: number | null;
-  /** The artist's handle on that platform (an own-audio sound often carries it). */
   handle?: string | null;
 };
 
-/** Lowercase hashtags in a caption, without "#". */
 export function hashtagsOf(caption: string): string[] {
   return [...caption.matchAll(/#([\p{L}\p{N}_]{2,60})/gu)].map((m) => m[1]!.toLowerCase());
 }
 
-/** True when the sound is the creator's own audio ("original sound", "sunet original"…). */
 export function isOriginalSound(sound: string | null | undefined, handle?: string | null): boolean {
   if (!sound) return false;
   if (/original sound|sunet original|son original|sonido original|suono originale|originalton|som original/i.test(sound)) return true;
@@ -56,10 +43,8 @@ export function isOriginalSound(sound: string | null | undefined, handle?: strin
   return !!h && sound.toLowerCase().includes(h);
 }
 
-/** Whole-word (Unicode-aware, so Romanian diacritics work) match of any phrase. Phrases are regex fragments. */
 const words = (...phrases: string[]) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${phrases.join("|")})(?![\\p{L}\\p{N}])`, "iu");
 
-// Ordered: the first matching rule wins. Looks at caption + hashtags (EN + RO).
 const RULES: { format: PostFormat; pattern: RegExp }[] = [
   { format: "music_video", pattern: words("official (music )?video", "music video", "videoclip", "video ?clip", "visuali[sz]er", "official audio", "dir\\.? by", "dir\\.", "directed by", "regia", "regie", "#musicvideo", "#videoclip") },
   {
@@ -82,19 +67,13 @@ const RULES: { format: PostFormat; pattern: RegExp }[] = [
   { format: "lip_sync", pattern: words("lip ?sync", "#lipsync") },
 ];
 
-/**
- * Deterministic format for one post: keyword rules over caption + hashtags,
- * then weak signals (platform, duration, original sound). "other" when unclear.
- */
 export function classifyPostFormat(input: FormatInput): PostFormat {
   const caption = input.caption ?? "";
   const text = caption.replace(/_/g, " ");
   for (const r of RULES) if (r.pattern.test(text)) return r.format;
 
   const d = input.durationSec ?? null;
-  // A long YouTube upload with a "Artist - Title" caption is almost always a music video.
   if (input.platform === "youtube" && (d === null || d >= 90) && /\s[-–—]\s/.test(caption)) return "music_video";
-  // Short own-audio clip with a song-title-like caption ("Artist - Title" or quoted title): a song snippet.
   if (isOriginalSound(input.sound, input.handle) && d !== null && d <= 60 && /\s[-–—]\s|["“”]/.test(caption)) return "studio_snippet";
   return "other";
 }

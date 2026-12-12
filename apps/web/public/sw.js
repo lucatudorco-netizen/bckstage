@@ -1,5 +1,3 @@
-/* Backstage service worker: web push (plan/07 §5) and a small offline cache for icons.
- * Pages and /api are never cached, so a deploy is visible on the next load. */
 const CACHE = "backstage-static-v1";
 const STATIC = ["/mascot/speaker-line.png", "/icons/icon-192.png", "/icons/badge-96.png"];
 
@@ -22,7 +20,6 @@ self.addEventListener("fetch", (event) => {
   }
 });
 
-// Payload from the API (packages/core/src/integrations/webpush.ts): { id, title, body, url }.
 self.addEventListener("push", (event) => {
   let data = {};
   try {

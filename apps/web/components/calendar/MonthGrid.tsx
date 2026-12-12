@@ -15,7 +15,6 @@ type Props = {
   onSwipe: (direction: 1 | -1) => void;
 };
 
-/** Monday-first month grid. Swipe left/right changes month (the chevrons do the same). */
 export function MonthGrid({ month, selected, itemsByDate, onSelect, onSwipe }: Props) {
   const today = todayIso();
   const touchX = useRef<number | null>(null);

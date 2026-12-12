@@ -14,12 +14,10 @@ type Props = {
   placeholder?: string;
   saveLabel: string;
   inputProps?: Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "size">;
-  /** Returns an error message to show, or null when the value is fine. */
   validate?: (value: string) => string | null;
   onSave: (value: string) => Promise<unknown>;
 };
 
-/** Bottom sheet with one text field and a save button. The sheet closes only when the save succeeds. */
 export function InputSheet({ open, onClose, title, body, ...form }: Props) {
   return (
     <Sheet open={open} onClose={onClose} title={title}>

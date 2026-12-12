@@ -16,13 +16,12 @@ const where = (t: Trend) =>
 function Growth({ value }: { value: number | null }) {
   const text = deltaPct(value);
   return text ? (
-    <span className="tabular-nums text-fg">{text}</span>
+    <span className={(value ?? 0) >= 0 ? "rounded-full bg-ok/15 px-2 py-0.5 text-footnote font-semibold tabular-nums text-ok" : "rounded-full bg-bad/15 px-2 py-0.5 text-footnote font-semibold tabular-nums text-bad"}>{text}</span>
   ) : (
     <span className="text-footnote">Creștere necunoscută</span>
   );
 }
 
-/** Artists and sounds taking off in the artist's scene. */
 export function BreakoutsList({ items }: { items: Trend[] }) {
   return (
     <ListGroup
@@ -53,7 +52,6 @@ export function BreakoutsList({ items }: { items: Trend[] }) {
   );
 }
 
-/** Trends that pass the artist's persona filter, each with its reason. */
 export function TrendsList({ items }: { items: Analytics["trends"] }) {
   const shared = sharedSource(items.map((i) => i.trend));
   return (

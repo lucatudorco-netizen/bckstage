@@ -5,7 +5,6 @@ import { Button, ListGroup, ListRow, Sheet } from "@/components/app";
 import { useLogout as useLogoutMutation } from "@/lib/queries";
 import { usePwaEnv } from "./usePwaEnv";
 
-/** Install, dev shortcuts and log out. */
 export function AppGroup({ email }: { email: string | null }) {
   const { env } = usePwaEnv();
   const [confirming, setConfirming] = useState(false);
@@ -31,7 +30,6 @@ export function AppGroup({ email }: { email: string | null }) {
   );
 }
 
-/** Ends the session; we leave for "/" even if the call fails (offline). */
 function useLogout() {
   const router = useRouter();
   const logout = useLogoutMutation();

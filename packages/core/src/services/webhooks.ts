@@ -1,7 +1,3 @@
-/**
- * Zernio webhooks (B6). Polling in post.publish is the source of truth; the
- * webhook only speeds things up and flags disconnected accounts.
- */
 import { and, eq } from "drizzle-orm";
 import { isLive } from "../config";
 import { db } from "../db/client";
@@ -17,7 +13,6 @@ type ZernioEvent = {
 };
 
 export async function handleZernioWebhook(rawBody: string, signature: string | null) {
-  // Without live Zernio there is nothing to hear from: don't accept unsigned demo bodies.
   if (!isLive("zernio")) throw new ServiceError(404, "not_found", "Nu există.");
   const provider = getPostingProvider();
   if (!(await provider.verifyWebhook(rawBody, signature))) throw new ServiceError(401, "bad_signature", "Semnătură webhook greșită.");
@@ -34,7 +29,6 @@ export async function handleZernioWebhook(rawBody: string, signature: string | n
     if (accountId) await db.update(socialAccounts).set({ status: "error" }).where(eq(socialAccounts.providerAccountId, accountId));
   }
 
-  // Published/failed: update matching per-platform records by their external id (if we already know it).
   for (const p of payload.post?.platforms ?? []) {
     if (!p.platformPostId || !p.status) continue;
     const status = p.status === "published" ? "posted" : p.status === "failed" ? "failed" : null;

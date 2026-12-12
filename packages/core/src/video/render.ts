@@ -1,8 +1,3 @@
-/**
- * Vertical render: trim [start, end), crop a 9:16 window (cropX 0..1 picks its
- * horizontal position), scale to 1080x1920, optional text, H.264/AAC MP4 with
- * +faststart. Writes through a temp file; never touches the input.
- */
 import { canDrawText } from "./capabilities";
 import { assertReadableFile, withTempDir, writeOutput } from "./files";
 import { probe } from "./probe";
@@ -12,7 +7,6 @@ import type { ProgressFn, TextOverlay } from "./types";
 
 export const OUT_W = 1080;
 export const OUT_H = 1920;
-/** Longest clip we render (TikTok/Shorts/Reels limits are 60–180 s). */
 export const MAX_CLIP_SEC = 180;
 const TARGET_ASPECT = 9 / 16;
 
@@ -26,19 +20,15 @@ export type RenderVerticalOptions = {
   timeoutMs?: number;
 };
 
-/** Filter chain (input label [0:v:0] → [vout]) for the 9:16 frame. Exported for tests. */
 export function verticalFilter(src: { width: number; height: number }, cropX: number): string {
   const x = Number.isFinite(cropX) ? Math.min(1, Math.max(0, cropX)) : 0.5;
   const aspect = src.width / src.height;
   if (aspect >= TARGET_ASPECT * 0.85) {
-    // Wide or near-9:16 source: cut a 9:16 window from the full height (or, if
-    // slightly narrower than 9:16, trim top/bottom evenly).
     return (
       `[0:v:0]crop=w='min(iw,trunc(ih*9/16/2)*2)':h='min(ih,trunc(iw*16/9/2)*2)':x='(iw-ow)*${x.toFixed(4)}':y='(ih-oh)/2',` +
       `scale=${OUT_W}:${OUT_H}:flags=lanczos,setsar=1[base]`
     );
   }
-  // Much taller than 9:16 (e.g. screen recordings): fit it, fill the sides with a blurred copy.
   return (
     `[0:v:0]split=2[bgsrc][fgsrc];` +
     `[bgsrc]scale=${OUT_W}:${OUT_H}:force_original_aspect_ratio=increase,crop=${OUT_W}:${OUT_H},boxblur=20:2[bg];` +
@@ -94,7 +84,6 @@ export async function renderVertical(input: string, output: string, opts: Render
           "-loglevel", "error",
           "-nostats",
           "-progress", "pipe:1",
-          // Input seek + re-encode is frame accurate.
           "-ss", start.toFixed(3),
           "-i", input,
           "-t", dur.toFixed(3),
@@ -118,7 +107,6 @@ export async function renderVertical(input: string, output: string, opts: Render
           signal: opts.signal,
           onStdoutLine: (line) => {
             if (!opts.onProgress) return;
-            // -progress reports out_time_us (and out_time_ms, which is also µs).
             const m = /^out_time_us=(\d+)/.exec(line);
             if (m) opts.onProgress(Math.min(1, Number(m[1]) / 1e6 / dur));
             else if (line === "progress=end") opts.onProgress(1);

@@ -4,10 +4,6 @@ import { createContext, useCallback, useContext, useRef, useState } from "react"
 type ToastItem = { id: number; text: string; action?: { label: string; onClick: () => void } };
 const Ctx = createContext<(t: Omit<ToastItem, "id">) => void>(() => {});
 
-/**
- * `const toast = useToast(); toast({ text: "Approved", action: { label: "Undo", onClick } })`
- * Shown at the top like an iOS banner, so it never covers the bottom action or an open sheet.
- */
 export const useToast = () => useContext(Ctx);
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {

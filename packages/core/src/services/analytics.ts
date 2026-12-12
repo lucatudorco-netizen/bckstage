@@ -23,7 +23,6 @@ export async function artistConsistency(artistId: string, today: string, days = 
   return consistencyOf(rows, today);
 }
 
-/** Every growth series we have for the artist (followers, listeners, track streams). */
 export async function growthSeries(artistId: string): Promise<Series[]> {
   const keys = await db
     .selectDistinct({ platform: metricSnapshots.platform, metric: metricSnapshots.metric, subject: metricSnapshots.subject })
@@ -34,16 +33,11 @@ export async function growthSeries(artistId: string): Promise<Series[]> {
       metricSeries({ artistId, platform: k.platform as Platform, metric: k.metric, subject: k.subject, label: metricLabel(k.platform as Platform, k.metric, k.subject) }),
     ),
   );
-  // Per-track streams belong to Best songs; Growth keeps account-level lines only.
   return series.filter((s): s is Series => s !== null);
 }
 
 const isAccountLevel = (k: { metric: string; subject: string | null }) => !(k.metric === "streams" && k.subject);
 
-/**
- * Read-side for GET /api/analytics. analytics.daily (B7) will precompute this
- * into daily_insights.analytics; until then it's computed here from the DB.
- */
 export async function getAnalytics(artistId: string): Promise<Analytics> {
   const artist = await getArtist(artistId);
   const today = todayIn(artist.timezone);
@@ -60,7 +54,6 @@ export async function getAnalytics(artistId: string): Promise<Analytics> {
       .from(trends)
       .where(
         and(
-          // Only the latest snapshots (the daily job runs every morning).
           gte(trends.capturedAt, new Date(Date.now() - 3 * 86_400_000)),
           or(eq(trends.genre, artist.genre), isNull(trends.genre), eq(trends.kind, "breakout_artist")),
         ),
@@ -71,7 +64,6 @@ export async function getAnalytics(artistId: string): Promise<Analytics> {
     latestPersona(artistId),
     db.select({ kind: preferences.kind, value: preferences.value }).from(preferences).where(eq(preferences.artistId, artistId)),
   ]);
-  // Newest snapshot per trend, filtered through the rider ("fits because…" or dropped).
   const seen = new Set<string>();
   const fitted = trendRows
     .filter((t) => {
@@ -82,7 +74,6 @@ export async function getAnalytics(artistId: string): Promise<Analytics> {
     })
     .map((t) => ({ t, fits: trendFit(t, persona?.sheet ?? null, prefs, artist.genre) }))
     .filter((x): x is { t: (typeof trendRows)[number]; fits: string } => x.fits !== null)
-    // A real artist never sees simulated trends next to their own numbers; demo artists do (labelled).
     .filter((x) => artist.isDemo || x.t.source !== "demo")
     .sort((a, b) => (b.t.growth ?? 0) - (a.t.growth ?? 0));
 
@@ -99,11 +90,11 @@ export async function getAnalytics(artistId: string): Promise<Analytics> {
         post: toPostSummary(p),
         multiple,
         why: `${humanize(p.format)}: ${vsUsual(multiple)} pe ${platformName(p.platform)}.`,
+        formatLabel: humanize(p.format),
       };
     });
 
   return {
-    // When the numbers were read (latest snapshot), not when the insights row was written.
     updatedAt: ((await latestSnapshotAt(artistId)) ?? insights?.createdAt ?? new Date()).toISOString(),
     growth,
     goalProgress: goals[0] ?? null,

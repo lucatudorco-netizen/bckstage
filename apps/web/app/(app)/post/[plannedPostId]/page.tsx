@@ -27,10 +27,8 @@ import { ApiError } from "@/lib/api-client";
 import { PLATFORM_LABEL, platforms, relativeDay } from "@/lib/format";
 import { keys, useJob, usePlannedPost, useReschedule } from "@/lib/queries";
 
-/** ["TikTok", "Instagram", "YouTube"] → "TikTok, Instagram și YouTube". */
 const joinAnd = (xs: string[]) => (xs.length < 2 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} și ${xs.at(-1)}`);
 
-/** While a post is going out, check on it this often (the publish job may finish in the worker). */
 const PUBLISHING_POLL_MS = 4000;
 
 export default function PostPage() {
@@ -73,7 +71,6 @@ function DaySheet({ post, refetch }: { post: PlannedPost; refetch: () => void })
   const decided = ["approved", "media_ready", "missed"].includes(post.status);
   const locked = !decided;
 
-  // Publishing finishes in the worker; keep the per-platform rows fresh.
   useEffect(() => {
     if (post.status !== "publishing") return;
     const t = setInterval(refetch, PUBLISHING_POLL_MS);
@@ -115,7 +112,6 @@ function DaySheet({ post, refetch }: { post: PlannedPost; refetch: () => void })
               </p>
             ) : null}
             {needsTiktokConsent ? (
-              // Solid behind the row: the bottom bar's fade would let the video show through the text.
               <div className="-mx-5 bg-bg px-5">
                 <TikTokConsent checked={tiktokConsent} onChange={setTiktokConsent} disabled={publish.isPending} />
               </div>
@@ -219,7 +215,6 @@ function DaySheet({ post, refetch }: { post: PlannedPost; refetch: () => void })
   );
 }
 
-/** "What to film" in 1–2 sentences, with More for the rest of the script. */
 function ScriptBlock({ post }: { post: PlannedPost }) {
   const [open, setOpen] = useState(false);
   const text = namePlatforms(post.script.trim());
@@ -239,7 +234,6 @@ function ScriptBlock({ post }: { post: PlannedPost }) {
   );
 }
 
-/** Context the artist needs before anything else: missed, not reviewed yet, turned down. */
 function StatusNotice({ post }: { post: PlannedPost }) {
   if (post.status === "missed") {
     return (

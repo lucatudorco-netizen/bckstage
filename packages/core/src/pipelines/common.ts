@@ -21,7 +21,6 @@ export async function preferencesFor(artistId: string): Promise<PreferenceInput[
   return rows.map((p) => ({ kind: p.kind, value: p.value, learnedFrom: p.learnedFrom }));
 }
 
-/** `real`: a non-demo artist never gets simulated trends (source "demo") as advice. */
 export async function trendsFor(genre: string, opts: { real?: boolean } = {}): Promise<TrendInput[]> {
   const rows = await db.select().from(trends).orderBy(desc(trends.capturedAt)).limit(opts.real ? 200 : 50);
   return rows
@@ -38,7 +37,6 @@ export const toPublishPlatforms = (list: string[]) =>
 export const validTime = (t: string) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(t) ? t : null);
 export const validDate = (d: string) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null);
 
-/** Row values for a planned post coming out of the planner. */
 export function draftToRow(d: PlannedPostDraft, base: { artistId: string; timelineId: string; fallbackDate: string }) {
   return {
     artistId: base.artistId,

@@ -8,7 +8,6 @@ import { deltaTone } from "./ui";
 
 const RADAR_SIZE = 3;
 
-/** The top accelerating artists: where the marketing budget should go this week. */
 export function BreakoutRadar({ roster }: { roster: Roster }) {
   const rows = roster.radar.slice(0, RADAR_SIZE).map((entry) => {
     const stats = roster.artists.find((a) => a.artist.id === entry.artist.id)?.stats ?? [];

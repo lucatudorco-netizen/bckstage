@@ -1,12 +1,4 @@
 /// <reference path="./web-push.d.ts" />
-/**
- * Web Push (VAPID) with `web-push` 4. Free, so it's on whenever the three VAPID
- * env vars are set (not gated by LIVE_INTEGRATIONS).
- *
- * Docs: https://github.com/web-push-libs/web-push#readme (setVapidDetails, sendNotification;
- * a 404/410 from the push service means the subscription is gone).
- * Payload limit is 4 KB: we send only {id, title, body, url}.
- */
 import { sendNotification, setVapidDetails } from "web-push";
 import type { PushPayload, PushSender, PushTarget } from "./types";
 
@@ -25,7 +17,6 @@ export class WebPushSender implements PushSender {
       try {
         setVapidDetails(env("VAPID_SUBJECT"), env("VAPID_PUBLIC_KEY"), env("VAPID_PRIVATE_KEY"));
       } catch {
-        // Malformed keys: stay disabled rather than crash (the message could include key material, so it isn't logged).
         console.warn("[webpush] VAPID details are invalid; push disabled");
         ok = false;
       }
@@ -48,7 +39,6 @@ export class WebPushSender implements PushSender {
   }
 }
 
-/** Used when VAPID isn't configured: never throws, never sends. */
 export class DisabledPushSender implements PushSender {
   readonly enabled = false;
   async send(): Promise<"failed"> {

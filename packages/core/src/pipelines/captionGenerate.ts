@@ -1,4 +1,3 @@
-/** caption.generate: keyframes (ffmpeg) → caption in the artist's voice → critic (one retry). */
 import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";

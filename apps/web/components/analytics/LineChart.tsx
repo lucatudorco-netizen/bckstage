@@ -1,32 +1,27 @@
 "use client";
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 import { compact, full, shortDate } from "@/lib/format";
 import { useElementWidth } from "./useElementWidth";
 
 export type ChartPoint = { date: string; value: number };
 
 type Props = {
-  /** The artist's line, drawn in white. */
   points: ChartPoint[];
-  /** Optional comparison (e.g. the period before), drawn in grey on the same x positions. */
   comparison?: ChartPoint[];
   activeIndex: number | null;
   onActiveChange: (i: number | null) => void;
-  /** One sentence that says what the chart shows, for screen readers. */
   summary: string;
   height?: number;
 };
 
-const AXIS_W = 44;
-const TOP = 10;
+const TOP = 30; // room for the tooltip above the line
 const X_LABEL_H = 22;
+const AXIS_W = 40;
 
-/**
- * Monochrome line chart in inline SVG (no chart library). Drag or use the
- * arrow keys to scrub; the parent shows the scrubbed value in its headline.
- */
-export function LineChart({ points, comparison, activeIndex, onActiveChange, summary, height = 168 }: Props) {
+/** Smooth area chart: soft gradient under the line, the period before as a dashed line, drag to read each day. */
+export function LineChart({ points, comparison, activeIndex, onActiveChange, summary, height = 184 }: Props) {
   const { ref, width } = useElementWidth<HTMLDivElement>();
+  const gradientId = useId();
   const plotW = Math.max(0, width - AXIS_W);
   const plotH = height - TOP - X_LABEL_H;
 
@@ -39,11 +34,15 @@ export function LineChart({ points, comparison, activeIndex, onActiveChange, sum
     return { x, y, ticks };
   }, [points, comparison, plotW, plotH]);
 
-  const path = (pts: ChartPoint[]) => pts.map((p, i) => `${i ? "L" : "M"}${scale.x(i).toFixed(1)},${scale.y(p.value).toFixed(1)}`).join("");
   const last = points.length - 1;
   const active = activeIndex ?? null;
   const tickFormat = (v: number) => (scale.ticks[scale.ticks.length - 1] >= 10_000 ? compact(v) : full(v));
   const xLabels = points.length > 20 ? [0, Math.round(last / 2), last] : [0, last];
+
+  const xy = (pts: ChartPoint[]) => pts.map((p, i) => [scale.x(i), scale.y(p.value)] as const);
+  const line = smoothPath(xy(points));
+  const area = points.length > 1 ? `${line}L${scale.x(last).toFixed(1)},${TOP + plotH}L0,${TOP + plotH}Z` : "";
+  const before = comparison && comparison.length > 1 ? smoothPath(xy(comparison)) : null;
 
   function indexFromX(clientX: number, el: HTMLElement) {
     const rect = el.getBoundingClientRect();
@@ -61,15 +60,25 @@ export function LineChart({ points, comparison, activeIndex, onActiveChange, sum
     else if (e.key === "Escape") onActiveChange(null);
   }
 
-  const activePoint = active !== null ? points[active] : null;
+  const shown = active ?? last;
+  const shownPoint = points[shown];
+  const tipX = scale.x(shown);
+  const tipY = scale.y(shownPoint.value);
+  const tipText = active !== null ? `${shortDate(shownPoint.date)} · ${full(shownPoint.value)}` : null;
 
   return (
     <div ref={ref} className="relative w-full select-none" style={{ height }}>
       {width > 0 ? (
         <svg width={width} height={height} role="img" aria-label={summary} className="block overflow-visible">
+          <defs>
+            <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="currentColor" stopOpacity={0.28} />
+              <stop offset="100%" stopColor="currentColor" stopOpacity={0} />
+            </linearGradient>
+          </defs>
           {scale.ticks.map((t) => (
             <g key={t}>
-              <line x1={0} x2={plotW} y1={scale.y(t)} y2={scale.y(t)} className="stroke-raised" strokeWidth={1} />
+              <line x1={0} x2={plotW} y1={scale.y(t)} y2={scale.y(t)} className="stroke-raised" strokeWidth={1} strokeDasharray="2 4" />
               <text x={width} y={scale.y(t)} dy="0.35em" textAnchor="end" className="fill-dim text-caption tabular-nums">
                 {tickFormat(t)}
               </text>
@@ -80,29 +89,38 @@ export function LineChart({ points, comparison, activeIndex, onActiveChange, sum
               {shortDate(points[i].date)}
             </text>
           ))}
-          {comparison && comparison.length > 1 ? (
-            <path d={path(comparison)} fill="none" className="stroke-dim" strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" />
+          {before ? <path d={before} fill="none" className="stroke-dim" strokeWidth={1.5} strokeDasharray="4 4" strokeLinecap="round" /> : null}
+          {area ? <path d={area} fill={`url(#${gradientId})`} className="text-fg" /> : null}
+          <path d={line} fill="none" className="stroke-fg" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+
+          {active !== null ? (
+            <line x1={tipX} x2={tipX} y1={tipY} y2={TOP + plotH} className="stroke-line" strokeWidth={1} />
           ) : null}
-          <path d={path(points)} fill="none" className="stroke-fg" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-          {activePoint && active !== null ? (
-            <g>
-              <line x1={scale.x(active)} x2={scale.x(active)} y1={TOP - 6} y2={TOP + plotH} className="stroke-line" strokeWidth={1} />
-              {comparison?.[active] ? <circle cx={scale.x(active)} cy={scale.y(comparison[active].value)} r={4} className="fill-dim stroke-card" strokeWidth={2} /> : null}
-              <circle cx={scale.x(active)} cy={scale.y(activePoint.value)} r={5} className="fill-fg stroke-card" strokeWidth={2} />
-            </g>
-          ) : (
-            <circle cx={scale.x(last)} cy={scale.y(points[last].value)} r={4.5} className="fill-fg stroke-card" strokeWidth={2} />
-          )}
+          {active !== null && comparison?.[active] ? (
+            <circle cx={tipX} cy={scale.y(comparison[active].value)} r={3.5} className="fill-dim stroke-card" strokeWidth={2} />
+          ) : null}
+          <circle cx={tipX} cy={tipY} r={active !== null ? 6 : 5} className="fill-fg stroke-card" strokeWidth={2.5} />
         </svg>
       ) : null}
+
+      {width > 0 && tipText ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute whitespace-nowrap rounded-full bg-fg px-2.5 py-1 text-caption font-semibold text-bg tabular-nums"
+          style={{ left: Math.min(Math.max(tipX, 56), plotW - 56), top: Math.max(0, tipY - 34), transform: "translateX(-50%)" }}
+        >
+          {tipText}
+        </div>
+      ) : null}
+
       <div
         role="slider"
         tabIndex={0}
         aria-label="Parcurge graficul"
         aria-valuemin={0}
         aria-valuemax={last}
-        aria-valuenow={active ?? last}
-        aria-valuetext={`${shortDate(points[active ?? last].date)}: ${full(points[active ?? last].value)}`}
+        aria-valuenow={shown}
+        aria-valuetext={`${shortDate(shownPoint.date)}: ${full(shownPoint.value)}`}
         onKeyDown={onKeyDown}
         onBlur={() => onActiveChange(null)}
         onPointerDown={(e) => onActiveChange(indexFromX(e.clientX, e.currentTarget))}
@@ -119,7 +137,31 @@ export function LineChart({ points, comparison, activeIndex, onActiveChange, sum
   );
 }
 
-/** Rounds the value range out to clean tick steps (about three gridlines). */
+/** Monotone cubic curve (Fritsch–Carlson): smooth, but never overshoots the real values. */
+function smoothPath(pts: readonly (readonly [number, number])[]) {
+  const n = pts.length;
+  if (n === 0) return "";
+  if (n < 3) return pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join("");
+  const dx = (i: number) => pts[i + 1][0] - pts[i][0];
+  const slope = (i: number) => (pts[i + 1][1] - pts[i][1]) / dx(i);
+  const m: number[] = new Array(n);
+  m[0] = slope(0);
+  m[n - 1] = slope(n - 2);
+  for (let i = 1; i < n - 1; i++) {
+    const a = slope(i - 1);
+    const b = slope(i);
+    m[i] = a * b <= 0 ? 0 : (3 * (dx(i - 1) + dx(i))) / ((2 * dx(i) + dx(i - 1)) / a + (dx(i) + 2 * dx(i - 1)) / b);
+  }
+  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < n - 1; i++) {
+    const h = dx(i) / 3;
+    const [x0, y0] = pts[i];
+    const [x1, y1] = pts[i + 1];
+    d += `C${(x0 + h).toFixed(1)},${(y0 + m[i] * h).toFixed(1)} ${(x1 - h).toFixed(1)},${(y1 - m[i + 1] * h).toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`;
+  }
+  return d;
+}
+
 function niceDomain(min: number, max: number) {
   if (!Number.isFinite(min) || !Number.isFinite(max)) return { lo: 0, hi: 1, ticks: [0, 1] };
   if (min === max) {
@@ -127,7 +169,7 @@ function niceDomain(min: number, max: number) {
     min -= pad;
     max += pad;
   }
-  const raw = (max - min) / 3;
+  const raw = (max - min) / 2;
   const mag = 10 ** Math.floor(Math.log10(raw));
   const norm = raw / mag;
   const step = (norm < 1.5 ? 1 : norm < 3 ? 2 : norm < 7 ? 5 : 10) * mag;

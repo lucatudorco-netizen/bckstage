@@ -1,8 +1,3 @@
-/**
- * /dev scenarios (plan/06): each one resets a demo artist into a known state
- * so screens and jobs can be built and tested without clicking through flows.
- * Only available while the demo is enabled. Never calls a paid service.
- */
 import { spawn } from "node:child_process";
 import { and, eq, inArray, lt } from "drizzle-orm";
 import type { DevScenario } from "../contracts";
@@ -48,7 +43,6 @@ async function onboarded(today: string): Promise<Result> {
   return { userId: demoUserFor("trap").id, redirectTo: "/home" };
 }
 
-/** A fresh release campaign timeline for trap with no posts yet. */
 async function newTrapTimeline(artistId: string, today: string, status: "needs_input" | "review") {
   const ctx = buildContext(demoArtists.trap, today);
   await db.delete(t.plannedPosts).where(and(eq(t.plannedPosts.artistId, artistId), eq(t.plannedPosts.kind, "content")));
@@ -146,13 +140,11 @@ async function review(today: string): Promise<Result> {
 async function today_(today: string): Promise<Result> {
   await resetArtist("pop", today);
   const id = plannedPostId("pop", 0);
-  // "Approved, no video yet": no caption either (the caption is written after the video).
   await db.update(t.plannedPosts).set({ status: "approved", caption: "", hashtags: [] }).where(eq(t.plannedPosts.id, id));
   await db.delete(t.media).where(eq(t.media.plannedPostId, id));
   return { userId: demoUserFor("pop").id, redirectTo: `/post/${id}` };
 }
 
-/** A small 9:16 test video made locally with ffmpeg (free; no AI). */
 function makeDemoVideo(out: string) {
   return new Promise<void>((resolve, reject) => {
     const p = spawn(
@@ -184,7 +176,6 @@ async function posted(today: string): Promise<Result> {
     .select({ id: t.plannedPosts.id })
     .from(t.plannedPosts)
     .where(and(eq(t.plannedPosts.artistId, artistId), eq(t.plannedPosts.status, "posted"), eq(t.plannedPosts.kind, "content")));
-  // Fill up to 12 published posts from the artist's real (demo) post history, with matching publish records.
   const history = await db.select().from(t.posts).where(and(eq(t.posts.artistId, artistId), lt(t.posts.postedAt, zonedInstant(addDays(today, -9), "00:00", DEFAULT_TZ))));
   const extra = history.slice(0, Math.max(0, 12 - existing.length));
   if (extra.length) {

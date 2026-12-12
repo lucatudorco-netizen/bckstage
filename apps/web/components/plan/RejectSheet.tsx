@@ -5,7 +5,6 @@ import { Chip } from "@/components/app/Chip";
 import { Sheet } from "@/components/app/Sheet";
 import { REJECT_REASONS } from "./labels";
 
-/** Why the artist turns an idea down. The reason teaches the manager what not to suggest again. */
 export function RejectSheet({ title, onClose, onConfirm }: { title: string | null; onClose: () => void; onConfirm: (reason: string) => void }) {
   return (
     <Sheet open={title !== null} onClose={onClose} title="De ce nu?">

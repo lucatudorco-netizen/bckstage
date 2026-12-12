@@ -1,9 +1,5 @@
 import { cn } from "@/lib/utils";
 
-/**
- * Phone-width page container. Every screen renders inside one.
- * `tabs`: leaves room for the bottom tab bar. `bottom`: a sticky bottom action area.
- */
 export function Screen({
   children,
   className,
@@ -25,7 +21,6 @@ export function Screen({
   );
 }
 
-/** Sticky area at the bottom for the screen's primary action (thumb zone). */
 export function BottomAction({ children, tabs = false }: { children: React.ReactNode; tabs?: boolean }) {
   return (
     <div

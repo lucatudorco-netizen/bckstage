@@ -1,7 +1,3 @@
-/**
- * Content refresh (plan/16 B1): the artist's existing videos (archive) and new
- * clips cut from them. Import and generation run in the worker.
- */
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type { ArchiveItem, RefreshRequest, ReleasesResponse } from "../contracts";
 import { db } from "../db/client";
@@ -30,7 +26,6 @@ export async function listArchive(artistId: string) {
   return { items: rows.map(toArchiveItem) };
 }
 
-/** One import at a time per artist. */
 export async function startArchiveImport(artistId: string) {
   const [running] = await db
     .select({ id: jobs.id })
@@ -61,7 +56,6 @@ export async function startRefresh(artistId: string, body: RefreshRequest) {
   };
 }
 
-/** GET /api/releases: lets Tools pick a release for a cover without digging in dataRefs. */
 export async function listReleases(artistId: string): Promise<ReleasesResponse> {
   const rows = await db.select().from(releases).where(eq(releases.artistId, artistId)).orderBy(desc(releases.releaseDate));
   return { items: rows.map((r) => ({ id: r.id, title: r.title, type: r.type, releaseDate: r.releaseDate, status: r.status, coverMediaId: r.coverMediaId })) };

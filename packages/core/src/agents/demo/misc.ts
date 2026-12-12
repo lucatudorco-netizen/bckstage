@@ -1,6 +1,3 @@
-/**
- * Demo critic, caption, daily insight and cover agents.
- */
 import type { DataRef, MascotMessage, Recommendation } from "../../contracts";
 import { daysBetween } from "../../lib/dates";
 import { humanDate } from "../../rules/humanQuestions";
@@ -10,8 +7,6 @@ import { cleanHashtags, growthSpike, poseFor, type DailyInput } from "../shared"
 import type { AgentApi } from "../types";
 import { captionFor, hashtagsFor, kindOf } from "./copy";
 
-// ---------- Critic ----------
-
 export const critique: AgentApi["critique"] = async (_ctx, { persona, preferences, posts }) => ({
   verdicts: posts.map((post, postIndex) => ({ postIndex, ...ruleVerdict(persona, preferences, post) })),
 });
@@ -19,8 +14,6 @@ export const critique: AgentApi["critique"] = async (_ctx, { persona, preference
 export const critiqueCaption: AgentApi["critiqueCaption"] = async (_ctx, { persona, caption }) => ({
   verdicts: [{ postIndex: 0, ...captionVerdict(persona, caption) }],
 });
-
-// ---------- Caption ----------
 
 export const caption: AgentApi["caption"] = async (_ctx, { persona, post }) => {
   const pillar = matchPillar(post.format, persona);
@@ -33,9 +26,6 @@ export const caption: AgentApi["caption"] = async (_ctx, { persona, post }) => {
   return { caption: text, hashtags: cleanHashtags(tags, 4) };
 };
 
-// ---------- Daily insight ----------
-
-/** Refs + numbers the demo may quote: everything comes from the input. */
 function facts(input: DailyInput) {
   const aid = input.stats.artist.id;
   const index = refIndexFor({ stats: input.stats, persona: input.persona, trends: input.trends, refs: input.refs });
@@ -47,7 +37,6 @@ function facts(input: DailyInput) {
   return { index, topFormat, formatRef, spike, spikeRef, formatOf, aid };
 }
 
-/** „title”, unless the title already carries its own quotes. */
 const q = (title: string) => (/[„“"«]/.test(title) ? title : `„${title}”`);
 const pct = (v: number) => `${v >= 0 ? "+" : ""}${(v * 100).toFixed(0)}%`;
 const nonEmpty = (refs: (DataRef | null | undefined)[]) => refs.filter((r): r is DataRef => !!r).filter((r, i, all) => all.findIndex((x) => x.id === r.id) === i);
@@ -92,7 +81,6 @@ export const dailyInsights: AgentApi["dailyInsights"] = async (_ctx, input) => {
   const recommendations: Recommendation[] = [];
   const push = (r: Omit<Recommendation, "dataRefs">, refs: (DataRef | null | undefined)[]) => {
     const dataRefs = nonEmpty(refs);
-    // A recommendation without data behind it isn't one (contract: dataRefs.min(1)).
     if (dataRefs.length > 0 && recommendations.length < 3) recommendations.push({ ...r, dataRefs });
   };
 
@@ -154,15 +142,10 @@ export const dailyInsights: AgentApi["dailyInsights"] = async (_ctx, input) => {
     );
   }
 
-  // Only attach refs when the text quotes a number (contract: optional mascot dataRefs).
   const mascot: MascotMessage & { dataRefs?: DataRef[] } = { text, pose, deepLink };
   if (/\d/.test(text) && mascotRefs.length) mascot.dataRefs = mascotRefs;
   return { mascotMessage: mascot, recommendations };
 };
-
-// ---------- Covers ----------
-
-/** Demo never reads numbers from an image: inventing them would break rule #2. */
 
 export const coverPrompts: AgentApi["coverPrompts"] = async (_ctx, { persona, release, mood }) => {
   const moodText = mood.length ? mood.join(", ") : (persona?.voice.tone.toLowerCase() ?? "honest");

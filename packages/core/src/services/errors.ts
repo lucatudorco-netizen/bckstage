@@ -1,7 +1,3 @@
-/**
- * Thrown by services; apps/api turns it into `{ error: { code, message } }`
- * with the HTTP status. `message` is shown to the user as-is.
- */
 export class ServiceError extends Error {
   constructor(
     readonly status: 400 | 401 | 403 | 404 | 409 | 422 | 500,
@@ -12,7 +8,6 @@ export class ServiceError extends Error {
   }
 }
 
-/** Romanian phrase for the nouns services pass to notFound (shown to the user). */
 const NOT_FOUND_RO: Record<string, string> = {
   artist: "N-am găsit artistul.",
   file: "N-am găsit fișierul.",
@@ -25,10 +20,6 @@ const NOT_FOUND_RO: Record<string, string> = {
   show: "N-am găsit concertul.",
 };
 
-/**
- * 404 with a readable message. Pass a noun ("artist" → "N-am găsit artistul.")
- * or a full sentence, which is used as-is ("Linkul ăsta nu există.").
- */
 export const notFound = (what: string) => {
   const t = what.trim();
   const known = NOT_FOUND_RO[t.toLowerCase()];

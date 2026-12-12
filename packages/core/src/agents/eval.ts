@@ -1,20 +1,3 @@
-/**
- * Agent eval on the 3 demo artists (trap, pop, folk): runs the whole pipeline
- * (persona → brief → ideas → plan → needs_input → critic rounds → caption →
- * daily) and checks:
- *   (a) no banned format / neverDoes / rejected preference survives the critic
- *   (b) every approved post has non-empty dataRefs, all pointing to real ids
- *   (c) every caption matches persona.voice.captionLength
- * plus: outputs parse against the contracts, the trap dance challenge is
- * rejected, the planner asked its question, recommendations cite refs.
- *
- *   pnpm --filter @bckstage/core exec tsx src/agents/eval.ts          # demo, free
- *   pnpm --filter @bckstage/core exec tsx src/agents/eval.ts --live   # Claude: costs money, ask first
- *
- * Without --live it forces demo mode (BCKSTAGE_FORCE_DEMO=1) whatever .env says.
- */
-// isLive() and the demo delay read the env at call time, so setting them here
-// (after the hoisted imports) still applies to every agent call below.
 const LIVE = process.argv.includes("--live");
 if (!LIVE) process.env.BCKSTAGE_FORCE_DEMO = "1";
 process.env.BCKSTAGE_AGENT_DELAY_MS ??= "0";
@@ -70,12 +53,10 @@ async function evalArtist(key: DemoArtistKey, today: string): Promise<Row> {
   const costBefore = costMeter.costUsd;
   let contractsOk = true;
 
-  // Onboarding
   const draft = await agents.draftPersona(ctx, { stats });
   const persona = await agents.finalizePersona(ctx, { draft, answers: fx.answers(fctx), stats });
   contractsOk &&= check(PersonaSheet, persona, "persona", notes);
 
-  // Timeline
   const timeline = timelineFromFixture(fx, fctx);
   const calendar = calendarFromFixture(fx, fctx);
   const preferences = preferencesFromFixture(fx);
@@ -92,7 +73,6 @@ async function evalArtist(key: DemoArtistKey, today: string): Promise<Row> {
   const planned = question ? await agents.plan(ctx, { persona, brief, ideas, calendar, answers, noMoreQuestions: true }) : first;
   if (question && planned.questions.length) notes.push("planner asked again after noMoreQuestions");
 
-  // Critic rounds: rejected posts go back to the planner with the reason, at most 2 times.
   let pending: PlannedPostDraft[] = planned.posts;
   const approved: PlannedPostDraft[] = [];
   const rejectedLog: { post: PlannedPostDraft; reason: string; round: number }[] = [];
@@ -113,7 +93,6 @@ async function evalArtist(key: DemoArtistKey, today: string): Promise<Row> {
   }
   approved.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 
-  // (a) nothing banned survives
   const banned = approved.filter((p) => {
     const text = postText(p);
     return (
@@ -122,10 +101,8 @@ async function evalArtist(key: DemoArtistKey, today: string): Promise<Row> {
       preferences.some((pr) => pr.kind === "rejected_format" && itemMatches(pr.value, text))
     );
   });
-  // (b) refs are non-empty and real
   const index = refIndexFor({ stats, persona, ideas, trends, answers, calendar });
   const badRefs = approved.filter((p) => p.dataRefs.length === 0 || p.dataRefs.some((r) => !index.has(r.id)));
-  // (c) caption length
   const badCaptions = approved.filter((p) => !captionLengthOk(p.caption, persona.voice.captionLength).ok);
   for (const p of badCaptions) notes.push(`caption "${p.caption}" doesn't fit ${persona.voice.captionLength}`);
   for (const p of badRefs) notes.push(`"${p.title}" has missing/unknown refs`);
@@ -133,7 +110,6 @@ async function evalArtist(key: DemoArtistKey, today: string): Promise<Row> {
   const takenDays = new Set(calendar.taken.map((t) => t.date));
   for (const p of approved) if (takenDays.has(p.date)) notes.push(`"${p.title}" double-books ${p.date}`);
 
-  // Caption mode + its critic, daily insight, covers
   let extraOk = true;
   const sample = approved[0];
   if (sample) {
@@ -156,7 +132,6 @@ async function evalArtist(key: DemoArtistKey, today: string): Promise<Row> {
   const covers = await agents.coverPrompts(ctx, { persona, release: { title: fx.release.title }, mood: fx.answers(fctx).threeWords });
   if (covers.prompts.length !== 4) (extraOk = false), notes.push(`cover prompts: ${covers.prompts.length}, expected 4`);
 
-  // Expectations from the plan (plan/03): the trap dance challenge is rejected.
   const danceRejected = rejectedLog.some((r) => /danc/i.test(postText(r.post)));
   if (key === "trap" && !LIVE && !danceRejected) notes.push("trap: the dance challenge was not rejected");
   if (!LIVE && !question) notes.push("planner didn't ask its question");

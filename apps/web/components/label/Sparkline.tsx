@@ -3,10 +3,6 @@ import { cn } from "@/lib/utils";
 
 type Point = { date: string; value: number };
 
-/**
- * Monochrome sparkline. The last `highlight` points (the recent window the
- * radar compares) are drawn in white, the history before them in grey.
- */
 export function Sparkline({
   points,
   label,

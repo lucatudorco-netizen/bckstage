@@ -8,7 +8,6 @@ import { api } from "@/lib/api-client";
 import { PLATFORM_LABEL } from "@/lib/format";
 import { keys, useSaveAccounts } from "@/lib/queries";
 
-/** Where the connect page sends the artist after the provider redirect (it lands on /onboarding/connect). */
 export const CONNECT_RETURN_KEY = "bk:connect-return";
 
 const PUBLISHABLE: Platform[] = ["tiktok", "instagram", "youtube", "facebook"];
@@ -16,7 +15,6 @@ const SPOTIFY_ARTIST = /(open\.spotify\.com\/(intl-[a-z-]+\/)?artist\/[A-Za-z0-9
 const cleanHandle = (h: string) => h.trim().replace(/^@+/, "").replace(/\s+/g, "");
 export const SAVED_TOAST = "Salvat. Îți actualizăm cifrele.";
 
-/** One account, edited in place from Profile: connect through the provider, or give a handle / Spotify link. Never re-runs onboarding. */
 export function AccountSheet({ platform, account, onClose }: { platform: Platform | null; account: SocialAccount | null; onClose: () => void }) {
   return (
     <Sheet open={platform !== null} onClose={onClose} title={platform ? PLATFORM_LABEL[platform] : undefined}>
@@ -48,7 +46,6 @@ function AccountForm({ platform, account, onClose }: { platform: Platform; accou
       try {
         sessionStorage.setItem(CONNECT_RETURN_KEY, "/profile");
       } catch {
-        /* private mode: the connect page still returns to Profile for onboarded artists */
       }
       window.location.assign(url);
     } catch (e) {

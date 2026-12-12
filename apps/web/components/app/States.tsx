@@ -1,12 +1,10 @@
 import { cn } from "@/lib/utils";
 import { Mascot } from "./Mascot";
 
-/** Loading placeholder block. */
 export function Skeleton({ className }: { className?: string }) {
   return <div aria-hidden="true" className={cn("animate-pulse rounded-card bg-card", className)} />;
 }
 
-/** Generic screen skeleton: title + a few blocks. */
 export function ScreenSkeleton({ blocks = 3 }: { blocks?: number }) {
   return (
     <div className="flex flex-col gap-4 pt-2" aria-busy="true" aria-label="Se încarcă">
@@ -19,7 +17,6 @@ export function ScreenSkeleton({ blocks = 3 }: { blocks?: number }) {
   );
 }
 
-/** Empty state: an invitation to act, with the mascot. */
 export function EmptyState({ title, body, action, pose = "idle", className }: { title: string; body?: string; action?: React.ReactNode; pose?: "idle" | "playing" | "off"; className?: string }) {
   return (
     <div className={cn("flex flex-col items-center gap-4 px-6 py-10 text-center", className)}>
@@ -33,7 +30,6 @@ export function EmptyState({ title, body, action, pose = "idle", className }: { 
   );
 }
 
-/** Error state: says what happened and what to do. Never apologises. */
 export function ErrorState({ message, onRetry, className }: { message: string; onRetry?: () => void; className?: string }) {
   return (
     <div role="alert" className={cn("flex flex-col items-center gap-3 rounded-card bg-card px-6 py-8 text-center", className)}>

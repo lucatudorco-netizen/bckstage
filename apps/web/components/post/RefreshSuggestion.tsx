@@ -6,10 +6,6 @@ import { Button, useToast } from "@/components/app";
 import { api } from "@/lib/api-client";
 import { useAttachMedia, useMedia } from "@/lib/queries";
 
-/**
- * "No time to film?": a Content refresh clip proposed for this post. Quiet on purpose:
- * the artist's own footage stays the main path (the bottom button), this is the fallback.
- */
 export function RefreshSuggestion({ post }: { post: PlannedPost }) {
   const mediaId = post.suggestedRefreshMediaId;
   const toast = useToast();

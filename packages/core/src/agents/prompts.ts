@@ -1,8 +1,3 @@
-/**
- * System prompts of the live agents (plan/03-agenti-ai.md). One shared
- * preamble (who we are, evidence and format rules) plus one block per role.
- * Kept as constants so the system block is byte-identical across calls (cache).
- */
 import { BANNED_FORMATS } from "./policy";
 
 const BANNED_LIST = BANNED_FORMATS.map((b) => `- ${b.key.replace(/_/g, " ")} (${b.label})`).join("\n");

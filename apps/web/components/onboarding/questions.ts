@@ -1,9 +1,5 @@
 import type { OnboardingAnswers } from "@bckstage/core/contracts";
 
-/**
- * The onboarding questions (plan/01-flow.md, Flow 1). Order is the order on screen.
- * `value` is what the API stores and the server rules match (English); `label` is what the artist reads.
- */
 export const goalOptions = [
   { value: "Grow a new release", label: "Să crească o lansare", hint: "Un single sau un album" },
   { value: "Grow my audience", label: "Mai mulți fani", hint: "Urmăritori și ascultători" },
@@ -11,7 +7,6 @@ export const goalOptions = [
   { value: "Get noticed by labels", label: "Să mă observe casele de discuri", hint: "Creștere constantă, reală" },
 ] as const;
 
-/** `years` is the lower bound of the range, which is what the contract's integer stores. */
 export const yearsOptions = [
   { label: "Sub un an", years: 0 },
   { label: "1–2 ani", years: 1 },
@@ -61,7 +56,6 @@ export const emptyDraft: Draft = {
   neverOther: "",
 };
 
-/** Can the artist move past question `i`? The last one is optional: "none of these" is an answer. */
 export function isAnswered(d: Draft, i: number): boolean {
   switch (i) {
     case 0:
@@ -77,7 +71,6 @@ export function isAnswered(d: Draft, i: number): boolean {
   }
 }
 
-/** Map the draft to the OnboardingAnswers contract. */
 export function toAnswers(d: Draft): OnboardingAnswers {
   const never = [...d.never, d.otherOn ? d.neverOther.trim() : ""].filter(Boolean);
   return {

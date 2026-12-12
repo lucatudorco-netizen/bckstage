@@ -9,7 +9,6 @@ import { ProfileSkeleton } from "@/components/profile/ProfileSkeleton";
 import { RiderCard } from "@/components/profile/RiderCard";
 import { useMe, useProfile } from "@/lib/queries";
 
-/** Profile: the rider, accounts, what's missing, what I've learned, notifications and app settings. */
 export default function ProfilePage() {
   const profile = useProfile();
   const me = useMe();

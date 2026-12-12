@@ -7,15 +7,8 @@ import { shortDate } from "@/lib/format";
 import { keys } from "@/lib/queries";
 import { addDays, todayIso } from "./dates";
 
-/**
- * Slightly longer than the toast (5 s), so Undo can never race the request.
- * The API can't move a post back to a past day (a missed post stays missed
- * only on its own date), so the move is held here and sent once the undo
- * window has passed, or right away when the artist leaves the screen.
- */
 const UNDO_MS = 5200;
 
-/** Optimistic "Move to tomorrow" with a real undo. `moved` maps plannedPostId → its new date. */
 export function useMoveToTomorrow() {
   const qc = useQueryClient();
   const toast = useToast();
@@ -69,7 +62,6 @@ export function useMoveToTomorrow() {
     [forget, send, toast],
   );
 
-  // Leaving the screen (or closing the app) sends what's still waiting, so no move is lost.
   useEffect(() => {
     const pending = queue.current;
     const flush = () => {

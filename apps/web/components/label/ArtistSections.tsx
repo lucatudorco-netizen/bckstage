@@ -6,7 +6,6 @@ import { consistencyRatio, goalDeadline, goalPercent, isLowConsistency, sharedSo
 import { cn } from "@/lib/utils";
 import { count } from "./ui";
 
-/** Section heading used down the artist detail. */
 export function SectionTitle({ id, children, trailing }: { id: string; children: React.ReactNode; trailing?: React.ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-3 px-1">
@@ -17,8 +16,6 @@ export function SectionTitle({ id, children, trailing }: { id: string; children:
     </div>
   );
 }
-
-// ---------- Stats
 
 export function StatsGrid({ stats }: { stats: Stat[] }) {
   const shared = sharedSource(stats.map((s) => s.metric));
@@ -36,8 +33,6 @@ export function StatsGrid({ stats }: { stats: Stat[] }) {
     </section>
   );
 }
-
-// ---------- Goals
 
 export function GoalsSection({ goals }: { goals: Goal[] }) {
   return (
@@ -96,8 +91,6 @@ function GoalState({ status }: { status: Goal["status"] }) {
     );
   return <span className="text-footnote text-muted">În curs</span>;
 }
-
-// ---------- Consistency
 
 const STRIP_DAYS = 30;
 type DayState = "posted" | "missed" | "planned" | "none";
@@ -201,8 +194,6 @@ function StripDot({ state }: { state: DayState }) {
   return <span aria-hidden="true" className="size-1 rounded-full bg-line" />;
 }
 
-// ---------- Upcoming posts
-
 const STATUS_LABEL: Partial<Record<PlannedPostStatus, string>> = {
   pending_artist: "Așteaptă artistul",
   approved: "Aprobat",
@@ -248,8 +239,6 @@ export function UpcomingSection({ calendar }: { calendar: CalendarItem[] }) {
     </section>
   );
 }
-
-// ---------- Recent posts
 
 const RECENT_LIMIT = 5;
 

@@ -1,8 +1,3 @@
-/**
- * Steps of every job, shown to the artist as-is while the UI polls
- * GET /api/jobs/:id. The simulated handlers (chunk 5) and the real ones
- * (Track B) go through exactly these keys, in this order.
- */
 import type { JobStep, JobType, PublishPlatform } from "../contracts";
 import { platformName } from "../services/metrics";
 

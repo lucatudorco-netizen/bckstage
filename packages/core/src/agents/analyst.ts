@@ -1,6 +1,3 @@
-/**
- * Agent 1, the analyst (live, Claude): persona draft and idea pool.
- */
 import { IdeaPool, PersonaDraft } from "../contracts";
 import { runAgent } from "./client";
 import { personaDossier, preferencesDossier, statsDossier, trendsDossier } from "./dossier";
@@ -45,11 +42,6 @@ export const ideaPool: AgentApi["ideaPool"] = async (ctx, { persona, brief, stat
   return guardIdeas(pool, { persona, stats, trends, preferences });
 };
 
-/**
- * Code guardrails on an idea pool: refs must exist; ideas without evidence,
- * in a banned format, outside the pillars (trends) or against neverDoes /
- * preferences move to `excluded` with the reason.
- */
 export function guardIdeas(pool: IdeaPool, input: Pick<Parameters<AgentApi["ideaPool"]>[1], "persona" | "stats" | "trends" | "preferences">): IdeaPool {
   const index = refIndexFor({ stats: input.stats, persona: input.persona, trends: input.trends });
   const ideas: IdeaPool["ideas"] = [];
@@ -74,6 +66,5 @@ export function guardIdeas(pool: IdeaPool, input: Pick<Parameters<AgentApi["idea
     if (reason) excluded.push({ title: idea.title, reason });
     else ideas.push({ ...idea, evidence });
   }
-  // Keep the pool small: fewer ideas = a faster, cheaper planner prompt.
   return { ideas: ideas.slice(0, 12), excluded: excluded.slice(0, 8) };
 }

@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
 
-// PWA manifest (D7). Icons: the speaker mascot, white on black (plan/07 §5).
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Backstage",

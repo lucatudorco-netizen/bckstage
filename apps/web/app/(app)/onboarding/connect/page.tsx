@@ -17,7 +17,6 @@ type SheetTarget = PublishPlatform | "spotify" | null;
 const SPOTIFY_ARTIST = /(open\.spotify\.com\/(intl-[a-z-]+\/)?artist\/[A-Za-z0-9]+)|(spotify:artist:[A-Za-z0-9]+)/;
 const cleanHandle = (h: string) => h.trim().replace(/^@+/, "").replace(/\s+/g, "");
 
-/** `/onboarding/connect` (step 1 of 3): connect accounts or add public handles, then start the analysis. */
 function Connect() {
   const router = useRouter();
   const params = useSearchParams();
@@ -35,15 +34,12 @@ function Connect() {
   const connectedParam = params.get("connected");
   const onboarded = me.data?.onboarded === true;
 
-  // Onboarding is done and this isn't a provider return: nothing to do here (no loop back into setup).
   useEffect(() => {
     if (onboarded && !connectedParam) router.replace("/home");
   }, [onboarded, connectedParam, router]);
   const accountFor = (p: string): SocialAccount | undefined => accounts.find((a) => a.platform === p);
 
-  // Ask the provider what it connected. If it doesn't list the platform yet, keep it as pending.
   useProviderReturn(connectedParam, Boolean((profile.data || profile.isError) && (me.data || me.isError)), accountFor, async (platform, handle) => {
-    // Opened from Profile (or by an artist who's already set up): go back there, not into onboarding.
     const returnTo = takeReturn() ?? (onboarded ? "/profile" : null);
     try {
       const synced = await sync.mutateAsync();
@@ -189,7 +185,6 @@ function Connect() {
   );
 }
 
-/** The page to go back to after a provider redirect started outside onboarding (read once). */
 function takeReturn(): string | null {
   try {
     const v = sessionStorage.getItem(CONNECT_RETURN_KEY);
@@ -200,15 +195,10 @@ function takeReturn(): string | null {
   }
 }
 
-/** 4xx (no artist profile, signed out) won't fix itself on retry. */
 const isClientError = (e: Error) => e instanceof ApiError && e.status >= 400 && e.status < 500;
 
 const labelOf = (p: string) => socialPlatforms.find((s) => s.id === p)?.label ?? "Spotify";
 
-/**
- * Coming back from the connect provider (`?connected=tiktok`): save that account once,
- * keeping the handle we already know so it isn't wiped.
- */
 function useProviderReturn(
   connected: string | null,
   ready: boolean,

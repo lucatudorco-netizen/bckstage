@@ -1,14 +1,3 @@
-/**
- * persona.build (onboarding → Analyzing screen):
- * connect → read (ingest) → stats → persona (Agent 1 draft + Agent 2 final) → check.
- * input.mode = "finalize" re-runs only Agent 2 after the artist answers the questions.
- * input.mode = "clone" (instant onboarding): copies a real artist with the same handles
- *   read in the last 24 h (pipelines/onboardingCache.ts); steps tick with short pauses.
- * input.mode = "refresh": the artist already has a rider (accounts changed from Profile):
- *   read + stats only, the rider is kept. Never touches onboarding state.
- * When a full/clone/refresh run is done, the first daily tip and the archive import
- * are queued in the background (they never hold up this job's "done").
- */
 import { eq } from "drizzle-orm";
 import { agents } from "../agents";
 import { mergeNeverDo } from "../agents/shared";
@@ -44,7 +33,6 @@ export async function personaBuild(job: JobRun) {
   }
 
   if (mode === "clone" && fromArtistId) {
-    // Re-check the donor (it could have been deleted since the request).
     const donor = (await findCacheDonor(artistId)) === fromArtistId ? fromArtistId : null;
     if (donor) {
       await job.step("connect", () => pause(900));
@@ -61,7 +49,6 @@ export async function personaBuild(job: JobRun) {
       await job.setLabel("persona", stats?.posts.length ? `Scriu profilul tău din ${stats.posts.length} postări` : "Scriu profilul tău de artist");
       const cloned = await job.step("persona", async () => {
         let p = await cloneLatestPersona(donor, artistId, copied!.idMap);
-        // Answers saved while this ran: their "never do" items apply right away.
         const fresh = await requireArtistRow(artistId);
         if (p && fresh.onboardingAnswers?.neverDo) {
           const sheet = mergeNeverDo(p.sheet, fresh.onboardingAnswers.neverDo);
@@ -78,12 +65,10 @@ export async function personaBuild(job: JobRun) {
         return;
       }
     }
-    // No donor any more: fall through to a normal full analysis.
   }
 
   if (mode === "refresh") {
     const current = await latestPersonaRow(artistId);
-    // A rider written from zero posts (the artist skipped accounts) is rebuilt once data arrives.
     if (current && current.sheet.contentPillars.length > 0) {
       await job.step("connect", async () => undefined);
       const ingest = await job.step("read", () => ingestArtist(artistId, { limit: 30 }));
@@ -113,12 +98,10 @@ export async function personaBuild(job: JobRun) {
 
   const sheet = await job.step("persona", async () => {
     const draft = await agents.draftPersona(ctx, { stats });
-    // Answers may arrive while the analysis runs: read the latest ones right before finalizing.
     const fresh = await requireArtistRow(artistId);
     return agents.finalizePersona(ctx, { draft, answers: fresh.onboardingAnswers ?? null, stats });
   });
 
-  // check: every dataRef must point at something we actually have.
   const final = await job.step("check", async () => {
     const postIds = new Set(stats.posts.map((p) => p.id));
     const s = sheet!;
@@ -135,11 +118,6 @@ export async function personaBuild(job: JobRun) {
   await afterAnalysis(artistId);
 }
 
-/**
- * Background follow-ups once the rider exists (never fail the analysis):
- * - the first daily tip (insights only, no re-scrape), so Home isn't "still reading" until 06:00;
- * - the archive import for real artists, so Content refresh and the editor have their videos.
- */
 async function afterAnalysis(artistId: string) {
   try {
     const artist = await requireArtistRow(artistId);
@@ -150,7 +128,6 @@ async function afterAnalysis(artistId: string) {
   }
 }
 
-/** Picks the persona.build mode for POST /api/onboarding/analyze (see services/profile.ts). */
 export async function analysisMode(artistId: string, hasPersona: boolean): Promise<{ mode: "full" | "clone" | "refresh"; fromArtistId?: string }> {
   if (hasPersona) return { mode: "refresh" };
   const donor = await findCacheDonor(artistId);

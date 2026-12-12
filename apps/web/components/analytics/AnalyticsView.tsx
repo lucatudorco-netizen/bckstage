@@ -10,7 +10,6 @@ import { TopSongs } from "./TopSongs";
 import { BreakoutsList, TrendsList } from "./TrendLists";
 import { WhatWorkedList } from "./WhatWorkedList";
 
-/** The Analytics screen once data has loaded. Every section stays, and says what's missing when empty. */
 export function AnalyticsView({ data }: { data: Analytics }) {
   if (isEmpty(data)) {
     return (
@@ -35,14 +34,6 @@ export function AnalyticsView({ data }: { data: Analytics }) {
         <p className="text-footnote text-dim">{updatedLine(data)}</p>
       </div>
 
-      <Section title="Cele mai ascultate piese">
-        {data.topSongs?.length ? (
-          <TopSongs songs={data.topSongs} />
-        ) : (
-          <SectionEmpty>Nu avem încă stream-uri pe piese de la Spotify sau YouTube.</SectionEmpty>
-        )}
-      </Section>
-
       <Section title="Creștere">
         {data.growth.length > 0 ? (
           <GrowthCard series={data.growth} preferredKey={goalKey} />
@@ -52,6 +43,25 @@ export function AnalyticsView({ data }: { data: Analytics }) {
           </SectionEmpty>
         )}
       </Section>
+
+
+      <Section title="Ce a mers" caption="Postările care au strâns mai multe vizualizări ca de obicei">
+        {data.whatWorked.length > 0 ? (
+          <WhatWorkedList items={data.whatWorked} />
+        ) : (
+          <SectionEmpty>Nu avem încă vizualizările postărilor tale.</SectionEmpty>
+        )}
+      </Section>
+
+
+      <Section title="Cele mai ascultate piese">
+        {data.topSongs?.length ? (
+          <TopSongs songs={data.topSongs} />
+        ) : (
+          <SectionEmpty>Nu avem încă stream-uri pe piese de la Spotify sau YouTube.</SectionEmpty>
+        )}
+      </Section>
+
 
       <Section title="Obiectiv">
         {data.goalProgress ? (
@@ -63,13 +73,6 @@ export function AnalyticsView({ data }: { data: Analytics }) {
         )}
       </Section>
 
-      <Section title="Ce a mers" caption="Față de vizualizările tale obișnuite">
-        {data.whatWorked.length > 0 ? (
-          <WhatWorkedList items={data.whatWorked} />
-        ) : (
-          <SectionEmpty>Nu avem încă vizualizările postărilor tale.</SectionEmpty>
-        )}
-      </Section>
 
       <Section title="Regularitate">
         {data.consistency.planned > 0 ? (
@@ -81,13 +84,6 @@ export function AnalyticsView({ data }: { data: Analytics }) {
         )}
       </Section>
 
-      <Section title="Cine urcă în genul tău">
-        {data.breakouts.length > 0 ? (
-          <BreakoutsList items={data.breakouts} />
-        ) : (
-          <SectionEmpty>Azi nu urcă nimeni în genul tău.</SectionEmpty>
-        )}
-      </Section>
 
       <Section title="Trenduri pentru tine">
         {data.trends.length > 0 ? (
@@ -96,6 +92,16 @@ export function AnalyticsView({ data }: { data: Analytics }) {
           <SectionEmpty>Azi niciun trend nu se potrivește cu ce postezi deja.</SectionEmpty>
         )}
       </Section>
+
+
+      <Section title="Cine urcă în genul tău">
+        {data.breakouts.length > 0 ? (
+          <BreakoutsList items={data.breakouts} />
+        ) : (
+          <SectionEmpty>Azi nu urcă nimeni în genul tău.</SectionEmpty>
+        )}
+      </Section>
+
 
       <Section title="Recomandări">
         {data.recommendations.length > 0 ? (
@@ -125,7 +131,6 @@ function isEmpty(d: Analytics) {
   );
 }
 
-/** "Actualizat azi la 06:00. Date simulate." / "Actualizat 3 dec. Din TikTok, Spotify." */
 function updatedLine(d: Analytics) {
   const at = new Date(d.updatedAt);
   const sameDay = at.toDateString() === new Date().toDateString();

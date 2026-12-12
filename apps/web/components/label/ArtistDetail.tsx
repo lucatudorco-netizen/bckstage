@@ -7,7 +7,6 @@ import { loadErrorMessage } from "./ui";
 import { ApiError } from "@/lib/api-client";
 import { useLabelArtist } from "@/lib/queries";
 
-/** Read-only view of one roster artist: numbers, goals, posting, plan, results. */
 export function ArtistDetail() {
   const { id } = useParams<{ id: string }>();
   const detail = useLabelArtist(id);

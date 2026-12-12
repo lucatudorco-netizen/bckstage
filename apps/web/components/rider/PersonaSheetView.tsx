@@ -15,10 +15,6 @@ const CAPTION: Record<PersonaSheet["voice"]["captionLength"], string> = { "1-3 w
 const EMOJI: Record<PersonaSheet["voice"]["emoji"], string> = { none: "Deloc", rare: "Rar", frequent: "Des" };
 const platformName = (p: string) => PLATFORM_LABEL[p.toLowerCase()] ?? p;
 
-/**
- * The artist's rider (PersonaSheet) as one scrollable sheet. Used by /onboarding/profile and /profile.
- * `editable` turns on add/remove for "Never does". `reveal` plays the staggered entrance once.
- */
 export function PersonaSheetView({ profile, persona, editable = true, reveal = false }: { profile: Profile; persona: PersonaSheet; editable?: boolean; reveal?: boolean }) {
   const gaps = profile.dataGaps.length ? profile.dataGaps : persona.dataGaps;
   const sourceLine = profile.artist.isDemo ? copy.sourceDemo : copy.sourceReal(profile.personaVersion);
@@ -226,7 +222,6 @@ function GapsSection({ gaps, reveal, order }: { gaps: DataGap[]; reveal: boolean
   );
 }
 
-/** "tiktok posts" → "TikTok posts". The section is titled "Missing data", so the item reads on its own. */
 function gapTitle(what: string) {
   const named = namePlatforms(what);
   return named.charAt(0).toUpperCase() + named.slice(1);

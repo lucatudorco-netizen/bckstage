@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** iOS inset grouped list. */
 export function ListGroup({ children, className, header, footer }: { children: React.ReactNode; className?: string; header?: string; footer?: string }) {
   return (
     <div className={cn("flex flex-col gap-2", className)}>

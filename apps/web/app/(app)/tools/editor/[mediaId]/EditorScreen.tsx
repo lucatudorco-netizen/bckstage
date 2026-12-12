@@ -23,7 +23,6 @@ const MODES: { value: Mode; label: string }[] = [
   { value: "text", label: "Text" },
 ];
 
-/** Loads the media, then hands it to the editor. `?return=` and `?post=` come from the post screen. */
 export function EditorScreen() {
   const { mediaId } = useParams<{ mediaId: string }>();
   const params = useSearchParams();
@@ -70,7 +69,6 @@ function Editor({ item, back }: { item: Media; back: string }) {
   const router = useRouter();
   const params = useSearchParams();
   const returnTo = safeReturn(params.get("return"));
-  // Coming from a post: the export replaces that post's video. `?post=` wins; `?return=/post/<id>` is the fallback.
   const plannedPostId = params.get("post") ?? returnTo?.match(/^\/post\/([^/?#]+)/)?.[1] ?? undefined;
   const jobId = params.get("job");
 
@@ -95,7 +93,6 @@ function Editor({ item, back }: { item: Media; back: string }) {
   const qc = useQueryClient();
   useEffect(() => {
     if (status !== "done") return;
-    // The post and the library changed on the server; don't show cached copies.
     void qc.invalidateQueries({ queryKey: ["media"] });
     if (plannedPostId) void Promise.all([qc.invalidateQueries({ queryKey: keys.plannedPost(plannedPostId) }), qc.invalidateQueries({ queryKey: keys.home })]);
     if (returnTo) router.push(returnTo);

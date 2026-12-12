@@ -1,7 +1,3 @@
-/**
- * Agent inputs built from the demo fixtures only (no DB, no network), for
- * the eval / demo-check scripts. Mirrors what the worker pipelines pass.
- */
 import { buildContext, demoTrends, metricSeries, plannedPostId, type ArtistFixture, type FixtureContext } from "../../fixtures";
 import { addDays, DEFAULT_TZ, zonedInstant } from "../../lib/dates";
 import { demoId } from "../../lib/demo-id";
@@ -17,7 +13,6 @@ function localSlot(at: Date): { day: string; hour: string } {
   return { day: get("weekday"), hour: `${get("hour")}:${get("minute")}` };
 }
 
-/** Best weekday+hour per platform: the slot with the highest median views (2+ posts when possible). */
 export function bestSlotsOf(posts: ArtistStats["posts"]): ArtistStats["bestSlots"] {
   const groups = new Map<string, { platform: string; day: string; hour: string; views: number[]; ids: string[] }>();
   for (const p of posts) {
@@ -60,7 +55,6 @@ export function statsFromFixture(fx: ArtistFixture, ctx: FixtureContext): Artist
     const series = metricSeries(fx, s, ctx.today);
     const last = series[series.length - 1];
     const weekAgo = series.find((x) => x.day === addDays(ctx.today, -7));
-    // Week-over-week change computed from the series itself, never hardcoded.
     const delta7d = last && weekAgo && weekAgo.value > 0 ? (last.value - weekAgo.value) / weekAgo.value : null;
     return { platform: s.platform, metric: s.metric, subject: s.subject ?? null, value: last?.value ?? s.today, delta7d, source: "demo", capturedAt };
   });
@@ -76,7 +70,6 @@ export function statsFromFixture(fx: ArtistFixture, ctx: FixtureContext): Artist
   };
 }
 
-/** One plan request per demo artist, like the timeline wizard would send. */
 export function timelineFromFixture(fx: ArtistFixture, ctx: FixtureContext): TimelineInput {
   const today = ctx.today;
   if (fx.release.offset > 0) {
@@ -107,7 +100,6 @@ export function calendarFromFixture(fx: ArtistFixture, ctx: FixtureContext): Cal
       .map((d) => ({ date: d.date, kind: "deadline" as const, title: d.title, ref: releaseRef })),
     ...fx.keyMoments(ctx).map((m) => ({ date: addDays(ctx.today, m.offset), kind: "key_moment" as const, title: m.title })),
   ];
-  // Already-planned content posts after today block their days (today's post stays: the plan starts today).
   const taken = fx
     .planned(ctx)
     .filter((p) => p.offset > 0)
@@ -120,7 +112,6 @@ export const trendsFromFixtures = (): TrendInput[] =>
 
 export const preferencesFromFixture = (fx: ArtistFixture): PreferenceInput[] => fx.preferences.map((p) => ({ ...p }));
 
-/** Inputs of dailyInsights for today, from the fixture's planned posts (content posts only). */
 export function dailyFromFixture(fx: ArtistFixture, ctx: FixtureContext) {
   const planned = fx.planned(ctx);
   const today = planned.find((p) => p.offset === 0);

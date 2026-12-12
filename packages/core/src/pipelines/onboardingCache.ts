@@ -1,12 +1,3 @@
-/**
- * Instant onboarding (jury-proof): when another real (non-demo) artist with the
- * same handle set was read in the last 24 h, persona.build copies that data
- * instead of scraping and running two long agent calls again.
- *
- * Posts, metric snapshots and Spotify tracks keep their ORIGINAL source and
- * captured_at: it is the same public data, read today, so every number stays
- * honest. The persona is the same artist's rider.
- */
 import { and, desc, eq, gte, max, ne } from "drizzle-orm";
 import { db } from "../db/client";
 import { artists, metricSnapshots, personas, posts, spotifyTracks } from "../db/schema";
@@ -14,7 +5,6 @@ import { handleSetKey } from "../rules/handleKey";
 
 const CACHE_HOURS = Number(process.env.ONBOARDING_CACHE_HOURS || 24);
 
-/** The freshest real artist with the same handle set, read in the last CACHE_HOURS, with posts and a rider. */
 export async function findCacheDonor(artistId: string): Promise<string | null> {
   const [me] = await db.select().from(artists).where(eq(artists.id, artistId));
   if (!me || me.isDemo || me.demoKey) return null;
@@ -40,7 +30,6 @@ export async function findCacheDonor(artistId: string): Promise<string | null> {
   return best?.id ?? null;
 }
 
-/** Copies the donor's posts, metric snapshots, Spotify tracks and profile basics. Returns counts. */
 export async function cloneArtistData(fromId: string, toId: string) {
   const [from] = await db.select().from(artists).where(eq(artists.id, fromId));
   const [to] = await db.select().from(artists).where(eq(artists.id, toId));
@@ -53,7 +42,6 @@ export async function cloneArtistData(fromId: string, toId: string) {
       .values(postRows.map(({ id: _id, artistId: _a, ...p }) => ({ ...p, artistId: toId })))
       .onConflictDoNothing();
   }
-  // Old post id → new post id (same platform + external id), to rewrite refs in the rider.
   const newRows = await db.select({ id: posts.id, platform: posts.platform, externalId: posts.externalId }).from(posts).where(eq(posts.artistId, toId));
   const byKey = new Map(newRows.map((r) => [`${r.platform}|${r.externalId}`, r.id]));
   const idMap = new Map<string, string>([[fromId, toId]]);
@@ -77,7 +65,6 @@ export async function cloneArtistData(fromId: string, toId: string) {
       .values(trackRows.map(({ id: _id, artistId: _a, ...t }) => ({ ...t, artistId: toId })))
       .onConflictDoNothing();
   }
-  // The name stays the new account's own; fill only what the new account doesn't have yet.
   await db
     .update(artists)
     .set({
@@ -91,13 +78,11 @@ export async function cloneArtistData(fromId: string, toId: string) {
   return { posts: postRows.length, metrics: metricRows.length, tracks: trackRows.length, idMap };
 }
 
-/** The donor's latest rider, copied as the new artist's next version (post and artist ids in refs rewritten). */
 export async function cloneLatestPersona(fromId: string, toId: string, idMap: Map<string, string>) {
   const [src] = await db.select().from(personas).where(eq(personas.artistId, fromId)).orderBy(desc(personas.version)).limit(1);
   if (!src) return null;
   const [cur] = await db.select({ v: personas.version }).from(personas).where(eq(personas.artistId, toId)).orderBy(desc(personas.version)).limit(1);
   const version = (cur?.v ?? 0) + 1;
-  // UUIDs are unique strings: a plain replace rewrites every ref (post ids, "<artistId>:format:…" metric ids).
   let json = JSON.stringify({ sheet: src.sheet, dataGaps: src.dataGaps });
   for (const [a, b] of idMap) json = json.split(a).join(b);
   const { sheet, dataGaps } = JSON.parse(json) as { sheet: typeof src.sheet; dataGaps: typeof src.dataGaps };

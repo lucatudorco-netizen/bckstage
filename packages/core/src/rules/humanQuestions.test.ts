@@ -1,4 +1,3 @@
-/** Run: pnpm --filter @bckstage/core exec tsx --test src/rules/humanQuestions.test.ts */
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { humanDate, humanizeIsoDates, humanizeQuestions, humanizeText } from "./humanQuestions";

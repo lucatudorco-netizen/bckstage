@@ -10,10 +10,6 @@ import { resultMediaIds, withParams } from "@/components/tools/lib";
 import { api } from "@/lib/api-client";
 import { useJob, useMedia, useShorts } from "@/lib/queries";
 
-/**
- * Upload a music video → "Make shorts" → job → vertical clips.
- * The step lives in the URL (?media=, ?job=) so a refresh or a return visit lands in the same place.
- */
 export function ShortsScreen() {
   const router = useRouter();
   const params = useSearchParams();

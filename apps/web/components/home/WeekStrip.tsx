@@ -23,7 +23,6 @@ const MARKER_LABEL: Record<Exclude<Marker, null>, string> = {
   event: "termen sau moment important",
 };
 
-/** This week, Monday to Sunday. Each day opens in the calendar. */
 export function WeekStrip({ week }: { week: WeekDay[] }) {
   return (
     <section aria-label="Săptămâna asta" className="flex flex-col gap-2 rounded-card bg-card px-2 pt-3 pb-2">

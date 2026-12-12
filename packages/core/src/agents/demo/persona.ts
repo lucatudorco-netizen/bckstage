@@ -1,7 +1,3 @@
-/**
- * Demo persona agents. Demo artists get their golden rider from the fixtures
- * (rebuilt for today); any other artist gets a rider built from the stats.
- */
 import type { PersonaDraft, PersonaSheet } from "../../contracts";
 import { buildContext, demoArtists, type DemoArtistKey } from "../../fixtures";
 import { todayIn, weekdayRo } from "../../lib/dates";
@@ -50,7 +46,6 @@ function mainPlatform(stats: ArtistStats): string {
   return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "instagram";
 }
 
-/** A rider built only from what the stats show. Nothing invented: unknowns become data gaps. */
 export function personaFromStats(stats: ArtistStats): PersonaDraft {
   const a = stats.artist;
   const index = refIndexFor({ stats });
@@ -116,7 +111,6 @@ export const draftPersona: AgentApi["draftPersona"] = async (_ctx, { stats }) =>
   return personaFromStats(stats);
 };
 
-/** Where what the artist says differs from what the numbers show. */
 function selfVsDataFrom(stats: ArtistStats, answers: NonNullable<Parameters<AgentApi["finalizePersona"]>[1]["answers"]>): PersonaSheet["selfVsData"] {
   const out: PersonaSheet["selfVsData"] = [];
   const said = `${answers.goal} ${answers.threeWords.join(" ")}`.toLowerCase();

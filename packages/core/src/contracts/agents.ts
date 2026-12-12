@@ -1,14 +1,6 @@
 import { z } from "zod";
 import { DataRef } from "./common";
 
-/**
- * Output schemas of the three Claude agents (plan/03-agenti-ai.md).
- * They are used with `messages.parse` + `zodOutputFormat`, so keep them to plain
- * objects, arrays, enums, strings and numbers (no regex or numeric bounds).
- */
-
-// ---------- Persona ("Your rider" in the UI) ----------
-
 export const CareerStage = z.enum(["emerging", "developing", "established"]);
 export const CaptionLength = z.enum(["1-3 words", "short", "long"]);
 export const EmojiUse = z.enum(["none", "rare", "frequent"]);
@@ -59,11 +51,8 @@ export const PersonaSheet = z.object({
 });
 export type PersonaSheet = z.infer<typeof PersonaSheet>;
 
-/** Agent 1's onboarding draft: everything except what depends on the artist's answers. */
 export const PersonaDraft = PersonaSheet.omit({ selfVsData: true });
 export type PersonaDraft = z.infer<typeof PersonaDraft>;
-
-// ---------- Timeline pipeline: assistant → analyst → planner → critic ----------
 
 export const TimelineBrief = z.object({
   goal: z.string(),
@@ -110,7 +99,6 @@ export type PlannedPostDraft = z.infer<typeof PlannedPostDraft>;
 
 export const PlannerOutput = z.object({
   posts: z.array(PlannedPostDraft),
-  /** Non-empty → the pipeline pauses in `needs_input` and the UI shows a pop-up. */
   questions: z.array(z.object({ question: z.string(), options: z.array(z.string()).nullable() })),
 });
 export type PlannerOutput = z.infer<typeof PlannerOutput>;
@@ -128,26 +116,21 @@ export const CriticVerdict = z.object({
 });
 export type CriticVerdict = z.infer<typeof CriticVerdict>;
 
-/** Caption mode of the planner (after an upload). */
 export const CaptionOutput = z.object({
   caption: z.string(),
   hashtags: z.array(z.string()),
 });
 export type CaptionOutput = z.infer<typeof CaptionOutput>;
 
-// ---------- Daily recommendation and mascot (analytics.daily) ----------
-
 export const Recommendation = z.object({
   title: z.string().describe("e.g. \"Don't drop 'Neon' yet\""),
   body: z.string(),
   why: z.string(),
-  /** Every recommendation cites the artist's own data (non-negotiable 3). */
   dataRefs: z.array(DataRef).min(1),
   action: z.object({ label: z.string(), deepLink: z.string() }).nullable(),
 });
 export type Recommendation = z.infer<typeof Recommendation>;
 
-/** Poses of the mascot (the speaker, no name). plan/07-track-a.md §5. */
 export const MascotPose = z.enum(["idle", "nudge", "hype", "worried", "thinking", "sleeping", "welcome"]);
 export type MascotPose = z.infer<typeof MascotPose>;
 
@@ -155,7 +138,6 @@ export const MascotMessage = z.object({
   text: z.string().describe("Calm tour-manager voice, short, next step + why"),
   pose: MascotPose,
   deepLink: z.string().nullable(),
-  /** Set when the text quotes a number. */
   dataRefs: z.array(DataRef).optional(),
 });
 export type MascotMessage = z.infer<typeof MascotMessage>;
@@ -166,10 +148,6 @@ export const DailyInsightsOutput = z.object({
 });
 export type DailyInsightsOutput = z.infer<typeof DailyInsightsOutput>;
 
-
-// ---------- Post format classifier (batched, cheap) ----------
-
-/** Format keys we store on posts (same keys as the demo fixtures). Descriptions: rules/postFormat.ts. */
 export const PostFormatKey = z.enum([
   "music_video",
   "release_promo",

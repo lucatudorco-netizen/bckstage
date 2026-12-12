@@ -1,12 +1,5 @@
 "use client";
 
-/**
- * Web push on the client (plan/07 §5). The server sends; we register the
- * service worker, subscribe with the API's VAPID key and hand the subscription
- * to POST /api/push/subscribe. On iPhone this only works in the installed app
- * (Add to Home Screen, iOS 16.4+).
- */
-
 export type PushState = "unsupported" | "needs-install" | "default" | "denied" | "subscribed" | "unavailable";
 
 const isStandalone = () =>
@@ -45,7 +38,6 @@ function urlBase64ToUint8Array(base64: string) {
   return out;
 }
 
-/** Asks permission, subscribes and saves the subscription. Returns the resulting state. */
 export async function enablePush(): Promise<PushState> {
   const state = await getPushState();
   if (state === "needs-install" || state === "unsupported" || state === "denied") return state;

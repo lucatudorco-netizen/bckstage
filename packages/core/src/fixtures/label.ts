@@ -1,9 +1,5 @@
 import type { Platform } from "../contracts";
 
-/**
- * Demo label (P0 card): 100 seats; the 3 demo artists plus 5 "shadow"
- * artists so the roster and Breakout Radar have something to show.
- */
 export const demoLabel = {
   id: "demo-label",
   name: "Nocturn Records",
@@ -20,13 +16,10 @@ export type ShadowArtistFixture = {
   genre: string;
   city: string;
   mainPlatform: Platform;
-  /** Followers on the main platform today. */
   followers: number;
-  /** Spotify monthly listeners today. */
   listeners: number;
   shape: ShadowShape;
   postsPerWeek: number;
-  /** Days since the last post (to show "quiet" artists in the roster). */
   lastPostDaysAgo: number;
   formats: string[];
 };
@@ -39,10 +32,6 @@ export const shadowArtists: ShadowArtistFixture[] = [
   { key: "shadow-5", name: "Tudor Velea", genre: "Electronic", city: "Brașov", mainPlatform: "tiktok", followers: 4_300, listeners: 6_100, shape: "breakout", postsPerWeek: 4, lastPostDaysAgo: 2, formats: ["dj_set_clip", "studio_snippet"] },
 ];
 
-/**
- * Multiplier of today's value `daysAgo` days back, per shape. 1 = today.
- * Breakout: slow for weeks, then a sharp last week (7d slope ≫ 30d slope).
- */
 export function shapeFactor(shape: ShadowShape, daysAgo: number): number {
   switch (shape) {
     case "breakout":
@@ -56,7 +45,6 @@ export function shapeFactor(shape: ShadowShape, daysAgo: number): number {
   }
 }
 
-/** Trend snapshots (B9 later fills these from ScrapeCreators / Apify). */
 export const demoTrends: { platform: Platform; kind: "sound" | "hashtag" | "breakout_artist"; name: string; genre: string | null; growth: number; url: string | null }[] = [
   { platform: "tiktok", kind: "sound", name: "dark piano loop (original)", genre: "Trap", growth: 0.42, url: null },
   { platform: "tiktok", kind: "sound", name: "slowed 808 intro", genre: "Trap", growth: 0.18, url: null },

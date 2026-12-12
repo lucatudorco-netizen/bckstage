@@ -12,17 +12,11 @@ type Props = {
   label: string;
   hint?: string;
   onUploaded: (media: Media) => void;
-  /** Render the picker as the screen's primary bottom button instead of a card. */
   asButton?: boolean;
-  /** Save it to the Content refresh archive (a live clip) instead of the plain library. */
   archive?: boolean;
   className?: string;
 };
 
-/**
- * Picks a video from the phone and uploads it through useUpload.
- * fetch() gives no byte progress, so the bar says "uploading" without a fake percentage.
- */
 export function VideoUpload({ label, hint, onUploaded, asButton = false, archive = false, className }: Props) {
   const inputId = useId();
   const libraryUpload = useUpload();

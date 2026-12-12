@@ -15,7 +15,6 @@ import { useHome } from "@/lib/queries";
 export default function HomePage() {
   const { data, isPending, isError, error, refetch } = useHome();
   const upNext = data?.today ?? data?.next ?? null;
-  // The server's "today" (no `new Date()` in render: cacheComponents prerenders this page).
   const today = data?.week.find((d) => d.isToday)?.date;
 
   return (

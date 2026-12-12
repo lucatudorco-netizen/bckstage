@@ -6,11 +6,6 @@ import { inviteCopy as copy } from "@/components/onboarding/copy";
 import { ApiError } from "@/lib/api-client";
 import { useInviteInfo } from "@/lib/queries";
 
-/**
- * `/invite/[token]`: an artist accepts a label's invite.
- * Shows who invited them (`GET /api/invites/:id`); the token rides along to signup/login,
- * which accept it once the artist is signed in.
- */
 export default function InvitePage() {
   const { token } = useParams<{ token: string }>();
   const info = useInviteInfo(token);

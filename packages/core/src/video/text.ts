@@ -1,25 +1,13 @@
-/**
- * drawtext overlays. The artist's text never goes into the filter string: each
- * line is written to a temp file and passed with `textfile=` plus
- * `expansion=none` (so `%{...}` sequences are not expanded). Only paths and
- * font names we control are escaped into the filtergraph.
- */
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { FontRef } from "./capabilities";
 import type { TextOverlay } from "./types";
 
-/**
- * Escapes a value for a filter option inside a filtergraph (two levels, per the
- * ffmpeg "Notes on filtergraph escaping"): first the option level (`\ ' :`),
- * then the graph level (`\ ' [ ] , ;`). Use it unquoted: `fontfile=${escapeFilterValue(p)}`.
- */
 export function escapeFilterValue(value: string): string {
   const level1 = value.replace(/[\\':]/g, (c) => `\\${c}`);
   return level1.replace(/[\\'[\],;]/g, (c) => `\\${c}`);
 }
 
-/** Removes control chars and emoji (DejaVu has no emoji glyphs; they render as boxes). */
 export function sanitizeText(value: string, maxLen = 220): string {
   return value
     .normalize("NFC")
@@ -35,7 +23,6 @@ export function sanitizeText(value: string, maxLen = 220): string {
     .slice(0, maxLen);
 }
 
-/** Greedy word wrap; honours explicit newlines and hard-breaks words longer than a line. */
 export function wrapText(value: string, maxChars: number, maxLines: number): string[] {
   const lines: string[] = [];
   for (const para of value.split("\n")) {
@@ -69,19 +56,16 @@ export function wrapText(value: string, maxChars: number, maxLines: number): str
 
 export type TextStyle = {
   font: "regular" | "bold";
-  /** Font size in px for a 1080 px wide frame; scaled for other widths. */
   size: number;
   color: string;
   maxChars: number;
   maxLines: number;
   box?: { color: string; border: number };
   shadow?: { color: string; x: number; y: number };
-  /** Distance from the bottom edge for position=bottom, in px at 1080 wide. */
   bottomMargin: number;
   topMargin: number;
 };
 
-/** The 3 editor presets (plan/07: clean / bold / subtitle). Margins keep text out of the TikTok/Reels UI. */
 export const TEXT_PRESETS: Record<TextOverlay["preset"], TextStyle> = {
   clean: {
     font: "regular",
@@ -119,11 +103,6 @@ function fontOption(font: FontRef): string {
   return font.kind === "file" ? `fontfile=${escapeFilterValue(font.path)}` : `font=${escapeFilterValue(font.pattern)}`;
 }
 
-/**
- * Builds one drawtext filter per line (centred individually, which works on
- * every ffmpeg version, unlike `text_align` which needs 6.1+). Writes the
- * line files into `tmpDir`. Returns [] when there is nothing to draw.
- */
 export async function buildDrawtextFilters(args: {
   value: string;
   position: TextOverlay["position"];

@@ -9,10 +9,6 @@ import { cn } from "@/lib/utils";
 export const INVITE_FORM_ID = "invite-form";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/**
- * Email field (optional) + the link that comes back. The submit button lives
- * in the screen's bottom action and targets this form by id.
- */
 export function InviteForm({ labelName, onPendingChange }: { labelName: string; onPendingChange?: (pending: boolean) => void }) {
   const invite = useInvite();
   const [email, setEmail] = useState("");

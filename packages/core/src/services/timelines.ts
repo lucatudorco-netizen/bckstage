@@ -7,7 +7,6 @@ import { hydratePlannedPosts } from "./artist";
 import { badRequest, conflict, notFound } from "./errors";
 import { startJob } from "./jobs";
 
-/** Statuses the Review screen shows. */
 const REVIEW_STATUSES = ["pending_artist", "approved", "rejected", "rejected_by_critic"] as const;
 
 async function timelineRow(artistId: string, id: string) {
@@ -19,7 +18,6 @@ async function timelineRow(artistId: string, id: string) {
 export async function createTimeline(artistId: string, body: CreateTimelineRequest) {
   if (body.periodStart > body.periodEnd) throw badRequest("bad_range", "Data de început trebuie să fie înainte de final.");
   if (body.type === "release_campaign" && !body.releaseDate) throw badRequest("release_date", "Spune-mi când iese lansarea.");
-  // Double tap: the same request in the last 30 s returns the plan already being made.
   const [dupe] = await db
     .select({ id: timelines.id, jobId: timelines.jobId })
     .from(timelines)
@@ -90,18 +88,15 @@ export async function getTimeline(artistId: string, id: string): Promise<Timelin
   };
 }
 
-/** Answers to the pop-up questions; the pipeline resumes after the brief (ideas → plan → critic). */
 export async function answerTimeline(artistId: string, id: string, answers: { questionId: string; answer: string }[]) {
   const row = await timelineRow(artistId, id);
   if (row.status !== "needs_input") {
-    // A double tap: the first answer already restarted the pipeline. Hand back the same job.
     if (row.status === "generating") {
       const jobId = await resumedJobId(id);
       if (jobId) return { jobId };
     }
     throw conflict("bad_status", "Planul ăsta nu așteaptă un răspuns.");
   }
-  // Claim the transition atomically so two concurrent submits start only one job.
   const [claimed] = await db
     .update(timelines)
     .set({ status: "generating" })
@@ -121,7 +116,6 @@ export async function answerTimeline(artistId: string, id: string, answers: { qu
   }
   const jobId = await startJob({
     type: "timeline.generate",
-    // The brief (and the ideas, if an older run got that far) are kept; the rest runs now.
     steps: stepsFor("timeline.generate").map((s) => (s.key === "brief" || (s.key === "ideas" && row.ideas) ? { ...s, status: "done" as const } : s)),
     input: { timelineId: id, resumeFrom: row.ideas ? "plan" : "ideas" },
     artistId,
@@ -131,10 +125,6 @@ export async function answerTimeline(artistId: string, id: string, answers: { qu
   return { jobId };
 }
 
-/**
- * The job a concurrent answer started. Waits briefly while the timeline still
- * points at the old needs_input job (the winner is creating the new one).
- */
 async function resumedJobId(timelineId: string): Promise<string | null> {
   for (let i = 0; i < 30; i++) {
     const [r] = await db

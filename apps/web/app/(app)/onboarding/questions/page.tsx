@@ -10,10 +10,6 @@ import { useJob, useSaveAnswers } from "@/lib/queries";
 
 const FORM_ID = "question-form";
 
-/**
- * `/onboarding/questions?job=<id>&q=<n>`: one question per screen. Each question is its own
- * history entry, so back (and the iOS edge swipe) goes to the previous question.
- */
 function Questions() {
   const router = useRouter();
   const params = useSearchParams();
@@ -22,7 +18,6 @@ function Questions() {
   const job = useJob(jobId);
   const save = useSaveAnswers();
 
-  // Never land past the first unanswered question (deep link, reload).
   const firstOpen = Array.from({ length: QUESTION_COUNT }, (_, i) => i).find((i) => !isAnswered(draft, i)) ?? QUESTION_COUNT - 1;
   const requested = Math.max(0, (Number(params.get("q")) || 1) - 1);
   const index = Math.min(requested, firstOpen, QUESTION_COUNT - 1);
@@ -39,7 +34,6 @@ function Questions() {
     save.mutate(toAnswers(draft), {
       onSuccess: ({ jobId: finalizeJob }) => {
         clear();
-        // A finished rider gets rewritten with the answers: follow that job if the API names it.
         const follow = finalizeJob ?? (job.data?.status === "done" ? null : jobId);
         if (follow) return router.replace(`/onboarding/analyzing?${new URLSearchParams({ job: follow, answered: "1" })}`);
         router.replace(job.data?.status === "done" ? "/onboarding/profile?updating=1" : "/onboarding/analyzing?answered=1");

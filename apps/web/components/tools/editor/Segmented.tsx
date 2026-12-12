@@ -2,7 +2,6 @@
 
 import { cn } from "@/lib/utils";
 
-/** iOS segmented control, used as tabs. Arrow keys move between segments. */
 export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string }) {
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;

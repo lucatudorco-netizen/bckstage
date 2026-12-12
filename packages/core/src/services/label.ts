@@ -73,10 +73,6 @@ export async function getLabelArtist(orgId: string, artistId: string): Promise<L
 
 const inviteUrl = (id: string) => `${config.appUrl}/invite/${id}`;
 
-/**
- * Invite link for a new artist. Better Auth's invitation table needs an email;
- * link-only invites store "" (B1 replaces this with the organization plugin).
- */
 export async function createInvite(viewer: Viewer, orgId: string, email?: string) {
   const id = randomUUID();
   await db.insert(invitation).values({
@@ -102,8 +98,6 @@ export async function listInvites(orgId: string): Promise<Invite[]> {
   }));
 }
 
-
-/** Public info for /invite/[token]. */
 export async function getInviteInfo(id: string): Promise<InviteInfo> {
   const [row] = await db
     .select({ inv: invitation, org: organization })
@@ -122,7 +116,6 @@ async function seatsLeft(orgId: string, seats: number | null) {
   return (seats ?? 100) - members.length;
 }
 
-/** Signed-in artist accepts a label invite: joins the org (takes a seat) and links their artist row. */
 export async function acceptInvite(viewer: Viewer, id: string) {
   const info = await getInviteInfo(id);
   if (info.status === "full") throw conflict("no_seats", `${info.labelName} nu mai are locuri libere acum.`);

@@ -1,7 +1,6 @@
 import type { Consistency } from "@bckstage/core/contracts";
 import { Card, Dot } from "@/components/app";
 
-/** Planned vs posted vs missed, as three numbers and one thin bar. */
 export function ConsistencyCard({ consistency }: { consistency: Consistency }) {
   const { planned, posted, missed } = consistency;
   const upcoming = Math.max(0, planned - posted - missed);

@@ -12,13 +12,11 @@ export function markerOf(item: CalendarItem): MarkerKind {
 
 const ORDER: MarkerKind[] = ["missed", "deadline", "moment", "posted", "planned"];
 
-/** One marker per kind present on a day, in a stable order, at most three. */
 export function dayMarkers(items: CalendarItem[]): MarkerKind[] {
   const present = new Set(items.map(markerOf));
   return ORDER.filter((k) => present.has(k)).slice(0, 3);
 }
 
-/** Monochrome shapes, so kinds read without colour; only "missed" is red. */
 export function Marker({ kind, onLight = false, className }: { kind: MarkerKind; onLight?: boolean; className?: string }) {
   const fill = onLight ? "bg-bg" : "bg-fg";
   const ring = onLight ? "border-bg" : "border-fg";

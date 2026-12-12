@@ -1,8 +1,3 @@
-/**
- * "Best songs" (plan/16 B2): the artist's songs by streams, from per-track
- * snapshots (spotify `streams` / `song_streams` with a track as subject).
- * Every number keeps its source and date; no snapshots → no list.
- */
 import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import type { Analytics } from "../contracts";
 import { db } from "../db/client";

@@ -1,7 +1,6 @@
 "use client";
 import { cn } from "@/lib/utils";
 
-/** iOS segmented control: one choice out of two or three short options. */
 export function SegmentedControl<T extends string>({
   value,
   options,

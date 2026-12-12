@@ -1,7 +1,3 @@
-/**
- * Progress helper for job handlers: marks steps running/done, keeps
- * `progress` in sync and settles the job. The UI polls GET /api/jobs/:id.
- */
 import { eq } from "drizzle-orm";
 import type { JobStep, JobType } from "../contracts";
 import { db } from "../db/client";
@@ -62,7 +58,6 @@ export class JobRun {
     return this.steps.find((s) => s.key === key)?.status === "done";
   }
 
-  /** Runs one step: running → done (or failed). Skips steps already done (resumed pipelines). */
   async step<T>(key: string, fn: () => Promise<T>, opts: { label?: string; force?: boolean } = {}): Promise<T | undefined> {
     const s = this.steps.find((x) => x.key === key);
     if (!s) return fn();
@@ -119,11 +114,9 @@ export class JobRun {
   }
 }
 
-/** Errors from agents/integrations may carry a user-safe message; otherwise a generic one. */
 function userMessage(err: unknown) {
   if (err && typeof err === "object" && "userMessage" in err && typeof err.userMessage === "string") return err.userMessage;
   return "Ceva n-a mers pe drum. Încearcă din nou.";
 }
 
-/** Demo pacing so progress screens move like the real thing. */
 export const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));

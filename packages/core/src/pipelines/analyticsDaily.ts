@@ -1,8 +1,3 @@
-/**
- * analytics.daily (06:00 Europe/Bucharest): snapshots for every artist,
- * trends, key moments (milestones), and the day's mascot message +
- * recommendation, precomputed into daily_insights for instant reads.
- */
 import { and, asc, desc, eq, gte, inArray, isNotNull, lt } from "drizzle-orm";
 import { agents } from "../agents";
 import type { DataRef } from "../contracts";
@@ -21,7 +16,6 @@ import { buildArtistStats } from "./artistStats";
 import { latestPersonaRow, trendsFor } from "./common";
 import { ingestArtist } from "./ingest";
 
-/** Milestones and anniversaries become key_moment items (idempotent ids). */
 async function detectKeyMoments(artistId: string, today: string) {
   const series = await db
     .select()
@@ -112,7 +106,6 @@ export async function insightsFor(artistId: string, today: string) {
 }
 
 export async function analyticsDaily(job: JobRun) {
-  // insightsOnly: right after onboarding, write today's tip from the data just read (no re-scrape, no trends).
   const input = job.input<{ artistId?: string; insightsOnly?: boolean }>();
   const list = input.artistId
     ? await db.select().from(artists).where(eq(artists.id, input.artistId))

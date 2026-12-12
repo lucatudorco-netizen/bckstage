@@ -1,25 +1,3 @@
-/**
- * Zernio: account connect, publishing and stats (plan/05, plan/09 §1).
- *
- * Docs (read 2026-12-12; append `.md` to any page for Markdown):
- *   - Profiles:     https://docs.zernio.com/profiles/create-profile.md, /profiles/list-profiles.md
- *   - Connect:      https://docs.zernio.com/connect/get-connect-url.md
- *   - Accounts:     https://docs.zernio.com/accounts/list-accounts.md
- *   - TikTok info:  https://docs.zernio.com/accounts/get-tiktok-creator-info.md
- *   - Media:        https://docs.zernio.com/guides/media-uploads.md
- *   - Posts (v2):   https://docs.zernio.com/v2/posts/create-post.md, /v2/posts/get-post.md, /v2/posts/list-posts.md
- *   - Analytics:    https://docs.zernio.com/analytics/get-analytics.md, https://docs.zernio.com/multi-tenant/analytics.md
- *   - Webhooks:     https://docs.zernio.com/webhooks.md
- *   - Errors/limits https://docs.zernio.com/guides/error-handling.md, /guides/rate-limits.md, /guides/v2-limits.md
- *
- * Auth: `Authorization: Bearer <ZERNIO_API_KEY>` on both versions.
- * v1 lives at https://zernio.com/api/v1 (bug fixes until 2027-03-07); posts use
- * v2 at https://api.zernio.com/v2, which answers 202 and publishes async.
- *
- * Cost: profiles and API calls are free; 2 connected accounts free, then $6/month
- * per account (3-10). Workspaces without billing may get 402 workspace_billing_required
- * on writes (unverified whether that includes posting on the free accounts).
- */
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { request as httpsRequest } from "node:https";
@@ -59,7 +37,6 @@ const PLATFORMS: Platform[] = ["tiktok", "instagram", "youtube", "spotify", "fac
 const asPublishPlatform = (v: unknown): PublishPlatform | null => (PUBLISH_PLATFORMS as unknown[]).includes(v) ? (v as PublishPlatform) : null;
 const asPlatform = (v: unknown): Platform | null => (PLATFORMS as unknown[]).includes(v) ? (v as Platform) : null;
 
-/** Zernio leg status → ours. Unknown values count as still publishing (the poller times out eventually). */
 export function mapZernioStatus(s: unknown): PlatformPublishState["status"] {
   switch (s) {
     case "published":
@@ -76,7 +53,6 @@ export function mapZernioStatus(s: unknown): PlatformPublishState["status"] {
   }
 }
 
-/** User-safe text for the errors that matter to an artist. */
 function zernioUserMessage(err: IntegrationError): string {
   switch (err.providerCode) {
     case "workspace_billing_required":
@@ -133,7 +109,6 @@ function legsToStates(post: unknown): PlatformPublishState[] {
 
 const postId = (post: unknown): string | null => (isObj(post) ? (str(post.id) ?? str(post._id)) : null);
 
-/** Streams a file to a presigned URL with an explicit Content-Length (storage rejects chunked uploads). */
 function putFile(uploadUrl: string, path: string, size: number, contentType: string): Promise<void> {
   return new Promise((resolve, reject) => {
     const u = new URL(uploadUrl);
@@ -159,7 +134,6 @@ function putFile(uploadUrl: string, path: string, size: number, contentType: str
         });
       },
     );
-    // Inactivity timeout, not a total one: a 500 MB upload can take minutes.
     req.setTimeout(60_000, () => req.destroy(new Error("upload stalled")));
     req.on("error", () =>
       reject(new IntegrationError({ provider: "zernio", code: "network", retryable: true, detail: "media PUT", userMessage: "N-am putut încărca video-ul. Încearcă din nou." })),
@@ -194,11 +168,6 @@ const failedState = (platform: PublishPlatform, reason: TikTokFailure): Platform
   error: TIKTOK_FAILURE_MESSAGE[reason],
 });
 
-/**
- * Our providerPostId: the Zernio post id, plus legs we refused to send
- * (`<id>#tiktok:consent`), so getPublishState can keep reporting them.
- * `none#…` when nothing was sent at all.
- */
 export function encodePostId(id: string | null, preFailed: { platform: PublishPlatform; reason: TikTokFailure }[]): string {
   return [id ?? "none", ...preFailed.map((f) => `${f.platform}:${f.reason}`)].join("#");
 }
@@ -256,7 +225,6 @@ export class ZernioProvider implements PostingProvider {
 
     let res = await create(artist.name.slice(0, 100) || "Artist");
     if (res.status === 409) {
-      // Same externalId already exists → reuse it. Same name (another artist) → disambiguate.
       const existingId = str(res.body?.details?.existingProfileId);
       const codeIsName = JSON.stringify(res.body ?? {}).includes("profile_name_conflict");
       if (existingId && !codeIsName) return existingId;
@@ -296,17 +264,10 @@ export class ZernioProvider implements PostingProvider {
     return out;
   }
 
-  /**
-   * TikTok options, or the reason TikTok can't be sent (that leg is then marked
-   * failed and the other platforms still go out).
-   * Consent comes from the artist's explicit checkbox in the approval UI
-   * (`req.tiktok`); it is never assumed here.
-   */
   private async tiktokOptions(accountId: string, req: PublishRequest): Promise<{ options: Record<string, unknown> } | { failed: TikTokFailure }> {
     const consent = req.tiktok;
     if (!consent || consent.contentPreviewConfirmed !== true || consent.expressConsentGiven !== true) return { failed: "consent" };
     const flags = { contentPreviewConfirmed: true, expressConsentGiven: true };
-    // Inbox draft (non-public): TikTok ignores the other post settings.
     if (consent.draft) return { options: { draft: true, ...flags } };
 
     const mediaType = req.mime.startsWith("image/") ? "photo" : "video";
@@ -333,7 +294,6 @@ export class ZernioProvider implements PostingProvider {
       options: {
         privacyLevel,
         allowComment: commentsAllowed,
-        // Duet/stitch stay off unless the artist opts in (the UI doesn't ask yet).
         allowDuet: false,
         allowStitch: false,
         ...flags,
@@ -341,7 +301,6 @@ export class ZernioProvider implements PostingProvider {
     };
   }
 
-  /** A post we already created for this planned post (worker crash/retry), if it covers the same platforms and none failed. */
   private async findExisting(plannedPostId: string, wanted: Set<PublishPlatform>): Promise<{ id: string; states: PlatformPublishState[] } | null> {
     const res = await this.call<{ data?: unknown[] }>(
       "GET /v2/posts?externalId",
@@ -363,7 +322,6 @@ export class ZernioProvider implements PostingProvider {
         throw new IntegrationError({ provider: "zernio", code: "bad_request", detail: `no account for ${p.platform}`, userMessage: `Conectează întâi contul de ${PLATFORM_RO[p.platform as string] ?? p.platform}.` });
     }
 
-    // Platform options first: a TikTok refusal must not cost an upload.
     const platforms: { platform: PublishPlatform; accountId: string; platformOptions?: Record<string, unknown> }[] = [];
     const preFailed: { platform: PublishPlatform; reason: TikTokFailure }[] = [];
     for (const p of req.platforms) {
@@ -384,7 +342,6 @@ export class ZernioProvider implements PostingProvider {
     const existing = await this.findExisting(req.plannedPostId, new Set(platforms.map((p) => p.platform)));
     if (existing) return { providerPostId: encodePostId(existing.id, preFailed), states: [...existing.states, ...failedStates] };
 
-    // 1) Presign + stream the file to storage.
     const { size } = await stat(req.mediaPath);
     const presign = await this.call<{ uploadUrl?: string; publicUrl?: string }>("POST /v1/media/presign", `${ZERNIO_V1}/media/presign`, {
       json: { filename: basename(req.mediaPath), contentType: req.mime, size },
@@ -395,8 +352,6 @@ export class ZernioProvider implements PostingProvider {
     if (!uploadUrl || !publicUrl) throw new IntegrationError({ provider: "zernio", code: "bad_response", detail: "presign: missing urls" });
     await putFile(uploadUrl, req.mediaPath, size, req.mime);
 
-    // 2) Create the post (async publish). The key repeats only for retries of this exact request;
-    //    a later retry of a failed leg uploads again and gets a new key (same key + new body = 422).
     const body = {
       content: withHashtags(req.caption, req.hashtags),
       mediaItems: [{ type: req.mime.startsWith("image/") ? "image" : "video", url: publicUrl }],
@@ -414,7 +369,6 @@ export class ZernioProvider implements PostingProvider {
     });
 
     if (res.status === 409) {
-      // duplicate_content: the same content already went to this account in 24 h → follow that post.
       const details = isObj(res.body?.error) && isObj(res.body.error.details) ? res.body.error.details : isObj(res.body?.details) ? res.body.details : {};
       const existingId = str(details.existingPostId);
       if (existingId) return { providerPostId: encodePostId(existingId, preFailed), states: [...(await this.getPublishState(existingId)), ...failedStates] };
@@ -424,7 +378,6 @@ export class ZernioProvider implements PostingProvider {
     const id = postId(res.body);
     if (!id) throw new IntegrationError({ provider: "zernio", code: "bad_response", detail: "create post: no id" });
     const states = legsToStates(res.body);
-    // Fill legs the response didn't echo so every requested platform has a state.
     for (const p of platforms) {
       if (!states.some((s) => s.platform === p.platform))
         states.push({ platform: p.platform, status: "publishing", externalPostId: null, url: null, error: null });
@@ -440,7 +393,6 @@ export class ZernioProvider implements PostingProvider {
     return [...legsToStates(res.body), ...failed];
   }
 
-  /** Per-post stats for every post on the connected accounts, including ones not made through Zernio. */
   async postStats(artist: ArtistRef): Promise<NormalizedPost[]> {
     const profileId = artist.providerProfileId;
     if (!profileId || profileId.startsWith("demo-")) return [];
@@ -462,7 +414,6 @@ export class ZernioProvider implements PostingProvider {
     return out;
   }
 
-  /** Followers per connected account (`followersCount` on GET /v1/accounts, refreshed daily). */
   async accountStats(artist: ArtistRef): Promise<NormalizedMetric[]> {
     const profileId = artist.providerProfileId;
     if (!profileId || profileId.startsWith("demo-")) return [];
@@ -488,7 +439,6 @@ export class ZernioProvider implements PostingProvider {
   }
 }
 
-/** `X-Zernio-Signature` = lowercase hex HMAC-SHA256 of the raw body, no prefix, no timestamp. */
 export function verifyZernioSignature(rawBody: string, signature: string | null, secret: string): boolean {
   if (!secret || !signature) return false;
   const expected = createHmac("sha256", secret).update(rawBody, "utf8").digest("hex");
@@ -497,12 +447,6 @@ export function verifyZernioSignature(rawBody: string, signature: string | null,
   return timingSafeEqual(Buffer.from(given, "hex"), Buffer.from(expected, "hex"));
 }
 
-/**
- * One row of GET /v1/analytics. The list item shape isn't fully documented: the
- * multi-tenant guide shows `_id, latePostId, platform, publishedAt, platformPostUrl,
- * analytics{...}, platforms[]`, the single-post schema uses `postId` and
- * `platformAnalytics[]`. We read both and leave anything missing as null.
- */
 export function normalizeAnalyticsPost(raw: unknown, capturedAt: Date): NormalizedPost | null {
   if (!isObj(raw)) return null;
   const legs = arr(raw.platformAnalytics).filter(isObj);
@@ -519,7 +463,6 @@ export function normalizeAnalyticsPost(raw: unknown, capturedAt: Date): Normaliz
     caption: str(raw.content) ?? "",
     coverUrl: str(raw.thumbnailUrl),
     postedAt,
-    // Only real view counts: impressions/reach are different numbers and are not used as views.
     views: num(a.views),
     likes: num(a.likes),
     comments: num(a.comments),

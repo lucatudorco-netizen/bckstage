@@ -1,4 +1,3 @@
-/** Live agents (Claude). Only reached through agents/index.ts when isLive("anthropic"). */
 import { draftPersona, ideaPool } from "./analyst";
 import { brief, dailyInsights, finalizePersona } from "./assistant";
 import { critique, critiqueCaption } from "./critic";

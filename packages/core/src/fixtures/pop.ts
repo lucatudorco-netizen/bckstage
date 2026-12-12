@@ -1,10 +1,6 @@
 import type { ArtistFixture } from "./types";
 import { plannedPostId } from "./build";
 
-/**
- * Pop demo artist (P0 card): clean clips, talks to fans, behind the scenes,
- * acoustic versions. Single "Neon" came out 10 days ago and is still growing.
- */
 export const pop: ArtistFixture = {
   key: "pop",
   name: "Mira Vale",
@@ -86,14 +82,12 @@ export const pop: ArtistFixture = {
       subject: "Neon",
       today: 52_400,
       dailyGrowth: 0,
-      // Released 10 days ago: no data before release, then a growing curve.
       curve: (d) => (d > 10 ? null : Math.round(52_400 * Math.pow((10 - d) / 10, 1.4))),
     },
     { platform: "spotify", metric: "monthly_listeners", today: 118_400, dailyGrowth: 0.009 },
     { platform: "tiktok", metric: "followers", today: 64_200, dailyGrowth: 0.005 },
     { platform: "instagram", metric: "followers", today: 41_300, dailyGrowth: 0.003 },
     { platform: "youtube", metric: "subscribers", today: 12_100, dailyGrowth: 0.002 },
-    // Older songs (for "Best songs"); Neon's streams are the series above.
     { platform: "spotify", metric: "song_streams", subject: "Lumini", today: 212_600, dailyGrowth: 0.002 },
     { platform: "spotify", metric: "song_streams", subject: "Acasă", today: 88_900, dailyGrowth: 0.001 },
   ],

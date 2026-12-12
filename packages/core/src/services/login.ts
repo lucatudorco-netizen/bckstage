@@ -1,8 +1,3 @@
-/**
- * One-step login (demo-friendly): email + password. If the email is new, the
- * account is created on the spot (the signup hook creates the artist row) and
- * the artist goes to onboarding. Returns the session cookies to forward.
- */
 import { eq } from "drizzle-orm";
 import { APIError } from "better-auth/api";
 import type { LoginRequest, LoginResponse } from "../contracts";
@@ -13,7 +8,6 @@ import { latestPersona } from "./artist";
 import { ServiceError } from "./errors";
 import { resolveViewer } from "./viewer";
 
-/** "maria.pop@x.ro" → "Maria Pop": a placeholder name the artist can change in onboarding. */
 const nameFromEmail = (email: string) =>
   email
     .split("@")[0]!
@@ -29,7 +23,6 @@ async function nextScreen(userId: string) {
   return "/onboarding/connect";
 }
 
-/** Better Auth's signup errors are English: the user reads a Romanian one. */
 function signupMessage(raw: string | undefined): string {
   const m = raw ?? "";
   if (/password.*short/i.test(m)) return "Parola e prea scurtă.";

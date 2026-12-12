@@ -15,7 +15,6 @@ const parseTags = (raw: string) =>
     .filter(Boolean)
     .map((t) => `#${t}`);
 
-/** Caption + hashtags: written by the manager in the artist's voice, always editable. */
 export function CaptionEditor({ post, locked, hasMedia }: { post: PlannedPost; locked: boolean; hasMedia: boolean }) {
   const qc = useQueryClient();
   const patch = usePatchPlannedPost(post.id);
@@ -27,11 +26,8 @@ export function CaptionEditor({ post, locked, hasMedia }: { post: PlannedPost; l
   const [tags, setTags] = useState(post.hashtags.join(" "));
   const [dirty, setDirty] = useState(false);
   const [saved, setSaved] = useState(false);
-  // Bumped on every keystroke: a save that lands after more typing must not mark the fields clean.
   const editRev = useRef(0);
 
-  // Fresh server text (after a caption job or a save elsewhere) replaces the fields unless the artist is mid-edit.
-  // Only when the server values change: re-syncing on a `dirty` flip would paste stale props over new typing.
   const serverText = `${post.caption}\u0000${post.hashtags.join(" ")}`;
   const [syncedText, setSyncedText] = useState(serverText);
   if (serverText !== syncedText) {
@@ -51,7 +47,6 @@ export function CaptionEditor({ post, locked, hasMedia }: { post: PlannedPost; l
   }, [jobStatus, post.id, qc]);
 
   const writing = caption.isPending || jobStatus === "queued" || jobStatus === "running";
-  // While the manager writes, the job's text replaces the fields when it lands: lock them so no edit gets lost.
   const readOnly = locked || writing;
 
   const save = () => {

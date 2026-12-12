@@ -1,26 +1,3 @@
-/**
- * Apify actors via the synchronous run endpoint. TikTok/Instagram runs are slow
- * (up to 300 s): daily cron only. The Spotify actor answers in ~6 s, so monthly
- * listeners also run during onboarding analysis, with a 45 s limit.
- *
- * Docs (read 2026-12-12):
- *   - API auth + base:   https://docs.apify.com/api/v2 (`Authorization: Bearer <token>`, `/v2/actors/` prefix;
- *                        `/v2/acts/` is deprecated but still works)
- *   - Run sync:          https://docs.apify.com/api/v2/act-run-sync-get-dataset-items-post
- *                        (POST, body = actor input, 201 + JSON array; >300 s → 408 run-timeout-exceeded)
- *   - Spotify actor:     https://apify.com/automation-lab/spotify-scraper (input mode/urls/maxResults;
- *                        artist item: type, id, url, monthlyListeners, followers, scrapedAt)
- *   - TikTok actor:      https://apify.com/clockworks/tiktok-scraper (profiles[], resultsPerPage, profileSorting;
- *                        item: id, text, createTimeISO, playCount, diggCount, commentCount, shareCount,
- *                        webVideoUrl, musicMeta.musicName, authorMeta.fans, videoMeta.coverUrl)
- *   - Instagram actor:   https://apify.com/apify/instagram-scraper (directUrls, resultsType, resultsLimit;
- *                        post item: id, shortCode, caption, url, timestamp, likesCount, commentsCount,
- *                        videoPlayCount, displayUrl; details item: followersCount)
- *
- * Cost (Free plan): Spotify ≈ $0.005 start + $0.00305 per artist ≈ $0.008 per artist;
- * TikTok ≈ $1.70-3.70 / 1k results (~$0.05-0.11 for 30 posts); Instagram $2.70 / 1k
- * (~$0.08 for 30 posts + $0.003 for the profile). Free credit: $5/month.
- */
 import type { Platform } from "../contracts";
 import { arr, date, IntegrationError, isObj, num, requestJson, requireEnv, seconds, str } from "./http";
 import type { ArtistRef, ListenersSource, NormalizedMetric, NormalizedPost, SocialSource, SpotifyTrack } from "./types";
@@ -31,10 +8,8 @@ export const APIFY_ACTORS = {
   tiktok: "clockworks~tiktok-scraper",
   instagram: "apify~instagram-scraper",
 } as const;
-/** The run-sync endpoint gives up after 300 s (408). */
 const RUN_TIMEOUT_S = 300;
 
-/** Runs an actor and returns its dataset items. No retries: every run costs money. */
 export async function runActor(actor: string, input: unknown, opts: { maxItems?: number; timeoutS?: number } = {}): Promise<unknown[]> {
   const timeoutS = Math.min(opts.timeoutS ?? RUN_TIMEOUT_S, RUN_TIMEOUT_S);
   const token = requireEnv("apify", "APIFY_TOKEN");
@@ -52,9 +27,7 @@ export async function runActor(actor: string, input: unknown, opts: { maxItems?:
   return res.body;
 }
 
-/** Spotify monthly listeners. Manual entry stays the fallback when this breaks. */
 export class ApifyListenersSource implements ListenersSource {
-  /** `timeoutS`: shorter run limit for interactive flows (onboarding); the cron uses the default 300 s. */
   constructor(private opts: { timeoutS?: number } = {}) {}
 
   async monthlyListeners(artist: ArtistRef): Promise<NormalizedMetric | null> {
@@ -64,7 +37,6 @@ export class ApifyListenersSource implements ListenersSource {
     return { platform: "spotify", metric: "monthly_listeners", subject: null, value, source: "spotify_scrape", capturedAt: date(item.scrapedAt) ?? new Date() };
   }
 
-  /** Top tracks from the same actor run (cached), with cover art from Spotify's public oEmbed. */
   async topTracks(artist: ArtistRef): Promise<SpotifyTrack[]> {
     const item = await this.artistItem(artist);
     if (!item) return [];
@@ -82,7 +54,6 @@ export class ApifyListenersSource implements ListenersSource {
     );
   }
 
-  /** One actor run per artist for a few minutes: listeners and top tracks share it. */
   private artistItem(artist: ArtistRef): Promise<Record<string, unknown> | null> {
     const id = artist.spotifyArtistId?.trim();
     if (!id || id.startsWith("demo-") || !/^[A-Za-z0-9]{10,40}$/.test(id)) return Promise.resolve(null);
@@ -101,7 +72,6 @@ export class ApifyListenersSource implements ListenersSource {
 
 const artistRuns = new Map<string, { at: number; run: Promise<Record<string, unknown> | null> }>();
 
-/** Cover art for a track: Spotify's public oEmbed (no key). Null when it doesn't answer. */
 async function spotifyCover(trackUrl: string): Promise<string | null> {
   try {
     const res = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(trackUrl)}`, { signal: AbortSignal.timeout(5000) });
@@ -113,7 +83,6 @@ async function spotifyCover(trackUrl: string): Promise<string | null> {
   }
 }
 
-/** Daily TikTok/Instagram via Apify (cheaper per post at volume, but minutes per run). */
 export class ApifySocialSource implements SocialSource {
   readonly name = "apify";
   readonly platforms: Platform[] = ["tiktok", "instagram"];
@@ -146,7 +115,6 @@ export class ApifySocialSource implements SocialSource {
     const handle = artist.handles[platform]?.trim().replace(/^@/, "");
     if (!handle) return [];
     if (platform === "tiktok") {
-      // authorMeta.fans comes with every video item: one cheap run with a single result.
       const items = await runActor(
         APIFY_ACTORS.tiktok,
         { profiles: [handle], resultsPerPage: 1, profileScrapeSections: ["videos"], profileSorting: "latest", shouldDownloadVideos: false },

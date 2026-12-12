@@ -1,10 +1,3 @@
-/**
- * The boundary every live integration goes through: timeouts, limited retries
- * with backoff, and typed errors with a user-safe message.
- *
- * Never put URLs, headers or bodies into error messages or logs: some providers
- * (YouTube) take the key in the query string, and responses can echo tokens.
- */
 import { createHash } from "node:crypto";
 
 export type ProviderName = "zernio" | "scrapecreators" | "youtube" | "apify" | "higgsfield" | "fal" | "webpush";
@@ -24,15 +17,10 @@ export type IntegrationErrorCode =
   | "bad_response"
   | "rejected";
 
-/**
- * A failed call to a third-party API. `userMessage` is safe to show the artist
- * (post.publish reads it); `message` is for logs and holds no secrets.
- */
 export class IntegrationError extends Error {
   readonly provider: ProviderName;
   readonly code: IntegrationErrorCode;
   readonly status: number | null;
-  /** The provider's own error code (e.g. `workspace_billing_required`), when it sent one. */
   readonly providerCode: string | null;
   readonly retryable: boolean;
   readonly userMessage: string;
@@ -107,7 +95,6 @@ export function codeForStatus(status: number): IntegrationErrorCode {
   return "provider_error";
 }
 
-/** Reads `process.env[name]` (trimmed) or throws a missing_key error. Never returns the value in errors. */
 export function requireEnv(provider: ProviderName, name: string): string {
   const v = process.env[name]?.trim();
   if (!v) throw new IntegrationError({ provider, code: "missing_key", detail: `${name} is not set` });
@@ -116,26 +103,16 @@ export function requireEnv(provider: ProviderName, name: string): string {
 
 export const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
-/** Short stable hash, for idempotency keys and cache keys. */
 export const shortHash = (s: string) => createHash("sha256").update(s).digest("hex").slice(0, 16);
 
 export type RequestOptions = {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   headers?: Record<string, string>;
-  /** JSON body (serialized here). */
   json?: unknown;
-  /** Per-attempt timeout. */
   timeoutMs?: number;
-  /** Extra attempts after the first one (default 2). */
   retries?: number;
-  /**
-   * Whether repeating the request is safe (GET, or a POST with an idempotency key).
-   * Non-idempotent requests are only retried on 429, where the provider refused the work.
-   */
   idempotent?: boolean;
-  /** Retry-After values above this are not waited for; we fail with rate_limited instead. */
   maxRetryAfterMs?: number;
-  /** Statuses the caller wants back as a value instead of an exception (e.g. 409 to read details). */
   acceptStatus?: number[];
 };
 
@@ -155,7 +132,6 @@ const backoff = (attempt: number) => {
   return base + Math.random() * base;
 };
 
-/** Pulls the provider's machine-readable error code out of common envelopes, never the message. */
 export function providerErrorCode(body: unknown): string | null {
   if (!body || typeof body !== "object") return null;
   const b = body as Record<string, unknown>;
@@ -171,10 +147,6 @@ export function providerErrorCode(body: unknown): string | null {
   return null;
 }
 
-/**
- * fetch + JSON with timeout, retries (429/5xx/network, idempotent only) and typed errors.
- * Pass `label` (e.g. "POST /v2/posts") for error messages instead of the URL.
- */
 export async function requestJson<T = unknown>(
   provider: ProviderName,
   label: string,
@@ -244,7 +216,6 @@ export async function requestJson<T = unknown>(
   }
 }
 
-/** Downloads a file (generated image) into memory. Images are small; videos never go through here. */
 export async function downloadBytes(
   provider: ProviderName,
   url: string,
@@ -278,7 +249,6 @@ export async function downloadBytes(
   }
 }
 
-/** Image MIME from magic bytes (falls back to the header value, then JPEG). */
 export function sniffImageMime(bytes: Uint8Array, fallback: string | null): string {
   if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return "image/png";
   if (bytes[0] === 0xff && bytes[1] === 0xd8) return "image/jpeg";
@@ -286,10 +256,7 @@ export function sniffImageMime(bytes: Uint8Array, fallback: string | null): stri
   return fallback && fallback.startsWith("image/") ? fallback : "image/jpeg";
 }
 
-// ---------- small normalization helpers (unknown → null, never invented) ----------
-
 export const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
-/** Seconds from a number that may be seconds or milliseconds (values over 1000 are taken as ms). */
 export const seconds = (v: unknown, unit: "s" | "ms" | "auto" = "s"): number | null => {
   const n = typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN;
   if (!Number.isFinite(n) || n <= 0) return null;
@@ -297,7 +264,6 @@ export const seconds = (v: unknown, unit: "s" | "ms" | "auto" = "s"): number | n
   return Math.round(s);
 };
 
-/** ISO 8601 duration ("PT3M12S", YouTube contentDetails.duration) → seconds. */
 export const isoDurationSeconds = (v: unknown): number | null => {
   if (typeof v !== "string") return null;
   const m = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?$/.exec(v);
@@ -307,7 +273,6 @@ export const isoDurationSeconds = (v: unknown): number | null => {
 };
 
 export const str = (v: unknown): string | null => (typeof v === "string" && v.length ? v : null);
-/** Numbers or numeric strings (YouTube sends counts as strings). */
 export const num = (v: unknown): number | null => {
   if (typeof v === "number" && Number.isFinite(v)) return v;
   if (typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v))) return Number(v);
@@ -323,7 +288,6 @@ export const date = (v: unknown): Date | null => {
   return null;
 };
 
-/** A tiny promise cache so parallel calls (posts + metrics) share one paid request. */
 export class TtlCache<T> {
   private map = new Map<string, { at: number; value: Promise<T> }>();
   constructor(private ttlMs: number) {}

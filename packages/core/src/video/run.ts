@@ -1,15 +1,7 @@
-/**
- * Process runner for ffmpeg/ffprobe. Always spawn with an argument array:
- * no shell, so user text can never be interpreted as a command.
- */
 import { spawn } from "node:child_process";
 
 export type VideoErrorCode = "binary_missing" | "timeout" | "failed" | "invalid_input" | "aborted";
 
-/**
- * Error thrown by every video helper. `message` is safe to show to the artist;
- * `stderrTail` and `command` are for server logs only.
- */
 export class VideoError extends Error {
   readonly code: VideoErrorCode;
   readonly stderrTail: string;
@@ -26,18 +18,13 @@ export class VideoError extends Error {
   }
 }
 
-/** Binaries: PATH by default (Homebrew locally, apt in Docker); overridable for odd setups. */
 export const FFMPEG = process.env.FFMPEG_PATH || "ffmpeg";
 export const FFPROBE = process.env.FFPROBE_PATH || "ffprobe";
 
 export type RunOptions = {
-  /** Kill the process after this many ms (default 10 min). */
   timeoutMs?: number;
-  /** Called for every complete stderr line (ffmpeg logs analysis results there). */
   onStderrLine?: (line: string) => void;
-  /** Called for every complete stdout line (used for `-progress pipe:1`). */
   onStdoutLine?: (line: string) => void;
-  /** Keep stdout in memory and return it (ffprobe JSON). Default true. */
   collectStdout?: boolean;
   signal?: AbortSignal;
 };
@@ -47,7 +34,6 @@ export type RunResult = { stdout: string; stderrTail: string };
 const STDERR_TAIL_BYTES = 4000;
 const STDOUT_MAX_BYTES = 32 * 1024 * 1024;
 
-/** Line splitter that keeps a partial trailing line between chunks. */
 function lineReader(cb: ((line: string) => void) | undefined) {
   let buf = "";
   return {
@@ -144,5 +130,4 @@ export function run(cmd: string, args: string[], opts: RunOptions = {}): Promise
   });
 }
 
-/** Common ffmpeg prefix: quiet banner, no interactive stdin, errors + our info parsing. */
 export const FFMPEG_BASE = ["-hide_banner", "-nostdin", "-y"] as const;

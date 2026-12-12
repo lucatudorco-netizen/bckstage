@@ -1,18 +1,3 @@
-/**
- * YouTube Data API v3 with an API key (public data only).
- *
- * Docs (read 2026-12-12):
- *   - channels.list:      https://developers.google.com/youtube/v3/docs/channels/list (forHandle, with or without "@")
- *   - Channel resource:   https://developers.google.com/youtube/v3/docs/channels (contentDetails.relatedPlaylists.uploads,
- *                         statistics.subscriberCount string, hiddenSubscriberCount boolean)
- *   - playlistItems.list: https://developers.google.com/youtube/v3/docs/playlistItems/list (maxResults ≤ 50)
- *   - videos.list:        https://developers.google.com/youtube/v3/docs/videos/list (id: up to 50, comma-separated)
- *   - Video resource:     https://developers.google.com/youtube/v3/docs/videos (statistics.* are strings)
- *
- * Auth: `key=<YOUTUBE_API_KEY>` query parameter. The URL therefore holds the key:
- * it is never logged (requestJson only reports a label).
- * Cost: free; 10k quota units/day, each list call costs 1 unit → 3 units per artist.
- */
 import type { Platform } from "../contracts";
 import { arr, date, isObj, isoDurationSeconds, num, requestJson, requireEnv, str, TtlCache } from "./http";
 import type { ArtistRef, NormalizedMetric, NormalizedPost, SocialSource } from "./types";
@@ -27,10 +12,6 @@ async function yt<T>(label: string, path: string, params: Record<string, string>
   return res.body;
 }
 
-/**
- * What the artist typed → a channel id (UC…) or a handle. Accepts "@name", "name",
- * "name-p1r" (handle with suffix) and channel/handle URLs.
- */
 export function youtubeChannelRef(input: string): string {
   const t = input.trim();
   const url = /youtube\.com\/(?:channel\/(UC[\w-]{22})|(@[\w.-]+))/i.exec(t);
@@ -46,7 +27,6 @@ export class YouTubeSource implements SocialSource {
   private channel(handle: string): Promise<Channel | null> {
     const h = youtubeChannelRef(handle);
     return this.channels.get(h.toLowerCase(), async () => {
-      // A raw channel id (UC…) works too; otherwise treat it as a handle.
       const filter: Record<string, string> = /^UC[\w-]{22}$/.test(h) ? { id: h } : { forHandle: h.startsWith("@") ? h : `@${h}` };
       const body = await yt<{ items?: unknown[] }>("GET channels", "/channels", { part: "contentDetails,statistics", ...filter });
       const item = arr(body?.items).find(isObj);
@@ -112,7 +92,6 @@ export class YouTubeSource implements SocialSource {
     if (platform !== "youtube" || !artist.handles.youtube) return [];
     const ch = await this.channel(artist.handles.youtube);
     if (!ch || ch.subscribers === null) return [];
-    // subscriberCount is rounded down to 3 significant figures by YouTube.
     return [{ platform: "youtube", metric: "subscribers", subject: null, value: ch.subscribers, source: "youtube_api", capturedAt: new Date() }];
   }
 }

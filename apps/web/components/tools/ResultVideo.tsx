@@ -6,7 +6,6 @@ import { api } from "@/lib/api-client";
 import { buttonClass } from "@/components/app";
 import { cn } from "@/lib/utils";
 
-/** A finished vertical clip: playable, downloadable, editable. */
 export function ResultVideo({ mediaId, index, className }: { mediaId: string; index: number; className?: string }) {
   const src = api.mediaUrl(mediaId);
   return (

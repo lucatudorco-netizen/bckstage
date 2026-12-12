@@ -1,10 +1,5 @@
 import { createCn } from "cn/config";
 
-/**
- * Class merging aware of our design tokens (globals.css @theme). Without this,
- * `text-subhead` (a size) and `text-muted` (a colour) look like the same group
- * and one of them gets dropped.
- */
 export const cn = createCn({
   extend: {
     classGroups: {

@@ -2,10 +2,6 @@
 import { useCallback } from "react";
 import { useToast } from "@/components/app";
 
-/**
- * Copies a link and confirms with a toast. Where the clipboard API isn't
- * available (plain http on a phone), it selects the text so the user can copy it.
- */
 export function useCopyLink() {
   const toast = useToast();
   return useCallback(

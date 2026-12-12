@@ -12,7 +12,6 @@ const TABS = [
   { href: "/profile", label: "Profil", icon: User },
 ] as const;
 
-/** Bottom tab bar for the artist app's top-level screens. */
 export function TabBar() {
   const path = usePathname();
   return (

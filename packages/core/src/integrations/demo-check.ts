@@ -1,9 +1,3 @@
-/**
- * Offline check of the integrations (no network, no keys):
- *   BCKSTAGE_FORCE_DEMO=1 pnpm --filter @bckstage/core exec tsx src/integrations/demo-check.ts
- * Exercises the demo implementations, plus the live normalizers and the webhook
- * signature check against hand-made inputs shaped like the docs.
- */
 import { createHmac } from "node:crypto";
 import { demoId } from "../lib/demo-id";
 import { getCoverGenerators, getListenersSource, getPostingProvider, getPushSender, getSocialSources, getTrendSource } from "./index";

@@ -5,7 +5,6 @@ import { Sheet, buttonClass } from "@/components/app";
 import { api } from "@/lib/api-client";
 import { shortDate } from "@/lib/format";
 
-/** Full-size cover preview with its AI label and a download. */
 export function CoverSheet({ cover, onClose }: { cover: Media | null; onClose: () => void }) {
   return (
     <Sheet open={cover !== null} onClose={onClose} title="Copertă">

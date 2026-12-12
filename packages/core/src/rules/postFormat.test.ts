@@ -1,4 +1,3 @@
-/** Run: pnpm --filter @bckstage/core exec tsx --test src/rules/postFormat.test.ts */
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { classifyPostFormat, hashtagsOf, isOriginalSound, isPostFormat } from "./postFormat";
@@ -13,7 +12,6 @@ test("keywords, including Romanian with diacritics", () => {
   assert.equal(classifyPostFormat({ platform: "instagram", caption: "piesă nouă, vineri pe toate platformele" }), "release_promo");
   assert.equal(classifyPostFormat({ platform: "tiktok", caption: "aseară pe scenă la Cluj 🔥" }), "concert");
   assert.equal(classifyPostFormat({ platform: "tiktok", caption: "#behind_the_scenes de la filmare" }), "bts");
-  // "backstage" is BTS, not a concert ("stage" must match as a whole word)
   assert.equal(classifyPostFormat({ platform: "tiktok", caption: "backstage before the show" }), "bts");
 });
 

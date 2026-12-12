@@ -1,24 +1,9 @@
-/**
- * DataRef ids the agents may cite, and the code that drops anything else.
- * Every ref an agent returns is checked against what was in its input; unknown
- * ids are dropped and known ids get their canonical label back (so a label
- * can't carry a number the model made up).
- *
- * Id conventions (same as fixtures/build.ts):
- *  - post:    the post id
- *  - metric:  "<artistId>:format:<format>"           (per-format stats)
- *             "<artistId>:<platform>:<metric>[:<subject>]" and the short
- *             "<artistId>:<metric>[:<subject>]"       (metric snapshots)
- *  - release / trend / answer: ids given in the input
- */
 import { humanizeIsoDates } from "../rules/humanQuestions";
 import { Source, type DataRef, type IdeaPool, type PersonaSheet } from "../contracts";
 import type { ArtistStats, CalendarContext, TrendInput } from "./types";
 
 const fmt = (n: number) => n.toLocaleString("ro-RO");
-/** "2,1×" (Romanian decimal comma). */
 export const times = (v: number) => `${v.toFixed(1).replace(".", ",")}×`;
-/** "de 2,1 ori mai multe vizualizări ca de obicei" — a multiple vs the artist's median, in plain Romanian. */
 export const vsUsual = (v: number) =>
   v >= 1.05 ? `de ${v.toFixed(1).replace(".", ",")} ori mai multe vizualizări ca de obicei` : v <= 0.95 ? `mai puține vizualizări ca de obicei (${times(v)})` : "cam cât de obicei";
 
@@ -26,7 +11,6 @@ export const formatRefId = (artistId: string, format: string) => `${artistId}:fo
 export const metricRefId = (artistId: string, metric: string, subject?: string | null, platform?: string) =>
   [artistId, platform, metric, subject].filter(Boolean).join(":");
 
-/** Romanian name of a format key ("studio_snippet" → "Fragmente din studio"), shown to the artist. */
 export const FORMAT_NAMES: Record<string, string> = {
   music_video: "Videoclipuri",
   release_promo: "Anunțuri de lansare",
@@ -100,7 +84,6 @@ export class RefIndex {
   private refs = new Map<string, DataRef>();
 
   add(ref: DataRef | null | undefined): this {
-    // Labels are read by people: dates as "Thu 31 Dec", never ISO.
     if (ref && ref.id && !this.refs.has(ref.id)) this.refs.set(ref.id, { ...ref, label: humanizeIsoDates(ref.label) });
     return this;
   }
@@ -123,7 +106,6 @@ export class RefIndex {
 
   addStats(stats: ArtistStats): this {
     const aid = stats.artist.id;
-    // Every ref carries the source and date of the numbers in its label (non-negotiable 2).
     const stamp = (raw?: string, capturedAt?: string) => {
       const source = Source.safeParse(raw);
       return { ...(source.success ? { source: source.data } : {}), ...(capturedAt ? { capturedAt } : {}) };
@@ -168,7 +150,6 @@ export class RefIndex {
     return this;
   }
 
-  /** Keeps only refs whose id is known, once each, with the known label. */
   clean(refs: DataRef[] | null | undefined): DataRef[] {
     const seen = new Set<string>();
     const out: DataRef[] = [];
@@ -182,7 +163,6 @@ export class RefIndex {
   }
 }
 
-/** Every ref an input exposes, for one agent call. */
 export function refIndexFor(src: {
   stats?: ArtistStats | null;
   persona?: Pick<PersonaSheet, "contentPillars" | "bestTimes"> | null;
@@ -192,7 +172,6 @@ export function refIndexFor(src: {
   calendar?: CalendarContext | null;
   refs?: DataRef[] | null;
 }): RefIndex {
-  // Stats first: their labels are computed in code and win over any other label.
   return new RefIndex()
     .addStats(src.stats ?? emptyStats())
     .addAll(src.refs)

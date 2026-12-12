@@ -5,7 +5,6 @@ import { Button, ButtonLink, Mascot, Screen } from "@/components/app";
 import { DemoSheet } from "@/components/onboarding/DemoSheet";
 import { welcomeCopy } from "@/components/onboarding/copy";
 
-/** `/`: the first screen. Sign up, open the demo, or log in. */
 export default function WelcomePage() {
   const [demoOpen, setDemoOpen] = useState(false);
   return (

@@ -1,8 +1,3 @@
-/**
- * Renders the stable context the live agents read: the artist's numbers
- * (computed in code, rules/stats.ts) and persona. This text goes first in the
- * request with cache_control, so keep it deterministic for the same input.
- */
 import type { IdeaPool, PersonaDraft, PersonaSheet } from "../contracts";
 import { formatLabel, formatRefId, metricLabel, metricRefId, postLabel, times } from "./refs";
 import type { ArtistStats, PreferenceInput, TrendInput } from "./types";
@@ -10,7 +5,6 @@ import type { ArtistStats, PreferenceInput, TrendInput } from "./types";
 const fmt = (n: number | null) => (n == null ? "unknown" : n.toLocaleString("en-US"));
 const MAX_POSTS = 60;
 
-/** The artist's data block. Everything the model may cite has its ref id next to it. */
 export function statsDossier(stats: ArtistStats): string {
   const a = stats.artist;
   const lines: string[] = [];
@@ -67,7 +61,6 @@ export function statsDossier(stats: ArtistStats): string {
   return lines.join("\n");
 }
 
-/** Compact post list for agents that don't need the full numbers (labels only). */
 export function postIndexDossier(stats: ArtistStats): string {
   return ["<post_refs>", ...stats.posts.slice(0, MAX_POSTS).map((p) => `- ${p.id}: ${postLabel(p)}`), "</post_refs>"].join("\n");
 }

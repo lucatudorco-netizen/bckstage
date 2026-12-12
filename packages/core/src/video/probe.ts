@@ -18,7 +18,6 @@ const num = (v: unknown): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
-/** Rotation in degrees from the display matrix side data (new) or the `rotate` tag (old muxers). */
 function rotationOf(s: FfprobeStream): number {
   for (const sd of s.side_data_list ?? []) {
     const r = num(sd.rotation);
@@ -27,11 +26,6 @@ function rotationOf(s: FfprobeStream): number {
   return num(s.tags?.rotate) ?? 0;
 }
 
-/**
- * ffprobe metadata. Width/height are the *display* size: phone videos stored
- * landscape with a 90/270 rotation are reported portrait (ffmpeg autorotates
- * when decoding, so filters see the same size).
- */
 export async function probe(absPath: string, opts: { timeoutMs?: number } = {}): Promise<ProbeResult> {
   await assertReadableFile(absPath);
   const { stdout } = await run(FFPROBE, ["-v", "error", "-print_format", "json", "-show_format", "-show_streams", absPath], {

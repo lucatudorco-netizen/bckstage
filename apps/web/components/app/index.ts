@@ -12,3 +12,4 @@ export { Mascot } from "./Mascot";
 export { StepsList } from "./Steps";
 export { Sheet } from "./Sheet";
 export { ToastProvider, useToast } from "./Toast";
+export { WhyDetails } from "./WhyDetails";

@@ -2,7 +2,6 @@ import type { Metric } from "@bckstage/core/contracts";
 import { compact, deltaPct } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-/** A number tile: label, big value, weekly change. Missing data says so instead of inventing. */
 export function StatTile({ label, metric, missing, className, format = compact }: { label: string; metric?: Metric | null; missing?: string | null; className?: string; format?: (n: number) => string }) {
   const d = metric ? deltaPct(metric.delta7d) : null;
   return (
@@ -20,7 +19,6 @@ export function StatTile({ label, metric, missing, className, format = compact }
   );
 }
 
-/** Thin progress bar (goal, uploads). */
 export function ProgressBar({ value, label, className }: { value: number; label?: string; className?: string }) {
   const v = Math.max(0, Math.min(100, value));
   return (

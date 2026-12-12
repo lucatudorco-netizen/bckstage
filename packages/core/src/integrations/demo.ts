@@ -1,8 +1,3 @@
-/**
- * Demo implementations: no network, no keys. Demo artists get fixture data
- * (source "demo", shown as "Simulated"); everyone else gets an honest "no data"
- * ([] / null), never invented numbers.
- */
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -32,12 +27,10 @@ import type {
 } from "./types";
 
 const PUBLISH_PLATFORMS: PublishPlatform[] = ["tiktok", "instagram", "youtube", "facebook"];
-/** plan/06: the demo provider reports "posted" after 2 s. */
 export const DEMO_PUBLISH_DELAY_MS = 2_000;
 
 type Demo = { kind: "fixture"; key: string; fx: ArtistFixture } | { kind: "shadow"; key: string; s: ShadowArtistFixture };
 
-/** Resolves a demo key ("trap", "shadow-1") or a demo artist id to its fixture. */
 export function findDemo(keyOrId: string | null | undefined): Demo | null {
   if (!keyOrId) return null;
   for (const [key, fx] of Object.entries(demoArtists)) {
@@ -52,7 +45,6 @@ export function findDemo(keyOrId: string | null | undefined): Demo | null {
 const shadowHandles = (s: ShadowArtistFixture): Partial<Record<Platform, string>> => ({ [s.mainPlatform]: s.name.toLowerCase().replace(/[^a-z]/g, "") });
 const handlesOf = (d: Demo) => (d.kind === "fixture" ? d.fx.handles : shadowHandles(d.s));
 
-/** Mirrors seedShadowArtists in fixtures/seed.ts (same RNG sequence) so re-ingesting keeps the seeded numbers. */
 function shadowPosts(s: ShadowArtistFixture, today: string, capturedAt: Date): NormalizedPost[] {
   const at = (day: string, time = "06:00") => zonedInstant(day, time, DEFAULT_TZ);
   const rand = seededRandom(`${s.key}/shadow`);
@@ -158,7 +150,6 @@ export class DemoListenersSource implements ListenersSource {
   }
 }
 
-/** providerPostId: `demo:<createdAtMs>:<platforms>:<plannedPostId>`. */
 const encodeDemoPost = (req: PublishRequest) => `demo:${Date.now()}:${req.platforms.map((p) => p.platform).join(",")}:${req.plannedPostId}`;
 
 export class DemoPostingProvider implements PostingProvider {
@@ -173,15 +164,12 @@ export class DemoPostingProvider implements PostingProvider {
     return `${config.appUrl}/onboarding/connect?connected=${platform}&demo=1`;
   }
 
-  /** "Connected" accounts = the artist's handles on platforms we can publish to. */
   async listAccounts(profileId: string): Promise<ConnectedAccount[]> {
     const ref = profileId.replace(/^demo-profile-/, "");
     const d = findDemo(ref);
     let handles: Partial<Record<Platform, string>> = d ? handlesOf(d) : {};
     if (!d) {
       try {
-        // Real (non-demo) artist in demo mode: only the platforms that went through the
-        // connect link count as connected (a typed handle is not a connection).
         const [{ db }, { socialAccounts }, { and, eq }] = await Promise.all([import("../db/client"), import("../db/schema"), import("drizzle-orm")]);
         const rows = await db
           .select({ platform: socialAccounts.platform, handle: socialAccounts.handle })
@@ -235,7 +223,6 @@ export class DemoPostingProvider implements PostingProvider {
   }
 }
 
-/** Local render (ffmpeg, free): gradient + title. */
 export class DemoCoverGenerator implements CoverGenerator {
   readonly name = "demo" as const;
 

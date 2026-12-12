@@ -1,7 +1,6 @@
 "use client";
 import { cn } from "@/lib/utils";
 
-/** Step heading in the wizard: the question (progress lives in the header segments). */
 export function StepHeading({ title, hint }: { title: string; hint?: string }) {
   return (
     <div className="flex flex-col gap-2.5">
@@ -11,7 +10,6 @@ export function StepHeading({ title, hint }: { title: string; hint?: string }) {
   );
 }
 
-/** Inset grouped form section: rows separated by hairlines. */
 export function FieldGroup({ children, footer }: { children: React.ReactNode; footer?: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
@@ -21,7 +19,6 @@ export function FieldGroup({ children, footer }: { children: React.ReactNode; fo
   );
 }
 
-/** A labelled native date row. The whole row is tappable; iOS opens its wheel picker. */
 export function DateRow({ label, value, min, onChange, invalid }: { label: string; value: string; min?: string; onChange: (v: string) => void; invalid?: boolean }) {
   return (
     <label className="flex min-h-[52px] items-center justify-between gap-3 px-4">
@@ -42,7 +39,6 @@ export function DateRow({ label, value, min, onChange, invalid }: { label: strin
   );
 }
 
-/** A labelled single-line text row. */
 export function TextRow({ label, value, placeholder, onChange, maxLength = 80 }: { label: string; value: string; placeholder?: string; onChange: (v: string) => void; maxLength?: number }) {
   return (
     <label className="flex min-h-[52px] items-center justify-between gap-3 px-4">

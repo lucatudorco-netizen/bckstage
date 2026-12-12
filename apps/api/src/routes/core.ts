@@ -6,9 +6,7 @@ import { z } from "zod";
 import type { AppEnv } from "../env";
 import { reply, validate } from "../lib/http";
 
-/** Login, demo login, /me and job polling. */
 export const core = new Hono<AppEnv>()
-  // Email + password; creates the account when the email is new.
   .post("/login", validate("json", LoginRequest), async (c) => {
     const { headers, response } = await emailLogin(c.req.valid("json"));
     for (const cookie of headers.getSetCookie()) c.header("Set-Cookie", cookie, { append: true });

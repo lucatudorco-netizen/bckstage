@@ -3,7 +3,6 @@ import { forwardRef, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** iOS inset grouped form: fields share one card, separated by hairlines. */
 export function FieldGroup({ children, className, footer }: { children: React.ReactNode; className?: string; footer?: React.ReactNode }) {
   return (
     <div className={cn("flex flex-col gap-2", className)}>
@@ -15,11 +14,9 @@ export function FieldGroup({ children, className, footer }: { children: React.Re
 
 type FieldProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, "size"> & {
   label: string;
-  /** Text shown inside the field before the value, e.g. "@". */
   prefix?: string;
 };
 
-/** One row of a FieldGroup. The label stays visible above the value (no placeholder-only labels). */
 export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ label, prefix, className, type, id, ...rest }, ref) {
   const [revealed, setRevealed] = useState(false);
   const isPassword = type === "password";
@@ -54,7 +51,6 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ l
   );
 });
 
-/** Inline message under a form: what went wrong and what to do. */
 export function FormMessage({ children, tone = "bad" }: { children: React.ReactNode; tone?: "bad" | "muted" }) {
   return (
     <p role={tone === "bad" ? "alert" : undefined} className={cn("px-4 text-footnote", tone === "bad" ? "text-bad" : "text-muted")}>

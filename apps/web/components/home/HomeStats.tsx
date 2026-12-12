@@ -2,7 +2,6 @@ import type { Goal, Metric, Stat } from "@bckstage/core/contracts";
 import { ProgressBar, SourceBadge, StatTile } from "@/components/app";
 import { full, shortDate } from "@/lib/format";
 
-/** Three numbers: two side by side, the third full width (long labels and "missing" notes fit). */
 export function StatsGrid({ stats }: { stats: Stat[] }) {
   return (
     <div className="grid grid-cols-2 gap-3">
@@ -55,7 +54,6 @@ const METRIC_WORD: Record<string, string> = {
 };
 const PLATFORM_WORD: Record<string, string> = { spotify: "Spotify", tiktok: "TikTok", instagram: "Instagram", youtube: "YouTube", facebook: "Facebook" };
 
-/** goal.current is null: say exactly which number is missing (never estimate). */
 function missingGoalMessage(goal: Goal): string {
   const [platform, metric = platform] = goal.metric.split(":");
   const what = METRIC_WORD[metric] ?? metric.replaceAll("_", " ");
@@ -64,7 +62,6 @@ function missingGoalMessage(goal: Goal): string {
   return `Încă nu avem ${what} ${subject}, deci nu putem arăta progresul.`.replace(/\s+/g, " ");
 }
 
-/** One source line for every number on the screen, deduplicated. */
 export function StatsSource({ stats, goal }: { stats: Stat[]; goal: Goal | null }) {
   const metrics = [...stats.map((s) => s.metric), goal?.current ?? null].filter((m): m is Metric => m !== null);
   const seen = new Set<string>();

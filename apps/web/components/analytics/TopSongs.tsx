@@ -9,10 +9,8 @@ const METRIC_LABEL: Record<string, string> = { streams: "stream-uri", song_strea
 
 type Song = NonNullable<Analytics["topSongs"]>[number];
 
-/** How many songs we list under the #1 card. */
 const MAX_ROWS = 4;
 
-/** "Best songs": the #1 song big, with its cover, then #2–#5 as compact rows. */
 export function TopSongs({ songs }: { songs: Song[] }) {
   const [top, ...rest] = songs;
   if (!top) return null;
@@ -163,7 +161,6 @@ function SongRow({
   );
 }
 
-/** Release artwork, or a plain neutral tile when we don't have it (never invented art). */
 function Cover({ song, className }: { song: Song; className?: string }) {
   if (song.coverUrl) {
     // eslint-disable-next-line @next/next/no-img-element

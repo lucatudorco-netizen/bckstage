@@ -2,7 +2,6 @@
 import { useEffect } from "react";
 import { cn } from "@/lib/utils";
 
-/** Bottom sheet (iOS style): focused task, Cancel/confirm in the header or a bottom action. */
 export function Sheet({ open, onClose, title, children, className }: { open: boolean; onClose: () => void; title?: string; children: React.ReactNode; className?: string }) {
   useEffect(() => {
     if (!open) return;

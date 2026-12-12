@@ -1,10 +1,3 @@
-/**
- * Post format classifier: one cheap batched Claude call (effort "low") that tags
- * an artist's unclassified posts with a format key from rules/postFormat.ts.
- * Used only for real artists with live data; demo artists and demo mode use the
- * deterministic keyword classifier, which is also the fallback for any post the
- * model skips or when the call fails.
- */
 import { PostFormatClassification } from "../contracts";
 import { classifyPostFormat, hashtagsOf, isOriginalSound, POST_FORMATS, type FormatInput, type PostFormat } from "../rules/postFormat";
 import { runAgent } from "./client";
@@ -23,7 +16,6 @@ Pick exactly one format key per post from the list. Base it only on the data giv
 const vocabulary = () =>
   ["<formats>", ...Object.entries(POST_FORMATS).map(([k, d]) => `${k}: ${d}`), "</formats>"].join("\n");
 
-/** Returns a format for every post id (model answer when valid, keyword fallback otherwise). */
 export async function classifyFormatsLive(ctx: AgentCtx, posts: ClassifyPost[]): Promise<Map<string, PostFormat>> {
   const out = new Map<string, PostFormat>(posts.map((p) => [p.id, classifyPostFormat(p)]));
   if (!posts.length) return out;
@@ -50,7 +42,6 @@ export async function classifyFormatsLive(ctx: AgentCtx, posts: ClassifyPost[]):
   for (const r of res.posts) {
     const post = posts[r.postIndex];
     if (!post) continue;
-    // A low-confidence "other" from the model shouldn't erase a keyword hit.
     if (r.format === "other" && out.get(post.id) !== "other") continue;
     out.set(post.id, r.format);
   }

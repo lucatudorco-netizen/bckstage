@@ -21,7 +21,6 @@ import { useAcceptAll, useTimeline } from "@/lib/queries";
 
 type Row = { post: PlannedPost; decision: "approve" | "reject" | null };
 
-/** Server status, with the artist's not-yet-sent decisions on top. */
 function rowsOf(t: Timeline, local: ReturnType<typeof useReviewDecisions>["local"]): Row[] {
   return t.posts
     .filter((p) => p.status !== "rejected_by_critic")
@@ -74,7 +73,6 @@ function Review({ timeline }: { timeline: Timeline }) {
   const accepted = rows.filter((r) => r.decision === "approve").length;
   const stillBuilding = timeline.status === "generating" || timeline.status === "needs_input" || timeline.status === "draft";
 
-  // Once every post is decided and saved, the plan goes live on the calendar.
   const activated = useRef(false);
   const serverPending = timeline.posts.some((p) => p.status === "pending_artist");
   useEffect(() => {
@@ -208,7 +206,6 @@ function Review({ timeline }: { timeline: Timeline }) {
   );
 }
 
-/** The full script, caption and hashtags behind "More". */
 function ScriptSheet({ post, onClose }: { post: PlannedPost | null; onClose: () => void }) {
   return (
     <Sheet open={post !== null} onClose={onClose} title={post ? namePlatforms(post.title) : undefined}>

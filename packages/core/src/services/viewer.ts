@@ -3,13 +3,11 @@ import { db } from "../db/client";
 import { artists, member, organization, user } from "../db/schema";
 import { ServiceError } from "./errors";
 
-/** Who is calling, resolved once per request by the API's auth middleware. */
 export type Viewer = {
   userId: string;
   name: string;
   email: string;
   artistId: string | null;
-  /** Organization where the user is owner/admin (label routes). */
   adminOrgId: string | null;
   isDemo: boolean;
 };

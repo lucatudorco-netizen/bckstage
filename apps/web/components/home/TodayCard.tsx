@@ -6,7 +6,6 @@ import { fromIso } from "@/components/calendar/dates";
 import { namePlatforms } from "@/components/plan/labels";
 import { isImagePost } from "@/components/post/mediaType";
 
-/** The one thing to do today (or the next post when today is free). */
 export function TodayCard({ post, isToday }: { post: PlannedPost; isToday: boolean }) {
   const platformList = platforms(post.platforms);
   return (
@@ -46,7 +45,6 @@ const STATUS_NOTE: Partial<Record<PlannedPost["status"], string>> = {
 
 function whenLabel(post: PlannedPost, isToday: boolean): string {
   const day = isToday ? (post.time && Number(post.time.slice(0, 2)) >= 17 ? "Diseară" : "Azi") : relativeDay(post.date);
-  // "în 3 zile, 19:00" reads badly; within the week the weekday is clearer.
   const dayLabel = day.startsWith("în ") ? capitalize(fromIso(post.date).toLocaleDateString("ro-RO", { weekday: "long" })) : day;
   return post.time ? `${dayLabel}, ${post.time}` : dayLabel;
 }

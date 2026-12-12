@@ -3,7 +3,6 @@ import { shortDate, sourceLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { namePlatforms } from "./labels";
 
-/** "Why this fits you": the reason plus the artist's own data it rests on. */
 export function WhyFits({ why, className }: { why: PlannedPost["why"]; className?: string }) {
   if (!why.text && why.dataRefs.length === 0) return null;
   return (
@@ -24,7 +23,6 @@ export function WhyFits({ why, className }: { why: PlannedPost["why"]; className
   );
 }
 
-/** "TikTok · 12 dec.", "Simulat", or null when the ref doesn't say where its number comes from. */
 function refSource(ref: DataRef): string | null {
   if (!ref.source) return null;
   if (ref.source === "demo") return "Simulat";

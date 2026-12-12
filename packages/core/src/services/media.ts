@@ -23,11 +23,9 @@ const EXT: Record<string, string> = {
   "image/webp": "webp",
 };
 
-/** Repo root (this file is packages/core/src/services); relative UPLOAD_DIR resolves from there. */
 const REPO_ROOT = path.resolve(import.meta.dirname, "../../../..");
 export const uploadRoot = () => path.resolve(REPO_ROOT, config.uploadDir);
 
-/** Reserves an id and a path for an upload; the API streams the bytes there. */
 export async function prepareUpload(artistId: string, mime: string) {
   if (!ALLOWED.test(mime)) throw badRequest("bad_type", "Încarcă un video (MP4, MOV, WebM) sau o imagine (JPG, PNG, WebP).");
   const id = randomUUID();
@@ -36,11 +34,9 @@ export async function prepareUpload(artistId: string, mime: string) {
   return { id, rel, abs: path.join(uploadRoot(), rel) };
 }
 
-/** Saves the media row once the file is on disk; an approved post with media becomes media_ready. */
 export async function finishUpload(args: { artistId: string; id: string; rel: string; mime: string; plannedPostId?: string; kind?: MediaKind; title?: string }) {
   if (args.kind === "archive" && !args.mime.startsWith("video/")) throw badRequest("not_video", "În arhivă intră doar video-uri (MP4, MOV, WebM).");
   if (args.plannedPostId) await getPlannedPostRow(args.artistId, args.plannedPostId);
-  // Duration and size from ffprobe (best effort: an unreadable file still uploads).
   let meta: { durationSec: number | null; width: number | null; height: number | null } = { durationSec: null, width: null, height: null };
   if (args.mime.startsWith("video/")) {
     try {
@@ -68,7 +64,6 @@ export async function finishUpload(args: { artistId: string; id: string; rel: st
       .set({ status: "media_ready" })
       .where(and(eq(plannedPosts.id, args.plannedPostId), eq(plannedPosts.status, "approved")));
   }
-  // A live clip uploaded for Content refresh goes straight into the archive, ready to use.
   if (args.kind === "archive") {
     await db.insert(archiveItems).values({
       artistId: args.artistId,
@@ -98,7 +93,6 @@ export async function getMediaRow(artistId: string, id: string) {
   return row;
 }
 
-/** Absolute path + size for streaming GET /api/media/:id/file. */
 export async function mediaFile(artistId: string, id: string) {
   const row = await getMediaRow(artistId, id);
   const abs = path.join(uploadRoot(), row.path);

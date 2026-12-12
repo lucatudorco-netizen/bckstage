@@ -14,7 +14,6 @@ const where = (k: Key) =>
     k.subject ? eq(metricSnapshots.subject, k.subject) : isNull(metricSnapshots.subject),
   );
 
-/** Latest value with its 7-day change. Null when we have no snapshot at all. */
 export async function latestMetric(k: Key): Promise<Metric | null> {
   const rows = await db.select().from(metricSnapshots).where(where(k)).orderBy(desc(metricSnapshots.capturedAt)).limit(1);
   const last = rows[0];
@@ -30,7 +29,6 @@ export async function latestMetric(k: Key): Promise<Metric | null> {
   return { value: last.value, delta7d: delta, source: last.source, capturedAt: last.capturedAt.toISOString() };
 }
 
-/** Daily series for the last `days` days (one point per day, latest of the day). */
 export async function metricSeries(k: Key & { label: string }, days = 30): Promise<Series | null> {
   const since = zonedInstant(addDays(todayIn(), -(days - 1)), "00:00");
   const rows = await db
@@ -61,7 +59,6 @@ const PLATFORM_NAME: Record<Platform, string> = {
 };
 export const platformName = (p: Platform) => PLATFORM_NAME[p];
 
-/** Romanian metric names (plan/20 glossary): label + the "we don't have your …" phrase. */
 const METRIC_NAME: Record<string, { name: string; yours: string }> = {
   followers: { name: "urmăritori", yours: "urmăritorii tăi" },
   subscribers: { name: "abonați", yours: "abonații tăi" },
@@ -70,7 +67,6 @@ const METRIC_NAME: Record<string, { name: string; yours: string }> = {
   streams: { name: "stream-uri", yours: "stream-urile" },
   song_streams: { name: "stream-uri", yours: "stream-urile" },
 };
-/** "urmăritori", "stream-uri"… (lowercase noun). */
 export const metricNoun = (metric: string) => METRIC_NAME[metric]?.name ?? metric.replace(/_/g, " ");
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -81,7 +77,6 @@ export function metricLabel(platform: Platform, metric: string, subject?: string
   return `${cap(name)} ${platformName(platform)}`;
 }
 
-/** "Nu avem încă vizualizările tale din ultimele 7 zile de pe TikTok." */
 function missingText(platform: Platform, metric: string, subject?: string | null) {
   const yours = METRIC_NAME[metric]?.yours ?? metric.replace(/_/g, " ");
   if (subject) return `Nu avem încă ${yours} pentru ${subject}.`;
@@ -89,7 +84,6 @@ function missingText(platform: Platform, metric: string, subject?: string | null
   return `Nu avem încă ${yours} de pe ${platformName(platform)}.`;
 }
 
-/** A Stat, honest when missing: "Nu avem încă urmăritorii tăi de pe TikTok." */
 export async function stat(k: Key): Promise<Stat> {
   const metric = await latestMetric(k);
   const label = metricLabel(k.platform, k.metric, k.subject);

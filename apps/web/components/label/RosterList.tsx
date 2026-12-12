@@ -10,7 +10,6 @@ import { consistencyLine, goalStatus, isLowConsistency, keyStat, sharedSource, S
 import { SegmentedControl } from "./SegmentedControl";
 import { count, deltaTone } from "./ui";
 
-/** Every artist on the roster, sortable, each row opening the read-only detail. */
 export function RosterList({ artists }: { artists: RosterArtist[] }) {
   const [sort, setSort] = useState<SortKey>("momentum");
   const sorted = useMemo(() => sortRoster(artists, sort), [artists, sort]);

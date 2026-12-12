@@ -27,7 +27,6 @@ export function CalendarView({ initialDate }: { initialDate: string | null }) {
   const { data, isPending, isError, error, refetch } = useCalendar(from, to);
   const { moved, move } = useMoveToTomorrow();
 
-  // A post moved a moment ago shows on its new day right away (the request waits out the undo window).
   const items = useMemo(
     () =>
       (data?.items ?? []).map((item): CalendarItem => {

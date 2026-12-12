@@ -2,7 +2,6 @@ import type { Goal } from "@bckstage/core/contracts";
 import { Card, Dot, ProgressBar, SourceBadge } from "@/components/app";
 import { full, shortDate } from "@/lib/format";
 
-/** Where the artist stands against their goal. Says so when we don't have the current number. */
 export function GoalProgressCard({ goal }: { goal: Goal }) {
   const pct = goal.current ? Math.round((goal.current.value / goal.target) * 100) : null;
   return (

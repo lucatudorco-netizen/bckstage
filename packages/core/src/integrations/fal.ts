@@ -1,24 +1,8 @@
-/**
- * fal.ai FLUX schnell through the REST queue: the fallback cover generator.
- *
- * Docs (read 2026-12-12):
- *   - Queue API:   https://fal.ai/docs/model-apis/model-endpoints/queue
- *                  (POST https://queue.fal.run/fal-ai/flux/schnell → request_id, status_url, response_url;
- *                  status IN_QUEUE | IN_PROGRESS | COMPLETED; status/result URLs drop the "/schnell" subpath;
- *                  auth `Authorization: Key <FAL_KEY>`)
- *   - Model schema: https://fal.ai/models/fal-ai/flux/schnell/api
- *                  (prompt, image_size square_hd, seed, num_images, output_format jpeg|png, enable_safety_checker;
- *                  output images[].url, has_nsfw_concepts[])
- *
- * Cost: ~$0.003 per megapixel (plan/09; a 1024×1024 square_hd image ≈ 1 MP).
- * fal has no estimate endpoint, so estimate() returns that list price.
- */
 import { arr, downloadBytes, IntegrationError, isObj, requestJson, requireEnv, sleep, sniffImageMime, str } from "./http";
 import type { CoverGenerator, GeneratedImage } from "./types";
 
 export const FAL_QUEUE = "https://queue.fal.run";
 export const FAL_MODEL = "fal-ai/flux/schnell";
-/** Status/result URLs use owner/app only. */
 const FAL_APP = "fal-ai/flux";
 const LIST_PRICE_USD = 0.003;
 const POLL_MS = 1_500;
@@ -37,7 +21,6 @@ export class FalGenerator implements CoverGenerator {
     const submit = await requestJson<Record<string, unknown>>("fal", "POST queue submit", `${FAL_QUEUE}/${FAL_MODEL}`, {
       json: { prompt, image_size: "square_hd", seed: opts.seed, num_images: 1, output_format: "jpeg", enable_safety_checker: true },
       headers: auth(),
-      // No idempotency key on fal: only 429 (refused) is retried.
       idempotent: false,
       timeoutMs: 30_000,
     });

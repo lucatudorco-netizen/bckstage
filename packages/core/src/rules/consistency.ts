@@ -2,7 +2,6 @@ import type { Consistency } from "../contracts";
 
 type Row = { kind: string; status: string; date: string };
 
-/** Planned vs posted vs missed for content posts up to today. */
 export function consistencyOf(rows: Row[], today: string): Consistency {
   const content = rows.filter((r) => r.kind === "content" && r.date <= today);
   const posted = content.filter((r) => r.status === "posted").length;

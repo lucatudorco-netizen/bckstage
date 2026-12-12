@@ -1,14 +1,3 @@
-/**
- * Auto shorts: find the 3–5 most energetic, non-overlapping 15–30 s moments.
- *
- * One ffmpeg decode pass measures
- *  - momentary loudness (ebur128, 10 values/s → mean per 1 s window), and
- *  - scene cuts (select='gt(scene,0.4)' + showinfo, on a 320 px copy).
- * Each 1 s window gets an energy score (loudness level + loudness rise + cut
- * density). Cores = the `count` non-overlapping `min`-second windows with the
- * highest total energy (small DP); each is grown towards `max` while its
- * neighbours stay energetic, and its start is snapped to a nearby scene cut. No audio → cut density only; nothing usable → evenly spaced.
- */
 import { probe } from "./probe";
 import { FFMPEG, run, VideoError } from "./run";
 import type { ProgressFn, Segment } from "./types";
@@ -16,13 +5,10 @@ import type { ProgressFn, Segment } from "./types";
 export type ScoredSegment = Segment & { score: number };
 export type VideoAnalysis = {
   durationSec: number;
-  /** Mean momentary loudness (LUFS, floored at -60) per 1 s window, or null without audio. */
   loudness: number[] | null;
-  /** Scene cut times in seconds. */
   sceneCuts: number[];
 };
 
-/** Analysis only looks at the first 20 minutes (artist uploads are clips, not concerts). */
 export const MAX_ANALYSIS_SEC = 20 * 60;
 const SILENCE_LUFS = -60;
 const SCENE_THRESHOLD = 0.4;
@@ -41,7 +27,6 @@ function percentile(values: number[], p: number): number {
   return (s[lo] ?? 0) + ((s[hi] ?? 0) - (s[lo] ?? 0)) * (idx - lo);
 }
 
-/** Single decode pass: loudness per second + scene cuts. */
 export async function analyzeVideo(absPath: string, opts: { onProgress?: ProgressFn; signal?: AbortSignal } = {}): Promise<VideoAnalysis> {
   const info = await probe(absPath);
   if (info.durationSec === null) throw new VideoError("invalid_input", "N-am putut citi durata video-ului.", { command: `no duration: ${absPath}` });
@@ -53,7 +38,6 @@ export async function analyzeVideo(absPath: string, opts: { onProgress?: Progres
   const maps: string[] = [];
   if (hasVideo) {
     graph.push(`[0:v:0]scale=320:-2,select='eq(n,0)+gt(scene,${SCENE_THRESHOLD})',showinfo[v]`);
-    // Frame 0 always passes: a null output with zero frames makes ffmpeg fail.
     maps.push("-map", "[v]");
   }
   if (info.hasAudio) {
@@ -89,7 +73,6 @@ export async function analyzeVideo(absPath: string, opts: { onProgress?: Progres
           const raw = Number.parseFloat(m[2] ?? "");
           const lufs = Number.isFinite(raw) ? Math.max(raw, SILENCE_LUFS) : SILENCE_LUFS;
           if (Number.isFinite(t)) {
-            // M at time t covers [t-0.4, t]; attribute it to the window holding its centre.
             const w = clamp(Math.floor(t - 0.2), 0, windows - 1);
             sums[w] = (sums[w] ?? 0) + lufs;
             counts[w] = (counts[w] ?? 0) + 1;
@@ -112,7 +95,6 @@ export async function analyzeVideo(absPath: string, opts: { onProgress?: Progres
   return { durationSec, loudness, sceneCuts: [...new Set(cuts)].sort((a, b) => a - b) };
 }
 
-/** Energy score in 0..1 per 1 s window. Returns null when nothing distinguishes the windows. */
 export function scoreWindows(a: VideoAnalysis): number[] | null {
   const n = Math.max(1, Math.ceil(a.durationSec));
   const cutsPer = new Array<number>(n).fill(0);
@@ -120,7 +102,6 @@ export function scoreWindows(a: VideoAnalysis): number[] | null {
     const w = clamp(Math.floor(c), 0, n - 1);
     cutsPer[w] = (cutsPer[w] ?? 0) + 1;
   }
-  // Smooth cut density so a cut also lifts its neighbours a little.
   const dens = cutsPer.map((_, i) => 0.25 * (cutsPer[i - 1] ?? 0) + 0.5 * (cutsPer[i] ?? 0) + 0.25 * (cutsPer[i + 1] ?? 0));
   const densMax = Math.max(...dens);
   const sceneN = densMax > 0 ? dens.map((d) => d / densMax) : null;
@@ -132,7 +113,6 @@ export function scoreWindows(a: VideoAnalysis): number[] | null {
     const hi = percentile(a.loudness, 0.95);
     if (hi - lo >= 1.5) {
       loudN = a.loudness.map((l) => clamp((l - lo) / (hi - lo), 0, 1));
-      // Rises (drops, chorus hits): loudness gain vs. 2 s earlier.
       const rise = a.loudness.map((l, i) => Math.max(0, l - (a.loudness?.[Math.max(0, i - 2)] ?? l)));
       const riseHi = percentile(rise, 0.95);
       riseN = riseHi > 0 ? rise.map((r) => clamp(r / riseHi, 0, 1)) : null;
@@ -151,20 +131,14 @@ export function scoreWindows(a: VideoAnalysis): number[] | null {
 
 export type SelectOptions = { min: number; max: number; count: number; gap?: number };
 
-/** Default number of shorts by length: <2 min → 3, <4 min → 4, else 5. */
 export function defaultCount(durationSec: number): number {
   return durationSec < 120 ? 3 : durationSec < 240 ? 4 : 5;
 }
 
-/** Max segments of `min` seconds (with gaps) that fit. */
 function fitCount(durationSec: number, min: number, gap: number, wanted: number): number {
   return Math.max(1, Math.min(wanted, Math.floor((durationSec + gap) / (min + gap))));
 }
 
-/**
- * Pure selection over precomputed scores (exported for tests). Returns
- * segments best-first. `scores` may be null → evenly spaced.
- */
 export function selectSegments(durationSec: number, scores: number[] | null, sceneCuts: number[], opts: SelectOptions): ScoredSegment[] {
   const dur = durationSec;
   const gap = opts.gap ?? GAP_SEC;
@@ -184,7 +158,6 @@ export function selectSegments(durationSec: number, scores: number[] | null, sce
       if (d > SNAP_RADIUS_SEC || d < 0.05 || d >= bestDist) continue;
       const end = Math.min(dur, clamp(seg.end, c + min, c + max));
       if (end - c < min - 1e-6) continue;
-      // Ignore the segment itself when checking overlap.
       const idx = taken.indexOf(seg);
       if (idx >= 0) taken.splice(idx, 1);
       const ok = free(c, end);
@@ -218,15 +191,12 @@ export function selectSegments(durationSec: number, scores: number[] | null, sce
   const n = scores.length;
   const prefix = [0];
   for (let i = 0; i < n; i++) prefix.push((prefix[i] ?? 0) + (scores[i] ?? 0));
-  /** Mean score over [s, e) using whole windows (partial windows count fully). */
   const mean = (s: number, e: number) => {
     const a = clamp(Math.floor(s), 0, n);
     const b = clamp(Math.ceil(e), a + 1, n);
     return ((prefix[b] ?? 0) - (prefix[a] ?? 0)) / Math.max(1, b - a);
   };
 
-  // 1) Cores: `count` non-overlapping `min`-second windows with the highest total
-  //    energy (DP over whole-second starts, so greedy picks can't fragment the timeline).
   const coreLen = Math.ceil(min);
   const span = coreLen + Math.ceil(gap);
   const lastStart = Math.floor(dur - min + 1e-6);
@@ -234,7 +204,6 @@ export function selectSegments(durationSec: number, scores: number[] | null, sce
   const NEG = Number.NEGATIVE_INFINITY;
   let cores: number[] = [];
   for (let k = count; k >= 1 && cores.length === 0; k--) {
-    // dp[j][i]: best total with j cores starting at >= i.
     const dp: number[][] = Array.from({ length: k + 1 }, (_, j) => new Array<number>(lastStart + 2 + span).fill(j === 0 ? 0 : NEG));
     for (let j = 1; j <= k; j++) {
       const row = dp[j] as number[];
@@ -258,8 +227,6 @@ export function selectSegments(durationSec: number, scores: number[] | null, sce
     if (picked.length === k) cores = picked;
   }
 
-  // 2) Best core first: grow towards `max` while neighbouring seconds stay
-  //    energetic, then snap the start to a nearby scene cut.
   const segs: Segment[] = cores.map((s) => ({ start: s, end: s + min }));
   taken.push(...segs);
   const order = [...segs].sort((a, b) => val(b.start) - val(a.start));
@@ -294,7 +261,6 @@ export function selectSegments(durationSec: number, scores: number[] | null, sce
   return result;
 }
 
-/** Like pickShortSegments, with scores (best-first) and progress. */
 export async function pickShortSegmentsDetailed(
   absPath: string,
   opts: { min?: number; max?: number; count?: number; onProgress?: ProgressFn; signal?: AbortSignal } = {},
@@ -306,7 +272,6 @@ export async function pickShortSegmentsDetailed(
   return selectSegments(analysis.durationSec, scoreWindows(analysis), analysis.sceneCuts, { min, max, count });
 }
 
-/** 3–5 non-overlapping min–max s segments, best first. Shorter than `min` → the whole video. */
 export async function pickShortSegments(absPath: string, opts: { min?: number; max?: number; count?: number } = {}): Promise<Segment[]> {
   const segs = await pickShortSegmentsDetailed(absPath, opts);
   return segs.map(({ start, end }) => ({ start, end }));

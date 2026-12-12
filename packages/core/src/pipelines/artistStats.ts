@@ -1,4 +1,3 @@
-/** Builds the numbers agents receive (computed in code, never by the LLM). */
 import { desc, eq } from "drizzle-orm";
 import type { ArtistStats } from "../agents/types";
 import type { Platform } from "../contracts";
@@ -7,7 +6,6 @@ import { db } from "../db/client";
 import { artists, metricSnapshots, posts, socialAccounts } from "../db/schema";
 import { bestSlots, multiplesVsMedian, postsPerWeek, statsByFormat } from "../rules/stats";
 
-/** A platform with no post in the window still shows its latest posts (up to this many), e.g. a YouTube channel that uploads a few times a year. */
 const OLDER_PER_QUIET_PLATFORM = 10;
 
 const KNOWN_GAPS: { platform: string; what: string }[] = [
@@ -25,8 +23,6 @@ export async function buildArtistStats(artistId: string, days = 90): Promise<Art
     db.select().from(metricSnapshots).where(eq(metricSnapshots.artistId, artistId)).orderBy(desc(metricSnapshots.capturedAt)),
     db.select().from(socialAccounts).where(eq(socialAccounts.artistId, artistId)),
   ]);
-  // Posts in the window, plus the latest posts of any platform that has none in it
-  // (otherwise 3 YouTube videos from the summer would show up as "YouTube posts missing").
   const recent = allRows.filter((p) => p.postedAt >= since);
   const recentPlatforms = new Set(recent.map((p) => p.platform));
   const olderByPlatform = new Map<string, typeof allRows>();
@@ -39,7 +35,6 @@ export async function buildArtistStats(artistId: string, days = 90): Promise<Art
   const forStats = rows.map((p) => ({ id: p.id, format: p.format, platform: p.platform, views: p.views, postedAt: p.postedAt }));
   const multiples = multiplesVsMedian(forStats);
 
-  // Latest value per (platform, metric, subject), with the 7-day change.
   const latest = new Map<string, ArtistStats["metrics"][number]>();
   for (const m of metricRows) {
     const key = `${m.platform}|${m.metric}|${m.subject ?? ""}`;
@@ -83,7 +78,6 @@ export async function buildArtistStats(artistId: string, days = 90): Promise<Art
       capturedAt: p.capturedAt.toISOString(),
     })),
     formats: statsByFormat(forStats),
-    // Cadence is about now: only posts inside the window count.
     postsPerWeek: Number(postsPerWeek(forStats.filter((p) => p.postedAt >= since)).toFixed(2)),
     bestSlots: bestSlots(forStats, artist.timezone),
     metrics: [...latest.values()],

@@ -17,13 +17,8 @@ const MIN_CLIPS = 1;
 const MAX_CLIPS = 5;
 const DEFAULT_CLIPS = 3;
 const POLL_MS = 1500;
-/** Ready videos first: they're the ones the artist can pick. */
 const STATUS_ORDER: Record<ArchiveItem["status"], number> = { ready: 0, downloading: 1, listed: 2, failed: 3 };
 
-/**
- * Content refresh (plan/16 A3): the artist's existing videos → new vertical clips.
- * Jobs live in the URL (?import=, ?job=) so a reload lands in the same place; ?post= is the post the clips are for.
- */
 export function RefreshScreen() {
   const router = useRouter();
   const params = useSearchParams();
@@ -44,7 +39,6 @@ export function RefreshScreen() {
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const [count, setCount] = useState(DEFAULT_CLIPS);
 
-  // The import finished: read the archive again and step out of the job view.
   const importStatus = importJob.data?.status;
   useEffect(() => {
     if (importStatus !== "done") return;

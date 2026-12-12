@@ -11,15 +11,10 @@ import { webhooks } from "./routes/webhooks";
 import { media } from "./routes/media";
 import { notifications } from "./routes/notifications";
 
-/**
- * Every /api/* endpoint (plan/08-api-brief-dennis.md). Routes only validate
- * and call @bckstage/core/services. Errors: `{ error: { code, message } }`.
- */
 export const app = new Hono<AppEnv>().basePath("/api");
 
 app.get("/health", (c) => c.json({ ok: true }));
 
-// Better Auth (signup/login/session); real flows arrive in B1.
 app.on(["GET", "POST"], "/auth/*", (c) => auth.handler(c.req.raw));
 
 app.use("*", session);
@@ -40,7 +35,6 @@ app.onError((err, c) => {
   if (err instanceof HTTPException) {
     return c.json({ error: { code: "http_error", message: err.message } }, err.status);
   }
-  // An id that isn't a UUID (Postgres 22P02, possibly wrapped by Drizzle): nothing by that id exists.
   const pgCode = (e: unknown): string | undefined => (e as { code?: string; cause?: unknown } | null)?.code ?? ((e as { cause?: unknown } | null)?.cause ? pgCode((e as { cause: unknown }).cause) : undefined);
   if (pgCode(err) === "22P02") {
     return c.json({ error: { code: "not_found", message: "N-am găsit ce cauți. Verifică linkul." } }, 404);

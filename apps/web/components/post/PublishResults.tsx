@@ -12,7 +12,6 @@ const STATUS_TEXT: Record<PublishResult["status"], string> = {
   failed: "N-a ieșit",
 };
 
-/** One row per platform: published with a link, still going, or failed with a retry. */
 export function PublishResults({ results, onRetry, retrying }: { results: PublishResult[]; onRetry?: () => void; retrying?: boolean }) {
   if (!results.length) return null;
   return (

@@ -11,7 +11,6 @@ import { VideoPickerSheet } from "@/components/tools/VideoPickerSheet";
 import { isVideo } from "@/components/tools/lib";
 import { useMedia } from "@/lib/queries";
 
-/** Tools tab: only the tools that are fully built, then the media library. */
 export default function ToolsPage() {
   const [picking, setPicking] = useState(false);
   const [cover, setCover] = useState<Media | null>(null);

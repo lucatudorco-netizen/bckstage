@@ -6,10 +6,6 @@ import { riderCopy as copy } from "@/components/onboarding/copy";
 import { PersonaSheetView } from "@/components/rider/PersonaSheetView";
 import { useProfile } from "@/lib/queries";
 
-/**
- * `/onboarding/profile` (step 3 of 3): the rider reveal.
- * `?from=profile` opens it from the Profile tab: back to /profile, no onboarding progress, no reveal.
- */
 function Rider() {
   const params = useSearchParams();
   const fromProfile = params.get("from") === "profile";
@@ -53,10 +49,6 @@ function Rider() {
   );
 }
 
-/**
- * Saving the answers after the analysis finished rewrites the rider in the background
- * (the API doesn't return that job's id yet), so keep reading it for a short while.
- */
 const UPDATE_POLL_MS = 1500;
 const UPDATE_WINDOW_MS = 12_000;
 

@@ -6,7 +6,6 @@ import { Sheet } from "@/components/app/Sheet";
 import { cn } from "@/lib/utils";
 import { formatLabel, namePlatforms, plural } from "./labels";
 
-/** "3 ideas cut, see why": a quiet link that opens the critic's reasons in a sheet. */
 export function CutIdeasLink({ posts, className }: { posts: PlannedPost[]; className?: string }) {
   const [open, setOpen] = useState(false);
   if (!posts.length) return null;
@@ -42,10 +41,6 @@ export function CutIdeasList({ posts }: { posts: PlannedPost[] }) {
   );
 }
 
-/**
- * The critic's reason as one plain sentence. Raw slugs ("fit_check") become words,
- * lower-case platform names get their capitals, and a missing reason gets a human default.
- */
 export function plainReason(reason: string | null, format: string): string {
   const fallback = `${formatLabel(format)} nu e ceva ce postezi, n-ar suna a tine.`;
   if (!reason?.trim()) return fallback;
@@ -54,7 +49,6 @@ export function plainReason(reason: string | null, format: string): string {
     .replace(/^(reject(ed)?|verdict|critic)\s*[:\-–]\s*/i, "")
     .replace(/\b[a-z]+(?:_[a-z]+)+\b/g, (slug) => formatLabel(slug).toLowerCase());
   s = namePlatforms(s);
-  // Short reasons stay whole; long ones keep their first sentence.
   const first = s.match(/^.+?[.!?](\s|$)/)?.[0]?.trim() ?? s;
   const out = s.length <= 140 || first.length < 30 ? s : first;
   return out[0]!.toUpperCase() + out.slice(1) + (/[.!?]$/.test(out) ? "" : ".");

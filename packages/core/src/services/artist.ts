@@ -17,7 +17,6 @@ export async function latestPersona(artistId: string) {
   return p ?? null;
 }
 
-/** Main platform: from the persona, else the first handle, else Instagram. */
 export async function mainPlatform(artistId: string): Promise<Exclude<Platform, "spotify">> {
   const persona = await latestPersona(artistId);
   const fromPersona = persona?.sheet.audience.mainPlatform;
@@ -28,7 +27,6 @@ export async function mainPlatform(artistId: string): Promise<Exclude<Platform, 
   return first ?? "instagram";
 }
 
-/** Goal metric is stored as "platform:metric", e.g. "spotify:streams". */
 export const parseGoalMetric = (metric: string) => {
   const [platform, name] = metric.split(":") as [Platform, string];
   return { platform, metric: name ?? metric };
@@ -57,10 +55,6 @@ export async function goalsFor(artistId: string, onlyActive = false): Promise<Go
   );
 }
 
-/**
- * The 3 numbers on Home: the goal's number (if we have it), monthly listeners,
- * followers and 7-day views on the main platform. Missing ones say so.
- */
 export async function headlineStats(artistId: string, count = 3): Promise<Stat[]> {
   const main = await mainPlatform(artistId);
   const [goal] = await goalsFor(artistId, true);
@@ -76,7 +70,6 @@ export async function headlineStats(artistId: string, count = 3): Promise<Stat[]
   return candidates.filter((s) => !seen.has(s.key) && seen.add(s.key)).slice(0, count);
 }
 
-/** Planned posts with their media and publish records, in contract shape. */
 export async function hydratePlannedPosts(rows: (typeof plannedPosts.$inferSelect)[]) {
   if (!rows.length) return [];
   const ids = rows.map((r) => r.id);

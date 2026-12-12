@@ -7,7 +7,6 @@ import { MediaTile } from "./MediaTile";
 import { VideoUpload } from "./VideoUpload";
 import { isVideo } from "./lib";
 
-/** "Which video do you want to edit?": upload a new one or pick a recent one. */
 export function VideoPickerSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const router = useRouter();
   const media = useMedia();

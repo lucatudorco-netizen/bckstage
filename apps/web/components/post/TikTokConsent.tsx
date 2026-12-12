@@ -2,11 +2,6 @@
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/**
- * TikTok's direct-post rules: the artist confirms they saw the preview and
- * agrees to the Music Usage Confirmation before anything goes to TikTok.
- * Never pre-checked (the API refuses the publish without it).
- */
 export function TikTokConsent({ checked, onChange, disabled }: { checked: boolean; onChange: (next: boolean) => void; disabled?: boolean }) {
   return (
     <button

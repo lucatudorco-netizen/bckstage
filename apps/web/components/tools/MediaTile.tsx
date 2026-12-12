@@ -7,7 +7,6 @@ import { api } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { KIND_LABEL, duration, isVideo } from "./lib";
 
-/** First frame of a video (or the image itself), filling its box. */
 export function MediaPreview({ media, className, onDuration }: { media: Media; className?: string; onDuration?: (sec: number) => void }) {
   const src = api.mediaUrl(media.id);
   if (isVideo(media)) {
@@ -28,7 +27,6 @@ export function MediaPreview({ media, className, onDuration }: { media: Media; c
   return <img src={src} alt="" loading="lazy" className={cn("size-full object-cover", className)} />;
 }
 
-/** Library tile: thumbnail, kind label and duration. A link for videos, a button for covers. */
 export function MediaTile({ media, href, onClick, className }: { media: Media; href?: string; onClick?: () => void; className?: string }) {
   const [probed, setProbed] = useState<number | null>(null);
   const sec = media.durationSec ?? probed;

@@ -1,7 +1,3 @@
-/**
- * Pulls posts + metrics from the sources (live or demo) into `posts` and
- * `metric_snapshots`. Used by persona.build, scrape.artist and analytics.daily.
- */
 import { eq, sql } from "drizzle-orm";
 import type { Platform } from "../contracts";
 import { db } from "../db/client";
@@ -29,7 +25,6 @@ export async function savePosts(artistId: string, rows: NormalizedPost[]) {
           comments: p.comments,
           shares: p.shares,
           durationSec: sql`coalesce(excluded.duration_sec, ${posts.durationSec})`,
-          // A format we already have (classified or seeded) is kept.
           format: sql`coalesce(${posts.format}, excluded.format)`,
           caption: sql`coalesce(nullif(excluded.caption, ''), ${posts.caption})`,
           source: p.source,
@@ -39,7 +34,6 @@ export async function savePosts(artistId: string, rows: NormalizedPost[]) {
   }
 }
 
-/** Spotify top tracks: play counts as `streams` snapshots (subject = title), cover and link per track. */
 export async function saveSpotifyTracks(artistId: string, tracks: SpotifyTrack[]) {
   if (!tracks.length) return;
   await saveMetrics(
@@ -57,7 +51,6 @@ export async function saveSpotifyTracks(artistId: string, tracks: SpotifyTrack[]
   }
 }
 
-/** One snapshot per artist/platform/metric/subject/day: a rerun the same day updates it. */
 export async function saveMetrics(artistId: string, rows: NormalizedMetric[]) {
   if (!rows.length) return;
   await db
@@ -69,8 +62,6 @@ export async function saveMetrics(artistId: string, rows: NormalizedMetric[]) {
     });
 }
 
-/** Reads every platform the artist has, from the best available source. Returns what was saved. */
-/** `daily` = the cron (Apify allowed); interactive flows (onboarding) use the fast sources only. */
 export async function ingestArtist(artistId: string, opts: { limit?: number; daily?: boolean } = {}) {
   const ref = await artistRef(artistId);
   const platforms = (Object.keys(ref.handles) as Platform[]).filter((p) => p !== "spotify");
@@ -78,16 +69,12 @@ export async function ingestArtist(artistId: string, opts: { limit?: number; dai
   let metricCount = 0;
   const failures: string[] = [];
 
-  // Spotify monthly listeners run alongside the social reads (Apify, ~6 s).
   const listenersSource = getListenersSource({ daily: opts.daily });
   const listenersRun = listenersSource
     .monthlyListeners(ref)
     .then((m) => ({ ok: true as const, m }))
     .catch((err: unknown) => ({ ok: false as const, err }));
 
-  // Connected accounts first: the posting provider sees stats for posts made outside it too.
-  // Only for platforms where the connected account IS the account we read: a publish-only
-  // account (e.g. our demo test account) must never feed the artist's numbers.
   const readViaProvider = await providerReadPlatforms(artistId);
   if (ref.providerProfileId && !ref.demoKey && readViaProvider.size) {
     try {
@@ -125,7 +112,6 @@ export async function ingestArtist(artistId: string, opts: { limit?: number; dai
   } else if (!listeners.ok) {
     failures.push(`spotify: ${(listeners.err as Error).message}`);
   }
-  // Top tracks come from the same Spotify run: play counts as snapshots, cover and link in spotify_tracks.
   if (listeners.ok && listenersSource.topTracks) {
     try {
       const tracks = await listenersSource.topTracks(ref);
@@ -136,7 +122,6 @@ export async function ingestArtist(artistId: string, opts: { limit?: number; dai
     }
   }
 
-  // New posts get a format (keywords, or one batched Claude call for live artists).
   try {
     await classifyArtistPosts(artistId);
   } catch (err) {
@@ -147,13 +132,8 @@ export async function ingestArtist(artistId: string, opts: { limit?: number; dai
   return { postCount, metricCount, failures };
 }
 
-/** Same handle, ignoring "@" and case. */
 const sameHandle = (a: string | null, b: string | null) => !!a && !!b && a.trim().replace(/^@/, "").toLowerCase() === b.trim().replace(/^@/, "").toLowerCase();
 
-/**
- * Platforms whose provider-connected account is also the account we read. A row with a
- * `publish_handle` different from its read `handle` is publish-only.
- */
 async function providerReadPlatforms(artistId: string): Promise<Set<Platform>> {
   const rows = await db.select().from(socialAccounts).where(eq(socialAccounts.artistId, artistId));
   return new Set(

@@ -1,6 +1,5 @@
 import type { Metric, Source } from "@bckstage/core/contracts";
 
-/** 12400 → "12.4K", 1250000 → "1.3M", 950 → "950". */
 export function compact(n: number): string {
   const abs = Math.abs(n);
   if (abs >= 1_000_000) return `${trim(n / 1_000_000)}M`;
@@ -10,10 +9,8 @@ export function compact(n: number): string {
 }
 const trim = (x: number) => (Math.round(x * 10) / 10).toString();
 
-/** Full number with Romanian thousands separators: 41300 → "41.300". */
 export const full = (n: number) => Math.round(n).toLocaleString("ro-RO");
 
-/** 0.18 → "+18%", -0.032 → "−3,2%". */
 export function deltaPct(d: number | null | undefined): string | null {
   if (d === null || d === undefined) return null;
   const pct = Math.abs(d * 100);
@@ -35,7 +32,6 @@ const SOURCE_LABEL: Record<Source, string> = {
 };
 export const sourceLabel = (s: Source) => SOURCE_LABEL[s];
 
-/** "Simulat, actualizat azi la 06:00" / "TikTok, actualizat 3 dec.". */
 export function sourceLine(m: Pick<Metric, "source" | "capturedAt">): string {
   const d = new Date(m.capturedAt);
   const now = new Date();
@@ -48,7 +44,6 @@ export function sourceLine(m: Pick<Metric, "source" | "capturedAt">): string {
 const DAY = 86_400_000;
 const toDate = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00:00` : iso);
 
-/** "Azi", "Mâine", "Ieri", "în 3 zile", "sâm. 20 dec.". */
 export function relativeDay(iso: string): string {
   const d = toDate(iso);
   const start = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
@@ -60,13 +55,11 @@ export function relativeDay(iso: string): string {
   return `${d.toLocaleDateString("ro-RO", { weekday: "short" })} ${d.toLocaleDateString("ro-RO", { day: "numeric", month: "short" })}`;
 }
 
-/** "Sâmbătă, 12 decembrie" (always stands alone, so it starts with a capital). */
 export function longDate(iso?: string): string {
   const s = (iso ? toDate(iso) : new Date()).toLocaleDateString("ro-RO", { weekday: "long", day: "numeric", month: "long" });
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-/** "12 dec.". */
 export const shortDate = (iso: string) => toDate(iso).toLocaleDateString("ro-RO", { day: "numeric", month: "short" });
 
 export const PLATFORM_LABEL: Record<string, string> = {

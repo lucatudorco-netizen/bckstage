@@ -1,10 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-/** How far (px) or how fast (px/ms) a drag must go to count as a decision. */
 const DISTANCE = 110;
 const VELOCITY = 0.6;
-/** Movement before a press becomes a drag, so taps on "More" still work. */
 const SLOP = 8;
 export const FLY_MS = 240;
 
@@ -12,7 +10,6 @@ export type SwipeDir = "left" | "right";
 
 type Drag = { id: number; x0: number; y0: number; t0: number; active: boolean };
 
-/** Respects the OS "reduce motion" setting. */
 export function useReducedMotion() {
   const [reduced, setReduced] = useState(false);
   useEffect(() => {
@@ -25,10 +22,6 @@ export function useReducedMotion() {
   return reduced;
 }
 
-/**
- * Pointer-driven swipe for one card: the card follows the finger, tilts, and on release either
- * flies out (right = accept, left = reject) or springs back. `fly(dir)` runs the same exit from a button.
- */
 export function useSwipe(onSwipe: (dir: SwipeDir) => void) {
   const reduced = useReducedMotion();
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -92,7 +85,6 @@ export function useSwipe(onSwipe: (dir: SwipeDir) => void) {
         transition: dragging ? "none" : `transform ${exit ? FLY_MS : 320}ms cubic-bezier(0.2, 0.8, 0.2, 1), translate 300ms ease, scale 300ms ease, opacity 300ms ease`,
       };
 
-  /** -1 (reject) … 1 (accept): how close the drag is to a decision, for the stamp. */
   const lean = exit ? (exit === "right" ? 1 : -1) : Math.max(-1, Math.min(1, offset.x / DISTANCE));
 
   return {

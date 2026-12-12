@@ -1,8 +1,3 @@
-/**
- * pg-boss 12 on the same Postgres. The API only sends; the worker also works.
- * Progress lives in our own `jobs` table (pg-boss has no progress field).
- * Every queue is created on boot (send/schedule throw on a missing queue).
- */
 import { PgBoss } from "pg-boss";
 import { JobType } from "../contracts";
 
@@ -24,10 +19,8 @@ export function getBoss(): Promise<PgBoss> {
   return starting;
 }
 
-/** Puts a job (already inserted in `jobs`) on its queue. */
 export async function enqueue(type: JobType, jobId: string) {
   const b = await getBoss();
-  // Long jobs (video, covers) may take minutes; retries are handled by our handlers, not pg-boss.
   await b.send(type, { jobId }, { retryLimit: 0, expireInSeconds: 30 * 60 });
 }
 

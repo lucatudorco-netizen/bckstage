@@ -1,4 +1,3 @@
-/** Run: pnpm --filter @bckstage/core exec tsx --test src/agents/policy.test.ts */
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { weekdayIndex, weekdayRo } from "../lib/dates";
@@ -10,7 +9,6 @@ test("banned formats are caught in English and Romanian", () => {
   assert.deepEqual(bannedFormatsIn("Dance challenge on the chorus").map((b) => b.key), ["dance_challenge"]);
   assert.deepEqual(bannedFormatsIn("Povești vorbite la cameră, fără chitară").map((b) => b.key), ["storytime"]);
   assert.deepEqual(bannedFormatsIn("Sunete trend care nu sunt piesele tale").map((b) => b.key), ["trend_sound"]);
-  // Ordinary Romanian scripts don't trip the matchers.
   assert.deepEqual(bannedFormatsIn("studio snippet | Fragment din studio | O dublă, fără vorbit, tăiat pe beat."), []);
   assert.deepEqual(bannedFormatsIn("acoustic | Neon acustic | La final, privește în cameră și zâmbește."), []);
 });
@@ -18,7 +16,6 @@ test("banned formats are caught in English and Romanian", () => {
 test("rider items and learned preferences match posts in either language", () => {
   assert.equal(itemMatches("Provocări de dans", "Dance challenge | Dance challenge on the Beton chorus | 15s"), true);
   assert.equal(itemMatches("Dance challenges", "dance challenge | Provocare de dans pe refren | 15s"), true);
-  // A rejected format stored by its Romanian name matches posts in that format key.
   assert.equal(itemMatches("Clipuri live cu crew-ul", "live crew | Crew-ul aude Beton prima dată | 20s"), true);
   assert.equal(itemMatches("Live crew", "live crew | anything | 20s"), true);
   assert.equal(itemMatches("Clipuri live cu crew-ul", "studio snippet | Studio | 15s"), false);

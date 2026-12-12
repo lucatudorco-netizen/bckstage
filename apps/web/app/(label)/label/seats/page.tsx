@@ -7,7 +7,6 @@ import { SeatsSummary } from "@/components/label/Seats";
 import { loadErrorMessage } from "@/components/label/ui";
 import { useInvites, useRoster } from "@/lib/queries";
 
-/** Seats and invites: how many seats are used, a new invite link, past invites. */
 export default function SeatsPage() {
   const roster = useRoster();
   const invites = useInvites();

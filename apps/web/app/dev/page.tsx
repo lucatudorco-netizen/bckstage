@@ -26,11 +26,6 @@ const SCENARIOS: { id: DevScenario; label: string; sub: string }[] = [
   { id: "label", label: "Casă de discuri", sub: "8 artiști și radarul" },
 ];
 
-/**
- * Dev and demo shortcuts (plan/06). Also drives headless screenshots:
- * /dev?login=trap&next=/home logs in as the demo artist, then opens `next`.
- * /dev?scenario=review resets the demo data to that scenario first.
- */
 function DevInner() {
   const router = useRouter();
   const qc = useQueryClient();
@@ -51,7 +46,6 @@ function DevInner() {
     }
   }
 
-  // Dev mode mounts effects twice: run the shortcut once, or the scenario resets twice in parallel.
   const started = useRef(false);
   useEffect(() => {
     if (started.current) return;

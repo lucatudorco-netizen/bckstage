@@ -1,7 +1,3 @@
-/**
- * scrape.artist: fresh posts + metrics for one artist (daily and on demand).
- * Everything comes from the connected accounts automatically.
- */
 import { eq } from "drizzle-orm";
 import { db } from "../db/client";
 import { artists } from "../db/schema";

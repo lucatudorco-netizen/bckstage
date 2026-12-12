@@ -1,7 +1,3 @@
-/**
- * reminders.tick (every 15 min): flips overdue posts to missed and creates
- * the notifications from plan/07 §5, then delivers pushes (max 2/day, quiet hours).
- */
 import { and, desc, eq, gte, isNotNull, lte } from "drizzle-orm";
 import { db } from "../db/client";
 import { artists, plannedPosts, posts } from "../db/schema";
@@ -24,7 +20,6 @@ export async function remindersForArtist(a: typeof artists.$inferSelect, now = n
     .from(plannedPosts)
     .where(and(eq(plannedPosts.artistId, a.id), gte(plannedPosts.date, addDays(today, -7)), lte(plannedPosts.date, addDays(today, 1))));
 
-  // Missed posts → status + notification next day at 10:00.
   for (const p of overduePosts(rows, today)) {
     await db.update(plannedPosts).set({ status: "missed" }).where(eq(plannedPosts.id, p.id));
     await notify({
@@ -39,7 +34,6 @@ export async function remindersForArtist(a: typeof artists.$inferSelect, now = n
     });
   }
 
-  // Post day: the artist's best hour minus 3h (not before 09:00).
   const recentPosts = await db
     .select({ id: posts.id, format: posts.format, platform: posts.platform, views: posts.views, postedAt: posts.postedAt })
     .from(posts)
@@ -60,7 +54,6 @@ export async function remindersForArtist(a: typeof artists.$inferSelect, now = n
     });
   }
 
-  // Deadline tomorrow, at 10:00 today.
   for (const d of rows.filter((r) => r.kind === "deadline" && r.date === addDays(today, 1))) {
     await notify({
       artistId: a.id,
@@ -74,7 +67,6 @@ export async function remindersForArtist(a: typeof artists.$inferSelect, now = n
     });
   }
 
-  // Quiet streak: N days without a post, N from the artist's own rhythm.
   const last = recentPosts[0];
   const quiet = daysQuiet(last ? todayIn(a.timezone, last.postedAt) : null, today);
   const n = quietThreshold(postsPerWeek(recentPosts));

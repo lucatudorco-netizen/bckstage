@@ -6,11 +6,6 @@ import { useToast } from "@/components/app/Toast";
 import { api } from "@/lib/api-client";
 import { keys } from "@/lib/queries";
 
-/**
- * Slightly longer than the toast (5 s), so Undo can never race the request.
- * The API has no way to take a decision back, so we hold it locally and only
- * send it once the undo window has passed (or the artist leaves the screen).
- */
 const UNDO_MS = 5200;
 
 type Pending = { body: DecisionRequest; timer: ReturnType<typeof setTimeout> };
@@ -53,7 +48,6 @@ export function useReviewDecisions(timelineId: string) {
     [forget, qc, timelineId, toast],
   );
 
-  /** Decide one or more posts now; returns an undo that works until the request goes out. */
   const decide = useCallback(
     (ids: string[], body: DecisionRequest) => {
       setLocal((cur) => ({ ...cur, ...Object.fromEntries(ids.map((id) => [id, body])) }));
@@ -76,7 +70,6 @@ export function useReviewDecisions(timelineId: string) {
 
   const flush = useCallback(() => send([...queue.current.keys()]), [send]);
 
-  // Leaving the screen sends what's still waiting, so no decision is lost.
   useEffect(() => {
     const onHide = () => void flush();
     window.addEventListener("pagehide", onHide);

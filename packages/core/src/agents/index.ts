@@ -1,8 +1,3 @@
-/**
- * The AI agents (plan/03-agenti-ai.md). `agents` picks live (Claude) or demo
- * per call: live only when isLive("anthropic"), i.e. LIVE_INTEGRATIONS includes
- * "anthropic", a key is set, and BCKSTAGE_FORCE_DEMO isn't 1.
- */
 import { isLive } from "../config";
 import { demoAgents } from "./demo";
 import { liveAgents } from "./live";

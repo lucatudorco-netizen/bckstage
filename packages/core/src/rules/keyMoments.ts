@@ -1,14 +1,9 @@
-/**
- * Key moments (D5): thresholds crossed or close, release anniversaries,
- * shows in top cities. Plain code; the calendar shows them as key_moment.
- */
 import { addDays, daysBetween } from "../lib/dates";
 
 export const THRESHOLDS = [1_000, 5_000, 10_000, 25_000, 50_000, 100_000, 250_000, 500_000, 1_000_000];
 
 export type MetricPoint = { date: string; value: number };
 
-/** The highest threshold crossed between the first and last point, if any. */
 export function crossedThreshold(points: MetricPoint[]): { threshold: number; date: string } | null {
   if (points.length < 2) return null;
   let found: { threshold: number; date: string } | null = null;
@@ -20,7 +15,6 @@ export function crossedThreshold(points: MetricPoint[]): { threshold: number; da
   return found;
 }
 
-/** Next threshold within reach at the current 7-day pace (≤ `horizonDays`). */
 export function nextThresholdETA(points: MetricPoint[], horizonDays = 21): { threshold: number; date: string } | null {
   const last = points[points.length - 1];
   const weekAgo = points[points.length - 8];
@@ -35,7 +29,6 @@ export function nextThresholdETA(points: MetricPoint[], horizonDays = 21): { thr
 
 export const formatCount = (n: number) => (n >= 1_000_000 ? `${n / 1_000_000}M` : n >= 1_000 ? `${n / 1_000}K` : String(n));
 
-/** Release anniversaries (1 year, 2 years…) falling within [from, to]. */
 export function releaseAnniversaries(releases: { title: string; releaseDate: string }[], from: string, to: string) {
   const out: { date: string; title: string; years: number }[] = [];
   for (const r of releases) {
@@ -59,7 +52,6 @@ const normalizeCity = (c: string) =>
     .toLowerCase()
     .replace(/[^a-z]/g, "");
 
-/** True when the show's city is one of the artist's top cities (accents and dashes ignored). */
 export function isTopCity(city: string, topCities: string[]) {
   const c = normalizeCity(city);
   return topCities.some((t) => {
@@ -68,7 +60,6 @@ export function isTopCity(city: string, topCities: string[]) {
   });
 }
 
-/** Calendar text for a show (a key moment). */
 export function showMoment(show: { city: string; venue: string | null }, topCity: boolean) {
   return {
     title: `Concert în ${show.city}`,

@@ -1,7 +1,6 @@
 "use client";
 import { cn } from "@/lib/utils";
 
-/** Toggle chip (platform pickers, mood, reasons). */
 export function Chip({ selected, onClick, children, className }: { selected?: boolean; onClick?: () => void; children: React.ReactNode; className?: string }) {
   return (
     <button

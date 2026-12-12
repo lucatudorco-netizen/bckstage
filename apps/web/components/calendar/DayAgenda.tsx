@@ -8,12 +8,10 @@ import { platforms } from "@/lib/format";
 import { usePlannedPost } from "@/lib/queries";
 import { Marker, markerOf } from "./markers";
 
-/** All-day items (deadlines, moments) first, then by time. */
 export function sortItems(items: CalendarItem[]): CalendarItem[] {
   return [...items].sort((a, b) => (a.time ?? "").localeCompare(b.time ?? ""));
 }
 
-/** `onMove` offers "Move to tomorrow" on missed posts (the calendar owns the undo window). */
 export function DayAgenda({ items, onMove }: { items: CalendarItem[]; onMove?: (plannedPostId: string) => void }) {
   return (
     <ul className="overflow-hidden rounded-card bg-card [&>*+*]:border-t [&>*+*]:border-raised">
@@ -67,7 +65,6 @@ function AgendaRow({ item, onMove }: { item: CalendarItem; onMove?: (plannedPost
   );
 }
 
-/** Platforms come from the planned post (CalendarItem has none); deadlines and moments show their reason. */
 function Subtitle({ item }: { item: CalendarItem }) {
   const isPost = item.kind === "post" || item.kind === "missed";
   if (isPost && item.plannedPostId) return <PostPlatforms id={item.plannedPostId} />;

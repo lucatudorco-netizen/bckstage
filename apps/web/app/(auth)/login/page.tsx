@@ -8,7 +8,6 @@ function LogIn() {
   return <AuthForm mode="login" invite={params.get("invite")} next={params.get("next")} />;
 }
 
-/** `/login`: back to Today (or onboarding, or the label roster). */
 export default function LogInPage() {
   return (
     <Suspense>

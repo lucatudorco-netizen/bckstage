@@ -1,4 +1,3 @@
-/** Business logic. apps/api routes only validate and call these. */
 export * from "./errors";
 export * from "./viewer";
 export * from "./me";

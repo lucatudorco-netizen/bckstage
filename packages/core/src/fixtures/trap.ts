@@ -1,11 +1,6 @@
 import type { ArtistFixture } from "./types";
 import { plannedPostId } from "./build";
 
-/**
- * Trap demo artist (P0 card): underground, studio snippets and live clips with
- * the crew, dark aesthetic, 2-3 word captions, never talks to the camera.
- * New single "Beton" in 3 weeks.
- */
 export const trap: ArtistFixture = {
   key: "trap",
   name: "NOVAC",
@@ -66,7 +61,6 @@ export const trap: ArtistFixture = {
     { platform: "spotify", metric: "monthly_listeners", today: 22_300, dailyGrowth: 0.004 },
     { platform: "youtube", metric: "subscribers", today: 3_150, dailyGrowth: 0.002 },
     { platform: "tiktok", metric: "views_7d", today: 61_000, dailyGrowth: 0.01 },
-    // Older songs (for "Best songs"): streams per track.
     { platform: "spotify", metric: "song_streams", subject: "Doar noi", today: 184_300, dailyGrowth: 0.004 },
     { platform: "spotify", metric: "song_streams", subject: "3AM", today: 96_500, dailyGrowth: 0.002 },
     { platform: "spotify", metric: "song_streams", subject: "Asfalt", today: 41_800, dailyGrowth: 0.006 },

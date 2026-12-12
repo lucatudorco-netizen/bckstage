@@ -1,12 +1,3 @@
-/**
- * Gives every unclassified post of an artist a format (studio_snippet, music_video…),
- * so stats per format, content pillars, the critic and the planner work on live data.
- * Runs at the end of every ingest (persona.build, scrape.artist, analytics.daily);
- * only posts with format NULL are touched, so it costs nothing once they're tagged.
- *
- * Live (Claude, one batched call) for real artists when anthropic is live; keyword
- * rules otherwise, and as the fallback when the call fails.
- */
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { isLive } from "../config";
 import { AgentError } from "../agents/client";
@@ -39,7 +30,6 @@ export async function classifyArtistPosts(artistId: string): Promise<{ classifie
 
   let formats = new Map<string, PostFormat>(items.map((p) => [p.id, classifyPostFormat(p)]));
   let via: "claude" | "keywords" = "keywords";
-  // Demo artists never spend credits; their fixture posts already carry formats.
   if (isLive("anthropic") && !artist.demoKey) {
     try {
       const merged = new Map(formats);

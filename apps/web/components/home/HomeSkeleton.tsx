@@ -1,6 +1,5 @@
 import { Skeleton } from "@/components/app";
 
-/** Same shape as the loaded Home, so nothing jumps when data arrives. */
 export function HomeSkeleton() {
   return (
     <div className="flex flex-col gap-4" aria-busy="true" aria-label="Se încarcă">

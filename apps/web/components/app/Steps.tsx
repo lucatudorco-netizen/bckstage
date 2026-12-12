@@ -2,7 +2,6 @@ import type { JobStep } from "@bckstage/core/contracts";
 import { Check, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** Real job steps from the worker (done / running / pending), shown as a list. */
 export function StepsList({ steps, className }: { steps: JobStep[]; className?: string }) {
   return (
     <ol className={cn("rounded-card bg-card px-4 py-1 [&>*+*]:border-t [&>*+*]:border-raised", className)}>

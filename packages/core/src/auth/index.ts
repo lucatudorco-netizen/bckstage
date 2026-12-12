@@ -8,12 +8,6 @@ import { demoSession } from "./demo-plugin";
 import { authOptions } from "./options";
 import { createArtistForUser } from "./hooks";
 
-/**
- * Server auth instance. baseURL is the origin the browser sees (:3000 in dev,
- * never :4000), so cookies work through the Next proxy without CORS.
- * Email + password (or magic link) signup creates an artist row; invites are accepted via
- * POST /api/invites/:id/accept (link-only invites have no email to match).
- */
 export const auth = betterAuth({
   ...authOptions,
   baseURL: config.authUrl,
@@ -21,8 +15,6 @@ export const auth = betterAuth({
   plugins: [
     ...authOptions.plugins,
     demoSession(),
-    // Magic link (B1). There is no email provider yet: in dev the link is printed
-    // in the API console so you can click it; in production sign-in by link is refused.
     magicLink({
       expiresIn: 15 * 60,
       sendMagicLink: async ({ email, url }) => {
@@ -34,7 +26,6 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
-        // Every new account is an artist; onboarding fills in the rest.
         after: async (user) => {
           await createArtistForUser({ id: user.id, name: user.name });
         },

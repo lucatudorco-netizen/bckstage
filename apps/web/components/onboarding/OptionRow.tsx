@@ -2,7 +2,6 @@
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** Big selectable row for one-answer questions (role="radio" inside a radiogroup). */
 export function OptionRow({ label, hint, selected, onSelect }: { label: string; hint?: string; selected: boolean; onSelect: () => void }) {
   return (
     <button

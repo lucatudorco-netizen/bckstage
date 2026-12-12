@@ -1,5 +1,3 @@
-/** Local-calendar date helpers. Dates travel as `YYYY-MM-DD`, like the API. */
-
 const pad = (n: number) => String(n).padStart(2, "0");
 
 const toIso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;

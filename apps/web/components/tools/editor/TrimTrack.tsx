@@ -11,15 +11,12 @@ type Props = {
   duration: number;
   range: Range;
   time: number;
-  /** Minimum clip length in seconds. */
   minLength: number;
   onChange: (range: Range) => void;
-  /** Seek the preview while a handle or the playhead moves. */
   onSeek: (t: number) => void;
   onScrubStart: () => void;
 };
 
-/** Timeline with two draggable handles (pointer + keyboard) and a playhead. */
 export function TrimTrack({ duration, range, time, minLength, onChange, onSeek, onScrubStart }: Props) {
   const track = useRef<HTMLDivElement>(null);
   const dragging = useRef<Handle | "playhead" | null>(null);

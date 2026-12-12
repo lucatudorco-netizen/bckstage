@@ -1,6 +1,5 @@
 import { cn } from "@/lib/utils";
 
-/** A titled block on the Analytics screen. */
 export function Section({ title, caption, children, className }: { title: string; caption?: string; children: React.ReactNode; className?: string }) {
   return (
     <section className={cn("flex flex-col gap-3", className)} aria-label={title}>
@@ -13,7 +12,6 @@ export function Section({ title, caption, children, className }: { title: string
   );
 }
 
-/** What a section shows when the API sent nothing for it: say what's missing, never disappear. */
 export function SectionEmpty({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
     <div className="flex flex-col items-start gap-3 rounded-card bg-card p-4">

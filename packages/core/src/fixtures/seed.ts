@@ -1,8 +1,3 @@
-/**
- * Loads the demo fixtures into Postgres. Idempotent: demo rows are deleted and
- * re-inserted with the same ids, with every date relative to `today`.
- * Used by `pnpm db:seed` and (chunk 5) by POST /api/dev/scenario/:id.
- */
 import { eq, inArray } from "drizzle-orm";
 import type { Db } from "../db/client";
 import * as t from "../db/schema";
@@ -20,10 +15,8 @@ import type { DemoArtistKey } from "./types";
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 const at = (day: string, time = "06:00") => zonedInstant(day, time, DEFAULT_TZ);
-/** Seeded timestamps never lie in the future (seeding early in the day). */
 const clampToNow = (d: Date) => (d.getTime() > Date.now() ? new Date() : d);
 
-/** Label (organization), its admin user and the members' rows. */
 async function seedLabel(tx: Tx) {
   await tx
     .insert(t.user)
@@ -39,7 +32,6 @@ async function seedLabel(tx: Tx) {
     .onConflictDoNothing();
 }
 
-/** One demo artist with everything the screens need. Deletes the old rows first. */
 export async function seedDemoArtist(tx: Tx, key: DemoArtistKey, today: string) {
   const fx = demoArtists[key];
   const ctx = buildContext(fx, today);
@@ -140,7 +132,6 @@ export async function seedDemoArtist(tx: Tx, key: DemoArtistKey, today: string) 
     await tx.insert(t.preferences).values(fx.preferences.map((p) => ({ artistId: ctx.artistId, ...p })));
   }
 
-  // The active plan: content posts, release deadlines and key moments live in planned_posts.
   const ideas = fx.planned(ctx);
   const offsets = ideas.map((i) => i.offset);
   const timelineId = demoId(`${key}/timeline/1`);
@@ -189,7 +180,6 @@ export async function seedDemoArtist(tx: Tx, key: DemoArtistKey, today: string) 
         title: d.title,
         dataRefs: [ctx.releaseRef(`${fx.release.title}: lansare ${humanDate(ctx.releaseDate)}`)],
         kind: "deadline" as const,
-        // Markers, not posts: never "posted" without a publish record (status rules only apply to content).
         status: "approved" as const,
       }))
     : [];
@@ -205,7 +195,6 @@ export async function seedDemoArtist(tx: Tx, key: DemoArtistKey, today: string) 
     status: "approved" as const,
   }));
 
-  // Concerts: a shows row plus its key moment (same text and id scheme as services/shows.ts).
   const showRows = (fx.shows ?? []).map((sh, i) => ({
     id: demoId(`${key}/show/${i}`),
     artistId: ctx.artistId,
@@ -222,8 +211,6 @@ export async function seedDemoArtist(tx: Tx, key: DemoArtistKey, today: string) 
 
   await tx.insert(t.plannedPosts).values([...contentRows, ...deadlineRows, ...momentRows, ...showMoments]);
 
-  // Published posts have a publish record per platform, pointing at a real (seeded) post:
-  // publish_jobs.external_post_id = posts.external_id, so analytics can show its stats.
   const posted = contentRows.filter((r) => r.status === "posted");
   if (posted.length) {
     const seededPosts = ctx.posts.map((p) => ({ ...p, day: todayIn(DEFAULT_TZ, p.postedAt), externalId: `demo-${p.key}` }));
@@ -240,7 +227,6 @@ export async function seedDemoArtist(tx: Tx, key: DemoArtistKey, today: string) 
           externalId = match.externalId;
           url = match.url ?? `https://example.com/demo/${platform}/${match.id}`;
         } else {
-          // No organic post that day: create the one this plan item published, with typical numbers for its format.
           externalId = `demo-planned-${r.id}-${platform}`;
           url = `https://example.com/demo/${platform}/${r.id}`;
           const sameFormat = ctx.posts.filter((p) => p.platform === platform && p.format === r.format);
@@ -269,7 +255,6 @@ export async function seedDemoArtist(tx: Tx, key: DemoArtistKey, today: string) 
     await tx.insert(t.publishJobs).values(records);
   }
 
-  // Inbox: derived from the plan so it always matches the calendar.
   const todayPost = contentRows.find((r) => r.date === today);
   const notes = [
     ...(todayPost
@@ -291,7 +276,6 @@ export async function seedDemoArtist(tx: Tx, key: DemoArtistKey, today: string) 
   return { artistId: ctx.artistId, posts: ctx.posts.length, planned: contentRows.length + deadlineRows.length + momentRows.length };
 }
 
-/** The 5 shadow artists on the label roster: lighter data, shaped growth curves. */
 async function seedShadowArtists(tx: Tx, today: string) {
   await tx.delete(t.artists).where(inArray(t.artists.demoKey, shadowArtists.map((s) => s.key)));
   for (const s of shadowArtists) {
@@ -326,7 +310,6 @@ async function seedShadowArtists(tx: Tx, today: string) {
       ),
     );
 
-    // Posting history over 30 days at the artist's rhythm, plus matching planned posts for consistency.
     const gap = Math.max(1, Math.round(7 / s.postsPerWeek));
     const posts = [];
     for (let d = s.lastPostDaysAgo, i = 0; d < 30; d += gap, i++) {
@@ -384,7 +367,6 @@ async function seedTrends(tx: Tx, today: string) {
   await tx.insert(t.trends).values(demoTrends.map((tr) => ({ ...tr, source: "demo" as const, capturedAt: clampToNow(at(today)) })));
 }
 
-/** Everything: label, 3 demo artists, 5 shadow artists, trends. */
 export async function seedDemo(db: Db, today: string = todayIn()) {
   return db.transaction(async (tx) => {
     await seedLabel(tx);

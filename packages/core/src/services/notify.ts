@@ -1,7 +1,3 @@
-/**
- * Creates inbox notifications (deduplicated) and delivers Web Push with the
- * rules from plan/07 §5: max 2 pushes per day, quiet hours, per-type opt-out.
- */
 import { and, eq, gte, isNotNull, isNull, lte } from "drizzle-orm";
 import type { NotificationType } from "../contracts";
 import { db } from "../db/client";
@@ -41,7 +37,6 @@ function minutes(hhmm: string) {
   return (h ?? 0) * 60 + (m ?? 0);
 }
 
-/** Quiet hours may wrap midnight (22:00–09:00). */
 export function inQuietHours(now: Date, tz: string, start: string, end: string) {
   const local = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
   const t = minutes(local);
@@ -50,7 +45,6 @@ export function inQuietHours(now: Date, tz: string, start: string, end: string) 
   return s <= e ? t >= s && t < e : t >= s || t < e;
 }
 
-/** Sends due, unpushed notifications. Ones that can't be pushed stay in the inbox only. */
 export async function deliverPushes(now = new Date()) {
   const sender = getPushSender();
   const due = await db
@@ -60,7 +54,6 @@ export async function deliverPushes(now = new Date()) {
     .where(and(isNull(notifications.pushedAt), isNull(notifications.readAt), lte(notifications.dueAt, now), isNotNull(artists.userId)));
   let sent = 0;
   for (const { n, a } of due) {
-    // Only push recent events; older ones are inbox-only.
     if (now.getTime() - n.dueAt.getTime() > 6 * 3_600_000) continue;
     const [settings] = await db.select().from(notificationSettings).where(eq(notificationSettings.artistId, a.id));
     if (settings?.disabledTypes.includes(n.type)) continue;

@@ -1,9 +1,3 @@
-/**
- * Free demo album cover (used when no image-generation key is set): a seeded
- * gradient with soft glows, vignette and grain, painted in Node as a PPM, then
- * encoded (and titled with drawtext when available) by ffmpeg. Same seed +
- * mood + title → same image.
- */
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { canDrawText } from "./capabilities";
@@ -85,7 +79,6 @@ const PALETTES: Palette[] = [
   },
 ];
 
-/** mulberry32: tiny deterministic PRNG. */
 function prng(seed: number): () => number {
   let a = (Math.floor(Math.abs(seed)) ^ 0x9e3779b9) >>> 0;
   return () => {
@@ -104,7 +97,6 @@ const hex = (h: string): Rgb => {
 const mix = (a: Rgb, b: Rgb, t: number): Rgb => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
-/** Palette by mood words (most keyword hits wins); no hit → seeded pick. */
 export function pickPalette(mood: string[], rand: () => number): Palette {
   const words = mood.map((m) => m.toLowerCase());
   let best: Palette | null = null;
@@ -120,7 +112,6 @@ export function pickPalette(mood: string[], rand: () => number): Palette {
   return best ?? PALETTES[Math.floor(r * PALETTES.length)] ?? (PALETTES[0] as Palette);
 }
 
-/** Paints the background as a binary PPM (P6). */
 export function paintCover(seed: number, mood: string[], size = COVER_SIZE): { ppm: Buffer; palette: Palette } {
   const rand = prng(seed);
   const palette = pickPalette(mood, rand);
@@ -171,7 +162,6 @@ function coverTextStyle(title: string, palette: Palette): TextStyle {
   return { font: "bold", size, color: palette.text, maxChars, maxLines: 3, shadow: { color: palette.shadow, x: 0, y: 4 }, topMargin: 120, bottomMargin: 120 };
 }
 
-/** 1024x1024 PNG or JPG (by extension) with the title centred. */
 export async function renderDemoCover(output: string, opts: { title: string; seed: number; mood: string[] }): Promise<void> {
   const ext = path.extname(output).toLowerCase();
   const codec = ext === ".png" ? ["-c:v", "png", "-pix_fmt", "rgb24"] : ext === ".jpg" || ext === ".jpeg" ? ["-c:v", "mjpeg", "-q:v", "2", "-pix_fmt", "yuvj444p"] : null;

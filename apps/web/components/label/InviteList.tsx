@@ -66,7 +66,6 @@ function InviteStatus({ status }: { status: Invite["status"] }) {
   return <span className={`shrink-0 text-footnote ${status === "pending" ? "text-muted" : "text-dim"}`}>{STATUS[status]}</span>;
 }
 
-/** "Creată azi", "Creată ieri", "Creată sâm. 5 dec.". */
 function createdLabel(iso: string): string {
   const day = relativeDay(iso);
   return day.charAt(0).toLowerCase() + day.slice(1);

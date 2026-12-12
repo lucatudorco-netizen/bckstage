@@ -1,13 +1,3 @@
-/**
- * Drizzle schema (plan/02-arhitectura.md, "Modelul de date").
- * Edited only by Track B. After a change: `pnpm db:generate` and commit the migration.
- *
- * Conventions:
- * - uuid primary keys for our tables; Better Auth tables use text ids.
- * - Status/kind columns are `text` typed with the contract enums (no pg enums,
- *   so adding a value never needs a migration).
- * - Every row holding a number has `source` and `captured_at`.
- */
 import {
   boolean,
   date,
@@ -62,16 +52,11 @@ const updatedAt = () =>
 const capturedAt = () => timestamp("captured_at", { withTimezone: true }).notNull();
 const source = () => text("source").$type<Source>().notNull();
 
-// ---------------------------------------------------------------------------
-// Artists and their accounts
-// ---------------------------------------------------------------------------
-
 export const artists = pgTable(
   "artists",
   {
     id: id(),
     userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
-    /** Record label (Better Auth organization) the artist belongs to. */
     orgId: text("org_id").references(() => organization.id, { onDelete: "set null" }),
     name: text("name").notNull(),
     genre: text("genre").notNull(),
@@ -79,13 +64,11 @@ export const artists = pgTable(
     country: text("country"),
     avatarUrl: text("avatar_url"),
     spotifyArtistId: text("spotify_artist_id"),
-    /** Zernio profile id, once the artist connects accounts (B6). */
     providerProfileId: text("provider_profile_id"),
     handles: jsonb("handles").$type<Partial<Record<Platform, string>>>().default({}).notNull(),
     onboardingAnswers: jsonb("onboarding_answers").$type<OnboardingAnswers>(),
     timezone: text("timezone").default("Europe/Bucharest").notNull(),
     isDemo: boolean("is_demo").default(false).notNull(),
-    /** Stable key for demo artists: trap | pop | folk | shadow-1… */
     demoKey: text("demo_key").unique(),
     createdAt: createdAt(),
   },
@@ -101,21 +84,12 @@ export const socialAccounts = pgTable(
     handle: text("handle"),
     connection: text("connection").$type<"provider" | "manual">().notNull(),
     providerAccountId: text("provider_account_id"),
-    /**
-     * Username of the provider (Zernio) account we publish to. It can differ from
-     * `handle`, the public account we READ (e.g. a demo test account publishes while
-     * the artist's real handle is scraped). A connection never overwrites `handle`.
-     */
     publishHandle: text("publish_handle"),
     status: text("status").$type<"connected" | "pending" | "error" | "disconnected">().notNull(),
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex("social_accounts_artist_platform_uq").on(t.artistId, t.platform)],
 );
-
-// ---------------------------------------------------------------------------
-// Data: posts, metrics, trends
-// ---------------------------------------------------------------------------
 
 export const posts = pgTable(
   "posts",
@@ -127,7 +101,6 @@ export const posts = pgTable(
     url: text("url"),
     caption: text("caption").default("").notNull(),
     coverUrl: text("cover_url"),
-    /** Our classification, e.g. "studio_snippet", "live_clip" (used for stats per format). */
     format: text("format"),
     postedAt: timestamp("posted_at", { withTimezone: true }).notNull(),
     views: integer("views"),
@@ -135,14 +108,11 @@ export const posts = pgTable(
     comments: integer("comments"),
     shares: integer("shares"),
     sound: text("sound"),
-    /** Video length in seconds, when the source gives it (used to classify the format). */
     durationSec: integer("duration_sec"),
     source: source(),
     capturedAt: capturedAt(),
   },
   (t) => [
-    // Per artist: two accounts reading the same public handle each keep their own copy
-    // (a global key let the second account's ingest update the first one's rows).
     uniqueIndex("posts_artist_platform_external_uq").on(t.artistId, t.platform, t.externalId),
     index("posts_artist_posted_idx").on(t.artistId, t.postedAt),
   ],
@@ -154,14 +124,11 @@ export const metricSnapshots = pgTable(
     id: id(),
     artistId: uuid("artist_id").notNull().references(() => artists.id, { onDelete: "cascade" }),
     platform: text("platform").$type<Platform>().notNull(),
-    /** followers | monthly_listeners | streams | views_7d | … */
     metric: text("metric").notNull(),
-    /** Optional subject, e.g. a track title for `streams`. */
     subject: text("subject"),
     value: doublePrecision("value").notNull(),
     source: source(),
     capturedAt: capturedAt(),
-    /** Local day of the snapshot; one row per artist/platform/metric/subject/day (reruns update it). */
     day: date("day")
       .generatedAlwaysAs(sql`(timezone('Europe/Bucharest', captured_at))::date`)
       .notNull(),
@@ -189,10 +156,6 @@ export const trends = pgTable(
   (t) => [index("trends_kind_captured_idx").on(t.kind, t.capturedAt)],
 );
 
-// ---------------------------------------------------------------------------
-// Persona, preferences, goals, releases
-// ---------------------------------------------------------------------------
-
 export const personas = pgTable(
   "personas",
   {
@@ -206,7 +169,6 @@ export const personas = pgTable(
   (t) => [uniqueIndex("personas_artist_version_uq").on(t.artistId, t.version)],
 );
 
-/** What the app learns from rejections (principle 7). */
 export const preferences = pgTable("preferences", {
   id: id(),
   artistId: uuid("artist_id").notNull().references(() => artists.id, { onDelete: "cascade" }),
@@ -217,7 +179,6 @@ export const preferences = pgTable("preferences", {
   createdAt: createdAt(),
 });
 
-/** The artist's Spotify top tracks (Apify), for "Best songs": cover art and link. Play counts go to metric_snapshots. */
 export const spotifyTracks = pgTable(
   "spotify_tracks",
   {
@@ -244,7 +205,6 @@ export const releases = pgTable("releases", {
   createdAt: createdAt(),
 });
 
-/** Concerts and other live dates (D5 key moments). Each one shows on the calendar as a key moment. */
 export const shows = pgTable(
   "shows",
   {
@@ -271,10 +231,6 @@ export const goals = pgTable("goals", {
   createdAt: createdAt(),
 });
 
-// ---------------------------------------------------------------------------
-// Timelines and planned posts
-// ---------------------------------------------------------------------------
-
 export const timelines = pgTable("timelines", {
   id: id(),
   artistId: uuid("artist_id").notNull().references(() => artists.id, { onDelete: "cascade" }),
@@ -287,15 +243,12 @@ export const timelines = pgTable("timelines", {
   postsCount: integer("posts_count").notNull(),
   answers: jsonb("answers").$type<Record<string, unknown>>().default({}).notNull(),
   brief: jsonb("brief").$type<TimelineBrief>(),
-  /** Agent 1's idea pool, kept so a resumed pipeline (after needs_input) starts at the planner. */
   ideas: jsonb("ideas").$type<IdeaPool>(),
   status: text("status").$type<TimelineStatus>().default("draft").notNull(),
-  /** The job currently working on this timeline. */
   jobId: uuid("job_id"),
   createdAt: createdAt(),
 });
 
-/** Pop-up questions asked while the pipeline is in `needs_input`. */
 export const pipelineQuestions = pgTable("pipeline_questions", {
   id: id(),
   timelineId: uuid("timeline_id").notNull().references(() => timelines.id, { onDelete: "cascade" }),
@@ -313,7 +266,6 @@ export const plannedPosts = pgTable(
     timelineId: uuid("timeline_id").references(() => timelines.id, { onDelete: "set null" }),
     artistId: uuid("artist_id").notNull().references(() => artists.id, { onDelete: "cascade" }),
     date: date("date", { mode: "string" }).notNull(),
-    /** HH:MM, artist's local time. */
     time: text("time"),
     platforms: jsonb("platforms").$type<PublishPlatform[]>().default([]).notNull(),
     format: text("format").default("").notNull(),
@@ -329,12 +281,9 @@ export const plannedPosts = pgTable(
     criticReason: text("critic_reason"),
     status: text("status").$type<PlannedPostStatus>().default("proposed").notNull(),
     rejectReason: text("reject_reason"),
-    /** Set when the artist approves (decision or accept-all). post.publish refuses without it. */
     approvedAt: timestamp("approved_at", { withTimezone: true }),
     approvedBy: text("approved_by"),
-    /** Date before the last reschedule, so "undo" can move it back even when that day has passed. */
     rescheduledFrom: date("rescheduled_from", { mode: "string" }),
-    /** A refresh clip proposed for this post when there's no new footage. */
     suggestedRefreshMediaId: uuid("suggested_refresh_media_id"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -345,10 +294,6 @@ export const plannedPosts = pgTable(
   ],
 );
 
-// ---------------------------------------------------------------------------
-// Media, editing, publishing
-// ---------------------------------------------------------------------------
-
 export const media = pgTable(
   "media",
   {
@@ -356,7 +301,6 @@ export const media = pgTable(
     artistId: uuid("artist_id").notNull().references(() => artists.id, { onDelete: "cascade" }),
     plannedPostId: uuid("planned_post_id").references(() => plannedPosts.id, { onDelete: "set null" }),
     kind: text("kind").$type<MediaKind>().notNull(),
-    /** Path relative to UPLOAD_DIR. */
     path: text("path").notNull(),
     mime: text("mime").notNull(),
     durationSec: doublePrecision("duration_sec"),
@@ -371,14 +315,12 @@ export const media = pgTable(
   (t) => [index("media_artist_idx").on(t.artistId), index("media_planned_post_idx").on(t.plannedPostId)],
 );
 
-/** The artist's existing videos, used by Content refresh. */
 export const archiveItems = pgTable(
   "archive_items",
   {
     id: id(),
     artistId: uuid("artist_id").notNull().references(() => artists.id, { onDelete: "cascade" }),
     source: text("source").$type<ArchiveSource>().notNull(),
-    /** Id on the platform (video id); null for uploads. */
     externalId: text("external_id"),
     title: text("title").notNull(),
     url: text("url"),
@@ -388,7 +330,6 @@ export const archiveItems = pgTable(
     viewsSource: text("views_source").$type<Source>(),
     publishedAt: timestamp("published_at", { withTimezone: true }),
     status: text("status").$type<ArchiveStatus>().default("listed").notNull(),
-    /** Why the local copy failed (status "failed"), safe to show to the artist. */
     failureReason: text("failure_reason"),
     mediaId: uuid("media_id").references(() => media.id, { onDelete: "set null" }),
     capturedAt: timestamp("captured_at", { withTimezone: true }).defaultNow().notNull(),
@@ -427,14 +368,9 @@ export const publishJobs = pgTable(
   },
   (t) => [
     index("publish_jobs_planned_post_idx").on(t.plannedPostId),
-    // One record per platform: a double tap or retry reuses it instead of publishing twice.
     uniqueIndex("publish_jobs_post_platform_uq").on(t.plannedPostId, t.platform),
   ],
 );
-
-// ---------------------------------------------------------------------------
-// Notifications
-// ---------------------------------------------------------------------------
 
 export const notifications = pgTable(
   "notifications",
@@ -442,14 +378,12 @@ export const notifications = pgTable(
     id: id(),
     artistId: uuid("artist_id").notNull().references(() => artists.id, { onDelete: "cascade" }),
     type: text("type").$type<NotificationType>().notNull(),
-    /** One notification per event (e.g. "post_day:<plannedPostId>"), so reminders.tick can run every 15 min. */
     dedupeKey: text("dedupe_key").unique(),
     title: text("title").notNull(),
     body: text("body").notNull(),
     deepLink: text("deep_link").notNull(),
     plannedPostId: uuid("planned_post_id").references(() => plannedPosts.id, { onDelete: "set null" }),
     dueAt: timestamp("due_at", { withTimezone: true }).notNull(),
-    /** Set when a Web Push went out (max 2 per day; the rest stay in the inbox). */
     pushedAt: timestamp("pushed_at", { withTimezone: true }),
     readAt: timestamp("read_at", { withTimezone: true }),
     createdAt: createdAt(),
@@ -474,11 +408,6 @@ export const pushSubscriptions = pgTable("push_subscriptions", {
   createdAt: createdAt(),
 });
 
-// ---------------------------------------------------------------------------
-// Jobs, precomputed reads, agent runs
-// ---------------------------------------------------------------------------
-
-/** Every long job the UI can poll via GET /api/jobs/:id (plan/08). pg-boss keeps its own tables. */
 export const jobs = pgTable(
   "jobs",
   {
@@ -498,10 +427,6 @@ export const jobs = pgTable(
   (t) => [index("jobs_artist_idx").on(t.artistId)],
 );
 
-/**
- * Written every morning by analytics.daily so Home and Analytics are instant reads.
- * One row per artist per day.
- */
 export const dailyInsights = pgTable(
   "daily_insights",
   {
@@ -510,14 +435,12 @@ export const dailyInsights = pgTable(
     day: date("day", { mode: "string" }).notNull(),
     mascotMessage: jsonb("mascot_message").$type<MascotMessage>().notNull(),
     recommendations: jsonb("recommendations").$type<Recommendation[]>().default([]).notNull(),
-    /** Precomputed Analytics payload (contracts/api.ts `Analytics`). */
     analytics: jsonb("analytics").$type<Record<string, unknown>>().default({}).notNull(),
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex("daily_insights_artist_day_uq").on(t.artistId, t.day)],
 );
 
-/** Debug + cost log for every Claude call (budget ~$100). */
 export const agentRuns = pgTable(
   "agent_runs",
   {

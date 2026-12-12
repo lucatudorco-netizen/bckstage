@@ -1,6 +1,5 @@
 import { Skeleton } from "@/components/app";
 
-/** Loading layout that matches the Analytics screen. */
 export function AnalyticsSkeleton() {
   return (
     <div className="flex flex-col gap-4 pt-2" aria-busy="true" aria-label="Se încarcă statisticile">

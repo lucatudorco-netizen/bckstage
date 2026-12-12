@@ -4,7 +4,6 @@ import { useSearchParams } from "next/navigation";
 import { LargeTitle, Screen, Skeleton } from "@/components/app";
 import { CalendarView } from "@/components/calendar/CalendarView";
 
-/** `/calendar?date=YYYY-MM-DD` opens on that day (Home week strip, deadline notifications). */
 function CalendarWithParams() {
   const date = useSearchParams().get("date");
   return <CalendarView key={date ?? "today"} initialDate={date} />;

@@ -1,14 +1,3 @@
-/**
- * archive.import (Content refresh): lists the artist's existing videos from the
- * posts we already read from their connected accounts (no extra API calls), then
- * gets a local copy of each.
- *
- * Local copies:
- * - demo artists: short placeholder videos rendered with ffmpeg, so the flow works with zero keys;
- * - real artists: their own public videos are downloaded with yt-dlp (720p mp4, YouTube first).
- *   Every item ends "ready" or "failed" with a reason (never stuck in "listed"/"downloading");
- *   the artist can always upload files instead (POST /api/media, kind=archive).
- */
 import { stat } from "node:fs/promises";
 import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import { db } from "../db/client";
@@ -19,11 +8,9 @@ import { probe } from "../video";
 import { FFMPEG, run, VideoError } from "../video/run";
 
 const YTDLP = process.env.YTDLP_PATH || "yt-dlp";
-/** Real downloads per import (largest first); the rest are marked failed with a reason. */
 const MAX_DOWNLOADS = 6;
 const SOURCE_ORDER: Record<string, number> = { youtube: 0, tiktok: 1, instagram: 2 };
 
-/** Own public video → local mp4 (≤720p). Throws an Error with an artist-safe message. */
 export async function downloadVideo(url: string, out: string) {
   try {
     await run(
@@ -33,9 +20,7 @@ export async function downloadVideo(url: string, out: string) {
         "--max-filesize", "400M",
         "-f", "bv*[height<=720][ext=mp4]+ba[ext=m4a]/b[height<=720][ext=mp4]/bv*[height<=720]+ba/b",
         "--merge-output-format", "mp4",
-        // YouTube's player challenges need a JS runtime; Node is already in the image.
         ...(process.env.YTDLP_JS_RUNTIME === "none" ? [] : ["--js-runtimes", process.env.YTDLP_JS_RUNTIME || "node"]),
-        // Only an explicit path: yt-dlp reads a bare name as a relative path.
         ...(process.env.FFMPEG_PATH ? ["--ffmpeg-location", process.env.FFMPEG_PATH] : []),
         "-o", out,
         url,
@@ -49,7 +34,6 @@ export async function downloadVideo(url: string, out: string) {
     if (/login|sign in|private|cookies/i.test(tail)) throw new Error("Platforma cere login ca să-l descarc. Încarcă fișierul.");
     throw new Error("N-am putut descărca video-ul. Încarcă fișierul.");
   }
-  // yt-dlp can exit 0 without the merged file (e.g. a merge problem): check it's really there.
   const info = await stat(out).catch(() => null);
   if (!info || info.size < 10_000) throw new Error("N-am putut descărca video-ul. Încarcă fișierul.");
 }
@@ -63,7 +47,6 @@ const firstLine = (caption: string, fallback: string) => {
   return line ? (line.length > 70 ? `${line.slice(0, 67)}…` : line) : fallback;
 };
 
-/** A 40 s 720p placeholder with moving test pattern and a pulsing tone, so shorts have "energy" to find. */
 async function renderPlaceholder(out: string, i: number) {
   const hue = (i * 70) % 360;
   const freq = 220 + i * 55;
@@ -84,7 +67,6 @@ export async function archiveImport(job: JobRun) {
   const [artist] = await db.select().from(artists).where(eq(artists.id, artistId));
   if (!artist) throw new JobFailure("no_artist", "N-am găsit artistul.");
 
-  // 1. List: the artist's most viewed videos we already have (from connected accounts / demo data).
   const listed = await job.step("list", async () => {
     const rows = await db
       .select()
@@ -116,7 +98,6 @@ export async function archiveImport(job: JobRun) {
   });
   await job.setLabel("list", listed ? `Am găsit ${listed} video-uri pe conturile tale` : "Încă n-am găsit video-uri pe conturile tale");
 
-  // 2. Local copies.
   const pending = await db
     .select()
     .from(archiveItems)
@@ -130,7 +111,6 @@ export async function archiveImport(job: JobRun) {
 
   let ready = 0;
   await job.step("download", async () => {
-    // Items we won't copy this run never stay "listed" forever: say why.
     for (const item of skipped) {
       const reason = isDemo
         ? "Arhivă simulată: doar clipurile de top au o copie. Încarcă fișierul ca să-l folosești."

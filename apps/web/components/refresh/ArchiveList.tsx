@@ -22,7 +22,6 @@ type Props = {
   onToggle: (id: string) => void;
 };
 
-/** The artist's existing videos. Ready ones can be picked as sources for new clips. */
 export function ArchiveList({ items, selected, onToggle }: Props) {
   const withViews = items.flatMap((i) => (i.views ? [i.views] : []));
   const shared = sharedSource(withViews);
@@ -95,7 +94,6 @@ function Checkmark({ checked }: { checked: boolean }) {
   );
 }
 
-/** Thumbnail from the platform, the first frame of an upload, or a plain tile. */
 function Thumb({ item }: { item: ArchiveItem }) {
   const cls = "relative h-12 w-[72px] shrink-0 overflow-hidden rounded-[8px] bg-raised";
   if (item.thumbUrl) {

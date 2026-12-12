@@ -11,11 +11,6 @@ import { useAnalyze, useJob, useRefreshArtist } from "@/lib/queries";
 
 type Phase = "none" | "loading" | "unreachable" | Job["status"];
 
-/**
- * `/onboarding/analyzing?job=<id>` (step 2 of 3): the persona.build job's real steps.
- * The questions can be answered while it runs (`&answered=1` once saved).
- * Done + answered → the rider. A queued job is shown as queued: the artist can leave.
- */
 function Analyzing() {
   const router = useRouter();
   const params = useSearchParams();
@@ -113,7 +108,6 @@ function BottomActions({
     );
   }
 
-  // Answered: done redirects on its own; otherwise let the artist leave while it keeps going.
   return (
     <div className="flex flex-col gap-1">
       <p className="pb-2 text-center text-subhead text-muted">{copy.answered}</p>

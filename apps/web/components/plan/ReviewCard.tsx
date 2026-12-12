@@ -11,15 +11,12 @@ export type ReviewCardHandle = { fly: (dir: SwipeDir) => void };
 
 type Props = {
   post: PlannedPost;
-  /** 0 = the card on top (draggable), 1 = the one peeking behind. */
   depth: 0 | 1;
   onSwipe: (dir: SwipeDir) => void;
   onMore: () => void;
-  /** Changes when the card should come back (the artist cancelled the reject sheet). */
   resetKey: number;
 };
 
-/** One proposed post, filling the screen: swipe right to accept, left to reject. */
 export const ReviewCard = forwardRef<ReviewCardHandle, Props>(function ReviewCard({ post, depth, onSwipe, onMore, resetKey }, ref) {
   const { style, lean, fly, reset, handlers } = useSwipe(onSwipe);
   useImperativeHandle(ref, () => ({ fly }), [fly]);
@@ -81,7 +78,6 @@ export const ReviewCard = forwardRef<ReviewCardHandle, Props>(function ReviewCar
   );
 });
 
-/** "Aprobă" / "Nu" label that fades in as the card leans. */
 function Stamp({ lean }: { lean: number }) {
   const right = lean > 0;
   const o = Math.min(1, Math.abs(lean) * 1.2);
@@ -110,7 +106,6 @@ function DataChip({ dataRef }: { dataRef: DataRef }) {
   );
 }
 
-/** "TikTok · 12 dec.", "Simulat", or null when the ref doesn't say where its number comes from. */
 function refSource(ref: DataRef): string | null {
   if (!ref.source) return null;
   if (ref.source === "demo") return "Simulat";

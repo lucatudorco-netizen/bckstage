@@ -10,7 +10,6 @@ const STEPS = [
   { icon: Smartphone, title: "Deschide Backstage din iconiță", body: "De acum, pornește-l de acolo, nu din Safari." },
 ] as const;
 
-/** How to put the PWA on the Home Screen: iOS steps, the Android prompt, or "you're all set". */
 export default function InstallPage() {
   const { env } = usePwaEnv();
   const prompt = useInstallPrompt();

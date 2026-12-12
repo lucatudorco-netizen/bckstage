@@ -1,7 +1,3 @@
-/**
- * Agent 3, the planner (live, Claude): the post calendar, captions for uploads,
- * cover prompts.
- */
 import { z } from "zod";
 import { CaptionOutput, PlannerOutput, type PlannedPostDraft } from "../contracts";
 import { runAgent } from "./client";
@@ -22,7 +18,6 @@ export const plan: AgentApi["plan"] = async (ctx, input) => {
     ctx,
     schema: PlannerOutput,
     system: PLANNER,
-    // Stable across the needs_input re-run and the critic rounds of one timeline.
     stable: [
       personaDossier(persona),
       ideasDossier(ideas),
@@ -43,7 +38,6 @@ export const plan: AgentApi["plan"] = async (ctx, input) => {
   return guardPlan(out, input);
 };
 
-/** Code guardrails: real refs only, valid platforms/dates, exact count, no questions when told not to ask. */
 export function guardPlan(out: PlannerOutput, input: Parameters<AgentApi["plan"]>[1]): PlannerOutput {
   const { persona, brief, ideas, calendar, answers, feedback, noMoreQuestions } = input;
   const fixing = !!feedback?.length;
@@ -56,7 +50,6 @@ export function guardPlan(out: PlannerOutput, input: Parameters<AgentApi["plan"]
     const platforms = p.platforms.map((x) => x.toLowerCase()).filter((x) => PUBLISHABLE.has(x));
     return {
       ...p,
-      // Text people read: dates as "Sat 14 Dec", never ISO (the date/time fields stay ISO).
       title: humanizeIsoDates(p.title),
       script: humanizeIsoDates(p.script),
       why: humanizeIsoDates(p.why),

@@ -7,7 +7,6 @@ import { getArtist, getPlannedPost, getPlannedPostRow } from "./artist";
 import { badRequest, conflict } from "./errors";
 import { toCalendarItem } from "./mappers";
 
-/** Planned posts that live on the calendar (not the ones still in review or rejected). */
 const ON_CALENDAR = ["approved", "media_ready", "publishing", "posted", "missed"] as const;
 
 export async function getCalendar(artistId: string, from: string, to: string): Promise<CalendarItem[]> {
@@ -22,14 +21,12 @@ export async function getCalendar(artistId: string, from: string, to: string): P
   return rows.filter((r) => (ON_CALENDAR as readonly string[]).includes(r.status)).map((r) => toCalendarItem(r, today));
 }
 
-/** "Move to tomorrow": content posts only; a missed post comes back as approved. */
 export async function reschedule(artistId: string, id: string, date: string): Promise<PlannedPost> {
   const row = await getPlannedPostRow(artistId, id);
   const artist = await getArtist(artistId);
   if (row.kind !== "content") throw conflict("not_movable", "Doar postările se pot muta.");
   if (["posted", "publishing"].includes(row.status)) throw conflict("already_posted", "Postarea a fost deja publicată.");
   const today = todayIn(artist.timezone);
-  // Undo: moving back to the day it had before the last move is allowed even if that day has passed.
   const isUndo = row.rescheduledFrom !== null && date === row.rescheduledFrom;
   if (date < today && !isUndo) throw badRequest("past_date", "Alege azi sau o zi de după.");
   const movable = row.status === "missed" || row.status === "approved";

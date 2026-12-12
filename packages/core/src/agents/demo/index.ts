@@ -1,8 +1,3 @@
-/**
- * Demo agents: deterministic, no network, used whenever !isLive("anthropic").
- * Each call waits 300-900 ms so the progress screens move like the real thing
- * (BCKSTAGE_AGENT_DELAY_MS=0 turns that off for scripts).
- */
 import type { AgentApi } from "../types";
 import { caption, coverPrompts, critique, critiqueCaption, dailyInsights } from "./misc";
 import { draftPersona, finalizePersona } from "./persona";

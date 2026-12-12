@@ -8,21 +8,16 @@ import { useJob } from "@/lib/queries";
 
 type Props = {
   jobId: string;
-  /** What the job is making, for the headline: "clipurile tale". */
   what: string;
-  /** Where the output lands if the artist leaves. */
   leaveNote: string;
-  /** Rendered once the job is done. */
   children: (job: Job) => React.ReactNode;
 };
 
-/** Polls a tools job and shows its real steps until it's done. */
 export function JobPanel({ jobId, what, leaveNote, children }: Props) {
   const job = useJob(jobId);
   const qc = useQueryClient();
   const done = job.data?.status === "done";
 
-  // Every tools job adds files: the library (and the editor/picker lists) must not show a cached copy.
   useEffect(() => {
     if (done) void qc.invalidateQueries({ queryKey: ["media"] });
   }, [done, qc]);

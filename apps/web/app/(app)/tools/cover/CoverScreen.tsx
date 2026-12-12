@@ -14,7 +14,6 @@ import type { Media } from "@bckstage/core/contracts";
 import { CoverSheet } from "@/components/tools/CoverSheet";
 import { cn } from "@/lib/utils";
 
-/** Mood values go to the cover job as-is; only the chip labels are translated. */
 const MOODS = ["Dark", "Raw", "Warm", "Minimal", "Nostalgic", "Neon", "Grainy", "Clean"];
 const MOOD_LABEL: Record<string, string> = {
   Dark: "Întunecat",
@@ -28,7 +27,6 @@ const MOOD_LABEL: Record<string, string> = {
 };
 const AI_NOTE = "Marcate ca făcute cu AI.";
 
-/** Release + mood → 4 AI covers. Release, mood and job live in the URL so "Make 4 more" and refresh keep them. */
 export function CoverScreen() {
   const router = useRouter();
   const params = useSearchParams();
@@ -188,7 +186,6 @@ function CoverResults({ ids, shown, onPick, onEdit }: { ids: string[]; shown: st
   );
 }
 
-/** The newest covers the artist made, so they're never lost after leaving the screen. */
 function LatestCovers() {
   const media = useMedia("cover");
   const [open, setOpen] = useState<Media | null>(null);

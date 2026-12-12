@@ -11,17 +11,14 @@ import { Sheet } from "@/components/app/Sheet";
 import { isImagePost } from "./mediaType";
 import { Section, Spinner } from "./Section";
 
-/** The newest file attached to the post: an edited version wins over the raw upload it came from. Image posts can carry a cover. */
 export function currentMedia(post: PlannedPost): Media | null {
   const image = isImagePost(post);
   return post.media
     .filter((m) => image || m.kind !== "cover").sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] ?? null;
 }
 
-/** Id of the hidden file input, so the screen's bottom button can open the same picker. */
 export const VIDEO_INPUT_ID = "post-video-input";
 
-/** Upload the day's video (camera roll on iPhone), preview it, send it to the editor. */
 export function VideoSlot({ post, locked }: { post: PlannedPost; locked: boolean }) {
   const toast = useToast();
   const upload = useUpload(post.id);
@@ -38,7 +35,6 @@ export function VideoSlot({ post, locked }: { post: PlannedPost; locked: boolean
     setLastFile(file);
     upload.mutate(file, {
       onSuccess: (m) => {
-        // A replacement should be the only video on the post.
         if (media) patch.mutate({ mediaIds: [m.id] });
         toast({ text: image ? (media ? "Imagine înlocuită." : "Imagine adăugată.") : media ? "Video înlocuit." : "Video adăugat." });
       },
@@ -173,7 +169,6 @@ export function VideoSlot({ post, locked }: { post: PlannedPost; locked: boolean
   );
 }
 
-/** Covers from the library, to put on an image post in one tap. */
 function CoverPicker({ open, onClose, postId }: { open: boolean; onClose: () => void; postId: string }) {
   const covers = useMedia("cover");
   const attach = useAttachMedia();

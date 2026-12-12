@@ -2,10 +2,6 @@
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/**
- * One platform in the connect list. The label area opens the handle/link sheet when `onOpen` is set;
- * the trailing control (Connect pill or status) is separate, so the two never nest.
- */
 export function AccountRow({ label, subtitle, onOpen, trailing }: { label: string; subtitle: string; onOpen?: () => void; trailing: React.ReactNode }) {
   const text = (
     <>
@@ -44,7 +40,6 @@ export function PillButton({ children, onClick, variant = "primary", busy, label
       disabled={busy}
       aria-label={label}
       aria-busy={busy}
-      // 36px pill inside a 44px hit area (the negative margin keeps the row height).
       className="relative -my-1 flex h-11 shrink-0 items-center active:scale-[0.97] disabled:opacity-60"
     >
       <span className={cn("flex h-9 min-w-[88px] items-center justify-center rounded-full px-4 text-subhead font-semibold", variant === "primary" ? "bg-fg text-bg" : "bg-raised text-fg")}>

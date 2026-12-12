@@ -14,13 +14,11 @@ const URL_BASE: Record<string, string> = {
 
 const PLATFORM: Record<string, string> = { tiktok: "TikTok", instagram: "Instagram", youtube: "YouTube", facebook: "Facebook", spotify: "Spotify" };
 
-/** Generates the artist's post history: deterministic, relative to `today`. */
 export function generatePosts(fx: ArtistFixture, today: string): GeneratedPost[] {
   const rand = seededRandom(`${fx.key}/posts`);
   const totalWeight = fx.pillars.reduce((s, p) => s + p.weight, 0);
   const posts: GeneratedPost[] = [];
 
-  // Walk back from yesterday, taking the artist's posting slots, until we have postCount posts.
   let day = addDays(today, -1);
   let guard = 0;
   while (posts.length < fx.postCount && guard++ < fx.spanDays * 2) {
@@ -55,7 +53,6 @@ export function generatePosts(fx: ArtistFixture, today: string): GeneratedPost[]
   return posts;
 }
 
-/** Everything the fixture's persona/plan/daily functions can cite. */
 export function buildContext(fx: ArtistFixture, today: string): FixtureContext {
   const posts = generatePosts(fx, today);
   const stats = statsByFormat(
@@ -111,7 +108,6 @@ export function buildContext(fx: ArtistFixture, today: string): FixtureContext {
   };
 }
 
-/** Daily values for a metric series, oldest first. */
 export function metricSeries(
   fx: ArtistFixture,
   series: ArtistFixture["metrics"][number],
@@ -131,7 +127,6 @@ export function metricSeries(
 
 export { median };
 
-/** Stable id of a fixture's planned post, keyed by its day offset (unique per artist). */
 export function plannedPostId(artistKey: string, offset: number): string {
   return demoId(`${artistKey}/planned/${offset}`);
 }

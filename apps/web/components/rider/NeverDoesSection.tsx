@@ -11,10 +11,6 @@ import { RowCard, Section } from "./parts";
 
 type NeverItem = PersonaSheet["neverDoes"][number];
 
-/**
- * "Never does", editable: remove (optimistic, with undo) and add.
- * Saves the whole list through PATCH /api/artist/profile (each save is a new rider version).
- */
 export function NeverDoesSection({
   items,
   editable,
@@ -57,8 +53,6 @@ export function NeverDoesSection({
       .finally(() => setHidden((h) => h.filter((x) => x !== item.item)));
   }
 
-  // The sheet sits outside the Section: the reveal animation leaves a transform on it,
-  // which would trap the sheet's position: fixed inside the section.
   return (
     <>
       <Section

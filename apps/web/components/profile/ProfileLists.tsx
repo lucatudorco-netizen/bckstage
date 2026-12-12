@@ -7,7 +7,6 @@ import { AccountSheet } from "./AccountSheet";
 
 const PLATFORM_ORDER: Platform[] = ["instagram", "tiktok", "youtube", "spotify", "facebook"];
 
-/** Every platform, with how much we can see of it. */
 export function AccountsGroup({ accounts }: { accounts: SocialAccount[] }) {
   const [editing, setEditing] = useState<Platform | null>(null);
   return (
@@ -45,7 +44,6 @@ function AccountStatus({ account, spotify }: { account: SocialAccount | null; sp
 const formatHandle = (platform: Platform, handle: string) =>
   platform === "spotify" ? (/^(https?:|spotify:)/.test(handle) ? "Profil de artist" : handle) : handle.startsWith("@") ? handle : `@${handle}`;
 
-/** What we can't see yet, why it matters and how to fix it. */
 export function DataGapsGroup({ gaps, accounts }: { gaps: DataGap[]; accounts: SocialAccount[] }) {
   const [editing, setEditing] = useState<Platform | null>(null);
   if (gaps.length === 0) {
@@ -77,13 +75,11 @@ export function DataGapsGroup({ gaps, accounts }: { gaps: DataGap[]; accounts: S
   );
 }
 
-/** "Connect TikTok" → "tiktok", so a gap row opens the right account sheet. */
 function platformIn(text: string): Platform | null {
   const t = text.toLowerCase();
   return PLATFORM_ORDER.find((p) => t.includes(p)) ?? null;
 }
 
-/** Preferences learned from the artist's decisions ("You don't do: dance challenges"). */
 export function LearnedGroup({ preferences }: { preferences: Preference[] }) {
   return (
     <ListGroup
@@ -108,7 +104,6 @@ function preferenceTitle(p: Preference) {
 function learnedFrom(p: Preference) {
   if (p.learnedFrom <= 0) return "Din răspunsurile tale";
   const n = p.learnedFrom;
-  // Romanian puts "de" before plural nouns from 20 up: "20 de refuzuri".
   const de = n % 100 >= 20 || (n >= 100 && n % 100 === 0) ? "de " : "";
   return p.kind === "rejected_format" ? `Din ${n} ${n === 1 ? "refuz" : `${de}refuzuri`}` : `Din ${n} ${n === 1 ? "decizie" : `${de}decizii`}`;
 }

@@ -1,4 +1,3 @@
-/** Job type → handler. The worker runs these; each one reports progress through JobRun. */
 import type { JobType } from "../contracts";
 import type { JobRun } from "../jobs/run";
 import { analyticsDaily } from "./analyticsDaily";

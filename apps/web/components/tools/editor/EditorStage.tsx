@@ -8,25 +8,18 @@ import type { useVideoPlayback } from "./useVideoPlayback";
 
 export type TextOverlay = NonNullable<EditRequest["text"]>;
 
-/** 9:16 window width as a fraction of the source width (1 when the source is already vertical). */
 export const frameFraction = (aspect: number) => Math.min(1, 9 / 16 / aspect);
 
 type Props = {
   src: string;
   player: ReturnType<typeof useVideoPlayback>;
-  /** Source width / height, once known. */
   aspect: number | null;
-  /** Show the full frame with the draggable 9:16 window. */
   cropView: boolean;
   cropX: number;
   onCropX: (x: number) => void;
   text: TextOverlay;
 };
 
-/**
- * The preview. Outside crop mode it shows exactly what the export keeps
- * (the 9:16 window, the text); in crop mode it shows the full frame with the window on top.
- */
 export function EditorStage({ src, player, aspect, cropView, cropX, onCropX, text }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x0: number; crop0: number; travel: number } | null>(null);
@@ -124,7 +117,6 @@ const POSITION: Record<TextOverlay["position"], string> = {
   bottom: "bottom-[11%]",
 };
 
-/** Live text overlay, sized relative to the frame (cqw) so it scales like the export. */
 function TextPreview({ text }: { text: TextOverlay }) {
   return (
     <p aria-hidden="true" className={cn("pointer-events-none absolute inset-x-[7%] text-center break-words text-fg", POSITION[text.position])}>

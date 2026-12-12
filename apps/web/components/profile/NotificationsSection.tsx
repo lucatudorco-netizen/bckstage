@@ -6,7 +6,6 @@ import { keys, useNotificationSettings, usePatchNotificationSettings } from "@/l
 import { SwitchRow } from "./Switch";
 import { usePwaEnv, type PushPermission } from "./usePwaEnv";
 
-/** One switch can cover several server types (published + failed are one choice for the artist). */
 const TYPE_ROWS: { types: NotificationType[]; title: string; detail?: string }[] = [
   { types: ["post_day"], title: "Zile de postare", detail: "Cu câteva ore înainte" },
   { types: ["deadline_tomorrow"], title: "Termene", detail: "Cu o zi înainte, la 10:00" },
@@ -21,7 +20,6 @@ const TYPE_ROWS: { types: NotificationType[]; title: string; detail?: string }[]
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-/** Push permission, a switch per notification type and quiet hours. */
 export function NotificationsSection() {
   const { data, error, isPending, refetch } = useNotificationSettings();
   const save = useSaveSettings();
@@ -62,7 +60,6 @@ export function NotificationsSection() {
   );
 }
 
-/** Saves right away and shows the change before the server answers; rolls back if it fails. */
 function useSaveSettings() {
   const qc = useQueryClient();
   const patch = usePatchNotificationSettings();
@@ -96,7 +93,6 @@ function TimeRow({ label, value, onChange }: { label: string; value: string; onC
   );
 }
 
-/** The browser-level permission, with the iPhone install requirement spelled out. */
 function PermissionGroup() {
   const { env, requestPermission } = usePwaEnv();
   if (!env) return <Skeleton className="h-[52px]" />;

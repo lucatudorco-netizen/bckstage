@@ -1,7 +1,6 @@
 "use client";
 import { cn } from "@/lib/utils";
 
-/** A settings row that is one big switch: title, optional detail, iOS-style toggle on the right. */
 export function SwitchRow({ title, detail, checked, onChange, disabled }: { title: string; detail?: string; checked: boolean; onChange: (next: boolean) => void; disabled?: boolean }) {
   return (
     <button

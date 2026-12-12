@@ -5,10 +5,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 export type Range = { start: number; end: number };
 export type VideoMeta = { duration: number; width: number; height: number };
 
-/**
- * Owns the editor's <video>: play/pause, a smooth playhead (rAF while playing),
- * metadata, and looping inside the trim range so the preview matches the export.
- */
 export function useVideoPlayback(range: Range | null, onMeta: (meta: VideoMeta) => void) {
   const ref = useRef<HTMLVideoElement>(null);
   const rangeRef = useRef(range);
@@ -53,7 +49,6 @@ export function useVideoPlayback(range: Range | null, onMeta: (meta: VideoMeta) 
     void v.play().catch(() => setPlaying(false));
   }, []);
 
-  /** Spread onto the <video>. */
   const videoProps = {
     ref,
     onLoadedMetadata: (e: React.SyntheticEvent<HTMLVideoElement>) => {

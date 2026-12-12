@@ -27,7 +27,6 @@ export async function startJob(args: {
   return row!.id;
 }
 
-/** A job the worker lost (crash, deploy, pg-boss expiry at 30 min) must not spin forever in the UI. */
 const STALE_MS = 35 * 60_000;
 function settleStale(r: typeof jobs.$inferSelect): typeof jobs.$inferSelect {
   if ((r.status === "running" || r.status === "queued") && Date.now() - r.updatedAt.getTime() > STALE_MS) {
@@ -56,7 +55,6 @@ const toJob = (raw: typeof jobs.$inferSelect): Job => {
 
 export async function getJob(viewer: Viewer, id: string): Promise<Job> {
   const [r] = await db.select().from(jobs).where(eq(jobs.id, id));
-  // A job is visible to the artist it belongs to (system jobs have no artist).
   if (!r || (r.artistId && r.artistId !== viewer.artistId)) throw notFound("job");
   return toJob(r);
 }

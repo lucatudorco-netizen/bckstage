@@ -9,10 +9,6 @@ import { badRequest, conflict } from "./errors";
 import { startJob } from "./jobs";
 import { formatName } from "../agents/refs";
 
-// "live_crew" → "Clipuri live cu crew-ul": the format as the artist reads it. A learned
-// rejected_format stored by this name still matches posts in that format (policy.itemMatches).
-
-/** POST /api/planned-posts/:id/undo: back to Review (pending_artist), and forget what this reject taught. */
 export async function undoDecision(artistId: string, id: string): Promise<PlannedPost> {
   const row = await getPlannedPostRow(artistId, id);
   if (!["approved", "rejected"].includes(row.status)) throw conflict("bad_status", "Nu mai poți anula decizia pentru postarea asta.");
@@ -29,7 +25,6 @@ export async function undoDecision(artistId: string, id: string): Promise<Planne
   return getPlannedPost(artistId, id);
 }
 
-/** Artist decision in Review. Reject is learned as a preference (principle 7). */
 export async function decide(artistId: string, id: string, body: DecisionRequest): Promise<PlannedPost> {
   const row = await getPlannedPostRow(artistId, id);
   if (row.status !== "pending_artist") throw conflict("bad_status", "Ai decis deja pentru postarea asta.");
@@ -39,7 +34,6 @@ export async function decide(artistId: string, id: string, body: DecisionRequest
   } else {
     const reason = body.reason?.trim() || "Nu e pentru mine";
     await db.update(plannedPosts).set({ status: "rejected", rejectReason: reason }).where(eq(plannedPosts.id, id));
-    // The artist's own words are kept too: the agents read notes next to rejected formats.
     if (body.reason?.trim()) {
       await db.insert(preferences).values({ artistId, kind: "note", value: `Respins „${row.title}”: ${reason}`, sourcePlannedPostId: id });
     }
@@ -57,7 +51,6 @@ export async function decide(artistId: string, id: string, body: DecisionRequest
   return getPlannedPost(artistId, id);
 }
 
-/** Caption, hashtags, platforms, attached media. Attaching media to an approved post makes it media_ready. */
 export async function patchPlannedPost(artistId: string, id: string, patch: PlannedPostPatch): Promise<PlannedPost> {
   const row = await getPlannedPostRow(artistId, id);
   if (["publishing", "posted"].includes(row.status)) throw conflict("already_posted", "Postarea a fost deja publicată.");
@@ -88,12 +81,6 @@ export async function startCaption(artistId: string, id: string) {
   return { jobId };
 }
 
-/** Approve & Publish: only from media_ready (409 otherwise). One publish record per platform. */
-/**
- * One-click publish after approval (non-negotiable 4). Two guards: the post
- * must be media_ready AND carry an approval stamp. TikTok needs the artist's
- * explicit consent from the UI checkbox (never assumed).
- */
 export async function startPublish(artistId: string, id: string, body: PublishRequestBody = {}) {
   const row = await getPlannedPostRow(artistId, id);
   if (row.status !== "media_ready") {
@@ -104,7 +91,6 @@ export async function startPublish(artistId: string, id: string, body: PublishRe
   if (row.platforms.includes("tiktok") && !(body.tiktok?.contentPreviewConfirmed && body.tiktok.expressConsentGiven)) {
     throw badRequest("tiktok_consent", "Bifează căsuța TikTok înainte să publici.");
   }
-  // Conditional update: a double tap can't start two publish jobs.
   const claimed = await db
     .update(plannedPosts)
     .set({ status: "publishing" })

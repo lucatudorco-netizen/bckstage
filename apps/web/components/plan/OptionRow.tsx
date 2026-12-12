@@ -2,7 +2,6 @@
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** Large radio row (wizard choices), same as the onboarding questions. */
 export function OptionRow({ label, hint, selected, onSelect }: { label: string; hint?: string; selected: boolean; onSelect: () => void }) {
   return (
     <button

@@ -1,12 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-/**
- * Optimistic page guard (B1). The API still checks every request; this only
- * keeps people from landing on screens they can't use:
- * - artist pages need a signed-in user, label pages need a label admin;
- * - no session → /login?next=…; an artist on /label → /home; an admin without an artist → /label.
- * /api is never matched (big uploads must not pass through the proxy).
- */
 const API_URL = process.env.API_URL ?? "http://localhost:4000";
 const SESSION_COOKIES = ["better-auth.session_token", "__Secure-better-auth.session_token"];
 

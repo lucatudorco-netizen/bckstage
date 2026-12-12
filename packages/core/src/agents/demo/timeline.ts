@@ -1,7 +1,3 @@
-/**
- * Demo timeline agents: brief → idea pool → plan. Deterministic, built from
- * the persona, the stats and the calendar; every post cites real ids.
- */
 import type { DataRef, IdeaPool, PersonaSheet, PlannedPostDraft, TimelineBrief } from "../../contracts";
 import { addDays, daysBetween, weekdayIndex, weekdayOf, weekdayRo } from "../../lib/dates";
 import { demoId } from "../../lib/demo-id";
@@ -13,8 +9,6 @@ import type { AgentApi, AgentCtx, ArtistStats } from "../types";
 import { captionFor, hashtagsFor, ideaTitles, kindOf, scriptFor, type Moment } from "./copy";
 
 const PUBLISHABLE = new Set(["tiktok", "instagram", "youtube", "facebook"]);
-
-// ---------- Brief ----------
 
 export const brief: AgentApi["brief"] = async (_ctx, { persona, timeline, answers, preferences }) => {
   const constraints: string[] = [];
@@ -49,7 +43,6 @@ export const brief: AgentApi["brief"] = async (_ctx, { persona, timeline, answer
     release: timeline.release ? { title: timeline.release.title, date: timeline.release.date } : null,
     constraints,
     openQuestions,
-    // Asked right after the brief (before ideas and plan), like the live agent.
     questions:
       Object.keys(answers).length > 0
         ? []
@@ -61,8 +54,6 @@ export const brief: AgentApi["brief"] = async (_ctx, { persona, timeline, answer
           ),
   } satisfies TimelineBrief & { questions: unknown };
 };
-
-// ---------- Idea pool ----------
 
 type Idea = IdeaPool["ideas"][number];
 
@@ -77,7 +68,6 @@ export const ideaPool: AgentApi["ideaPool"] = async (_ctx, { persona, brief, sta
   const song = brief.release?.title ?? null;
   const aid = stats.artist.id;
 
-  // Pillars ranked by their real multiple (code stats), then by share.
   const pillars = persona.contentPillars
     .map((p) => ({ p, key: pillarKey(p), stat: stats.formats.find((f) => f.format === pillarKey(p)) ?? null }))
     .sort((x, y) => (y.stat?.medianMultiple ?? 0) - (x.stat?.medianMultiple ?? 0) || y.p.share - x.p.share);
@@ -108,7 +98,6 @@ export const ideaPool: AgentApi["ideaPool"] = async (_ctx, { persona, brief, sta
     }
   });
 
-  // A similar artist's proof, only on a format the artist already does.
   const similar = persona.similarArtists[0];
   const lead = ideas[0];
   if (similar && lead) {
@@ -123,7 +112,6 @@ export const ideaPool: AgentApi["ideaPool"] = async (_ctx, { persona, brief, sta
   const excludedTrends: IdeaPool["excluded"] = [];
   const genre = persona.genre.toLowerCase();
   const avoidsTrends = [...persona.neverDoes.map((n) => n.item), ...preferences.filter((p) => p.kind === "rejected_format").map((p) => p.value)].some(
-    // "Trend sounds that aren't his tracks" still allows the style on his own beat; "Trending sounds" doesn't.
     (s) => /trend/i.test(s) && !/aren't|isn't|not (his|her|their|your|my)|nu sunt|care nu|\bnu e\b/i.test(s),
   );
   const studio = pillars.find(({ key, p }) => kindOf(key, p.name) === "studio") ?? pillars[0];
@@ -151,7 +139,6 @@ export const ideaPool: AgentApi["ideaPool"] = async (_ctx, { persona, brief, sta
     }
   }
 
-  // The influencer formats we considered and dropped, with the reason (listed first).
   const excluded: IdeaPool["excluded"] = [];
   const neverText = persona.neverDoes.map((n) => n.item).join(" | ");
   for (const b of BANNED_FORMATS) {
@@ -166,8 +153,6 @@ export const ideaPool: AgentApi["ideaPool"] = async (_ctx, { persona, brief, sta
   return { ideas, excluded: [...excluded, ...excludedTrends] };
 };
 
-// ---------- Plan ----------
-
 type Slot = { platform: string; day: string; hour: string; evidence: DataRef[] };
 
 const isTrapDemo = (ctx: AgentCtx) => ctx.artistId === demoId("trap/artist");
@@ -181,7 +166,6 @@ const MOMENT_OF: Record<string, Moment | undefined> = {
   "sustain-7": "sustain",
 };
 const MOMENT_PRIORITY = ["release", "announce", "teaser", "countdown", "sustain-3", "sustain-7"];
-/** "o zi", "7 zile", "21 de zile". */
 const zile = (n: number) => (n === 1 ? "o zi" : n % 100 >= 20 || (n > 0 && n % 100 === 0) ? `${n} de zile` : `${n} zile`);
 const MOMENT_WHY: Record<Moment, (song: string, d: number) => string> = {
   announce: (s, d) => `Cu ${zile(d)} înainte: anunți „${s}”, data și pre-save-ul.`,
@@ -269,7 +253,6 @@ function buildPost({ idea, date, time, slot, moment, persona, brief, n, videoAns
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function slotFor(date: string, persona: PersonaSheet, platform: string): { time: string; slot: Slot | null } {
-  // bestTimes days may be English or Romanian ("Saturday" / "sâmbătă").
   const exact = persona.bestTimes.find((b) => weekdayIndex(b.day) === weekdayOf(date));
   if (exact) return { time: exact.hour, slot: exact };
   const samePlatform = persona.bestTimes.find((b) => b.platform === platform) ?? persona.bestTimes[0];
@@ -281,12 +264,10 @@ export const plan: AgentApi["plan"] = async (ctx, { persona, brief, ideas, calen
   const videoAnswer = Object.entries(answers).find(([q]) => /video/i.test(q))?.[1] ?? null;
   const releaseRef = calendar.fixed.find((f) => f.ref?.type === "release")?.ref ?? null;
 
-  // Critic feedback: one replacement per rejected post, same date and time.
   if (feedback?.length) {
     const posts = feedback.map((f, i) => {
       const same = pool.find((x) => x.format === f.post.format);
       const voiceOnly = f.reason && /caption|why doesn't point|emoji|motivul nu/i.test(f.reason);
-      // Prefer the pillar the critic's fix names; rotate by day so replacements don't all repeat one idea.
       const others = pool.filter((x) => x.format !== f.post.format && x.source === "artist_history");
       const named = others.filter((x) => f.fix && matchPillar(x.format, persona) && f.fix.toLowerCase().includes(matchPillar(x.format, persona)!.name.toLowerCase()));
       const rot = <T,>(list: T[]) => (list.length ? [...list.slice(Number(f.post.date.slice(8)) % list.length), ...list.slice(0, Number(f.post.date.slice(8)) % list.length)] : list);
@@ -310,7 +291,6 @@ export const plan: AgentApi["plan"] = async (ctx, { persona, brief, ideas, calen
   const posts: PlannedPostDraft[] = [];
   if (!lead) return { posts: [], questions: [] };
 
-  // 1. Release deadlines that need a post, most important first.
   if (brief.release) {
     const deadlines = releaseDeadlines(brief.release.date, brief.release.title)
       .filter((d) => MOMENT_OF[d.key])
@@ -322,14 +302,12 @@ export const plan: AgentApi["plan"] = async (ctx, { persona, brief, ideas, calen
       if (!date) continue;
       used.add(date);
       const fixedRef = calendar.fixed.find((f) => f.date === d.date && f.ref)?.ref ?? releaseRef;
-      // Release moments go on the strongest pillar; the teaser goes on a visual pillar when there is one.
       const idea = (d.key === "teaser" ? pool.find((x) => kindOf(x.format) === "visual") : null) ?? lead;
       const { time, slot } = slotFor(date, persona, idea.platform);
       posts.push(buildPost({ idea, date, time, slot, moment: { key: d.key, moment: MOMENT_OF[d.key]!, ref: fixedRef }, persona, brief, n: posts.length, videoAnswer }));
     }
   }
 
-  // 2. Fill the rest on the artist's best weekdays, spread over the period.
   const bestDays = new Set(persona.bestTimes.map((b) => weekdayIndex(b.day)));
   const nearUsed = (d: string) => used.has(d) || used.has(addDays(d, 1)) || used.has(addDays(d, -1));
   const preferred = free.filter((d) => bestDays.has(weekdayOf(d)) && !nearUsed(d));
@@ -347,7 +325,6 @@ export const plan: AgentApi["plan"] = async (ctx, { persona, brief, ideas, calen
   });
   posts.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 
-  // The trap demo always gets one influencer idea, so the critic visibly rejects it (plan/03).
   if (isTrapDemo(ctx) && posts.length >= 3) {
     const i = posts.findLastIndex((p) => !/announce|is out|countdown|anunți|a ieșit|numărătoare/i.test(p.title));
     const target = posts[i];

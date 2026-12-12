@@ -1,6 +1,5 @@
 import { Skeleton } from "@/components/app";
 
-/** Loading layout that matches the Profile screen. */
 export function ProfileSkeleton() {
   return (
     <div className="flex flex-col gap-4 pt-2" aria-busy="true" aria-label="Se încarcă profilul">

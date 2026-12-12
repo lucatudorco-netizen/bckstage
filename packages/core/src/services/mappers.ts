@@ -1,4 +1,3 @@
-/** DB rows → contract shapes. Pure functions, no queries. */
 import type {
   ArtistSummary,
   CalendarItem,
@@ -73,7 +72,6 @@ export const toPlannedPost = (
   results: (extra.results ?? []).map(toPostSummary),
 });
 
-/** A planned post whose day passed while still `approved` shows as missed until reminders flip it. */
 export const effectiveStatus = (p: Row<typeof plannedPosts>, today: string) =>
   p.kind === "content" && p.status === "approved" && p.date < today ? ("missed" as const) : p.status;
 
@@ -87,7 +85,6 @@ export const toCalendarItem = (p: Row<typeof plannedPosts>, today: string): Cale
     title: p.title,
     description: p.kind === "content" ? p.why || null : p.why || null,
     plannedPostId: p.kind === "key_moment" ? null : p.id,
-    // Deadlines and key moments are calendar markers, not posts: no post status.
     status: p.kind === "content" ? status : null,
   };
 };

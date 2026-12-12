@@ -1,7 +1,3 @@
-/**
- * Minimal types for web-push 4 (ESM, named exports, ships no types).
- * Source: node_modules/web-push/src/index.js and web-push-error.js.
- */
 declare module "web-push" {
   export type PushSubscription = { endpoint: string; keys: { p256dh: string; auth: string } };
   export type SendResult = { statusCode: number; body: string; headers: Record<string, string> };

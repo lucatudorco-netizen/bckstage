@@ -4,7 +4,6 @@ import type { PersonaSheet } from "@bckstage/core/contracts";
 
 const RIDER_HREF = "/onboarding/profile?from=profile";
 
-/** Two-line summary of the rider (persona sheet), linking to the full sheet. */
 export function RiderCard({ persona }: { persona: PersonaSheet | null }) {
   if (!persona) {
     return (

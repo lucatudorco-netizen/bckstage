@@ -3,11 +3,6 @@ import { APIError, createAuthEndpoint } from "better-auth/api";
 import { setSessionCookie } from "better-auth/cookies";
 import { z } from "zod";
 
-/**
- * Demo sign-in for the seeded demo users (plan/09 §6: the anonymous plugin
- * always creates a new user, so it doesn't fit). SERVER_ONLY: not reachable
- * over HTTP; only `POST /api/demo/:persona` calls it through `auth.api`.
- */
 export const demoSession = () =>
   ({
     id: "demo-session",

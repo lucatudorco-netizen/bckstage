@@ -1,4 +1,3 @@
-/** cover.generate: Claude writes 4 prompts from the rider + release + mood → Higgsfield, fal, or the local demo render. */
 import { writeFile } from "node:fs/promises";
 import { and, eq } from "drizzle-orm";
 import { agents } from "../agents";
@@ -9,7 +8,6 @@ import { JobFailure, type JobRun } from "../jobs/run";
 import { prepareUpload } from "../services/media";
 import { latestPersonaRow } from "./common";
 
-/** Above this estimated price per image we don't generate (budget guard). */
 const MAX_USD_PER_IMAGE = 0.1;
 
 export async function coverGenerate(job: JobRun) {

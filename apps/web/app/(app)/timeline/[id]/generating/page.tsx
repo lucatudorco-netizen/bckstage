@@ -15,9 +15,7 @@ import { useAnswerTimeline, useCreateTimeline, useJob, useProfile, useTimeline }
 
 type Phase = "loading" | "queued" | "running" | "needs_input" | "failed" | "done";
 
-/** How long a job may sit in the queue before we tell the artist they can leave. */
 const SLOW_QUEUE_MS = 6000;
-/** The timeline carries the questions and the final status; refresh it while the job works. */
 const TIMELINE_POLL_MS = 4000;
 
 function phaseOf(jobStatus: JobStatus | undefined, timeline: Timeline | undefined): Phase {
@@ -61,7 +59,6 @@ function Generating() {
     return () => clearInterval(t);
   }, [phase, refetchTimeline]);
 
-  // When the job pauses or finishes, the timeline has the questions or the posts.
   const jobStatus = job.data?.status;
   useEffect(() => {
     if (jobStatus === "needs_input" || jobStatus === "done") refetchTimeline();
@@ -180,10 +177,6 @@ function StatusLine({ phase, slow, error, jobError }: { phase: Phase; slow: bool
   return null;
 }
 
-/**
- * Something real while the plan is written: the ideas as they land (when the planner has saved some),
- * otherwise what the plan is built on, the artist's own content pillars from the rider.
- */
 function BuildingOn({ timeline }: { timeline: Timeline | undefined }) {
   const profile = useProfile();
   const ideas = (timeline?.posts ?? []).filter((p) => p.status !== "rejected_by_critic").slice(0, 5);
@@ -230,7 +223,6 @@ function StepsSkeleton() {
   );
 }
 
-/** True once `active` has stayed true for SLOW_QUEUE_MS. */
 function useSlowQueue(active: boolean) {
   const [slow, setSlow] = useState(false);
   useEffect(() => {

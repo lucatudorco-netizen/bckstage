@@ -8,7 +8,6 @@ import { PLATFORM_LABEL } from "@/lib/format";
 import { usePatchPlannedPost } from "@/lib/queries";
 import { Section } from "./Section";
 
-/** Where this post goes. Optimistic: the chip flips right away and flips back if the save fails. */
 export function PlatformPicker({ post, locked }: { post: PlannedPost; locked: boolean }) {
   const toast = useToast();
   const patch = usePatchPlannedPost(post.id);

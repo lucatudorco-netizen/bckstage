@@ -9,10 +9,8 @@ import { api } from "@/lib/api-client";
 import { useArchive, useAttachMedia, useHome, useMedia, usePlannedPost } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
-/** Posts that can still take a video. */
 const OPEN = new Set<PlannedPost["status"]>(["approved", "media_ready", "missed"]);
 
-/** The post a new clip goes to: the one we came from (?post=), else today's post if it still needs a video. */
 export function useTargetPost(postId: string | null) {
   const home = useHome();
   const fromUrl = usePlannedPost(postId ?? "");
@@ -21,7 +19,6 @@ export function useTargetPost(postId: string | null) {
   return { post, label: postId ? "Pune-l în postare" : "Pune-l în postarea de azi" };
 }
 
-/** Finished refresh clips: playable inline, with what they were cut from and what to do next. */
 export function RefreshClips({ ids, postId }: { ids: string[]; postId: string | null }) {
   const media = useMedia("refresh");
   const archive = useArchive();
