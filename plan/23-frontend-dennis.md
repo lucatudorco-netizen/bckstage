@@ -74,3 +74,91 @@ Exemplu de pe live (prescurtat):
 }
 ```
 Pe live sunt 21 de clipuri, toate cu titlu, etichetă și thumbnail (6 TikTok, 6 Instagram, 9 YouTube urcate, inclusiv cele 6 videoclipuri oficiale). `GET /api/archive` nu mai întoarce rânduri eșuate (0 pe live).
+
+### Pasul 3 · Reîmprospătează v2 (pe live)
+**Sunete:** `GET /api/songs` → piesele ei care pot fi puse peste clip (videoclipurile ei oficiale din galerie, câte unul pe piesă):
+```json
+{ "items": [
+  { "mediaId": "80e7d18d-7dd9-45d7-b864-46d1539d596c", "song": "5 minute", "title": "5 minute · videoclip oficial", "durationSec": 162.053, "thumbUrl": "/api/media/80e7d18d-7dd9-45d7-b864-46d1539d596c/thumb" },
+  { "mediaId": "479befe1-5028-4f57-aa46-6129a8adf176", "song": "nu ne-am cunoscut", "...": "..." }
+] }
+```
+Pe live: 5 minute, am ajuns, ascunsă, nu ne-am cunoscut, paranoia, proastă.
+
+**Pornire:** `POST /api/refresh` (câmpuri noi, toate opționale; `count` rămâne obligatoriu, 1–5, AI-ul face 2–3):
+```json
+{
+  "count": 3,
+  "mediaIds": ["379b62c2-9c72-431f-bd5e-c587d67ee90f", "072f5c15-fe84-47f7-bbfa-6d77fbd0e88b"],
+  "brief": "Publicul de la Expirat cântă refrenul din 5 minute",
+  "sound": { "mode": "song", "mediaId": "80e7d18d-7dd9-45d7-b864-46d1539d596c" }
+}
+```
+`sound` = `{ "mode": "original" }` sau `{ "mode": "song", "mediaId", "startSec"? }` (fără `startSec` refrenul se găsește singur). → `202 { "jobId" }`. Durează ~50–60 s.
+
+**Rezultat:** `GET /api/jobs/:id` → pașii („Mă uit la clipuri și aleg momentele”, „Tai 3 variante”, „Le salvez în biblioteca ta”), apoi `result` (tipul `RefreshResult` din contract):
+```json
+{
+  "mediaIds": ["ecbe96b4-…", "2a8e7727-…", "16694c2b-…"],
+  "moments": [
+    { "mediaId": "379b62c2-…", "start": 135, "end": 146, "reason": "2:15–2:26: ultimul refren, «Dacă cinci minute o să mai fim». Sunetul trupei scade mult, rămân vocile din sală." },
+    { "mediaId": "379b62c2-…", "start": 91, "end": 97, "reason": "1:31–1:37: al doilea refren, «Dacă 5 minute o să mai fim și doar 5». Cadru apropiat cu ea la microfon, cel mai puternic sunet din clip." }
+  ],
+  "variants": [
+    {
+      "mediaId": "ecbe96b4-…",
+      "title": "Publicul cântă ultimul refren",
+      "why": "Arată exact ce cere brief-ul: oamenii de la Expirat știu refrenul și îl cântă.",
+      "hook": "Trupa se oprește aproape de tot și se aude sala cântând «Dacă cinci minute o să mai fim».",
+      "momentIndexes": [0],
+      "durationSec": 11,
+      "sound": { "mode": "original", "mediaId": null, "song": null }
+    },
+    { "title": "Sala de la Expirat pe 5 minute", "durationSec": 15, "sound": { "mode": "song", "mediaId": "80e7d18d-…", "song": "5 minute" }, "…": "…" }
+  ]
+}
+```
+- `moments[].reason` e partea „AI-ul a înțeles”: începe mereu cu intervalul (m:ss–m:ss). Versurile din «» sunt copiate exact din transcriere.
+- Fiecare variantă e un `Media` în galerie (`kind: "refresh"`, `title` = titlul variantei, `label` „Clip nou · cu «5 minute»” sau „Clip nou · sunet original”, `description` = de ce, `parentMediaId`, `sourceItems` = id-urile clipurilor sursă). Verticale 1080×1920, 8–15 s, fără cadre negre, volum egalizat.
+- **Variantele nu se atașează singure la postare** (altfel ar pleca toate trei la publicare). Alegerea = `PATCH /api/planned-posts/:id` cu `{ "mediaIds": ["<varianta aleasă>"] }`, ca înainte.
+- Exemplul de mai sus e din testul de pe live; media de test a fost ștearsă după.
+
+### Pasul 4 · „Fă clipul” dintr-o idee (pe live)
+`POST /api/planned-posts/:id/make-clip` → `202 { "jobId" }` (merge pe orice idee care nu e publicată/respinsă; dacă rulează deja unul pentru idee, primești același `jobId`). ~30–60 s.
+- Pașii jobului: „Aleg clipurile potrivite” (după ce termină devine de ex. „Am ales „5 minute · live la Expirat””), „Găsesc momentele”, „Tai variantele”.
+- `result` = ca la Reîmprospătează (`moments`, `variants`, `mediaIds`) + `sources` (ce clipuri a ales și de ce) + `plannedPostId`:
+```json
+"sources": [
+  { "mediaId": "379b62c2-9c72-431f-bd5e-c587d67ee90f", "reason": "Live-ul cu «5 minute» de la Expirat, cu trupa și publicul care filmează, din care se poate tăia un fragment nou cu refrenul de la 1:31 sau 2:15." }
+]
+```
+- Pe postare (`GET /api/planned-posts/:id`, `GET /api/timelines/:id`): `suggestedSourceMediaIds` (string[]) și `suggestedSources` (`[{ mediaId, reason }]`) pentru „am ales live-ul de la Expirat pentru că…”, plus `suggestedRefreshMediaId` = prima variantă.
+- Lanțul complet testat pe live (ideea „«5 minute» live din Expirat, cu publicul”): make-clip 51 s → `PATCH` cu varianta → `POST /api/planned-posts/:id/caption` → `POST /api/planned-posts/:id/publish` cu `{ "tiktok": { "contentPreviewConfirmed": true, "expressConsentGiven": true } }` → postarea apare `posted` în calendar (simulat, `example.com/demo/...`). După test am adus ideea înapoi la „de aprobat” și am șters media de test.
+- Două idei diferite primesc clipuri diferite: live-ul de la Expirat pentru ideea cu publicul; pentru „Din culise: de ce telefonul pe stativ”, clipul ei vorbind la cameră + videoclipul «5 minute», cu piesa peste două dintre variante.
+
+### Pasul 5 · Editor: sugestii (pe live)
+`POST /api/tools/edit/suggest` `{ "mediaId", "plannedPostId"? }` → răspuns direct (nu job), **15–30 s** prima dată (pune un loading), apoi din cache 30 min:
+```json
+{
+  "mediaId": "379b62c2-9c72-431f-bd5e-c587d67ee90f",
+  "trim": { "start": 91, "end": 104.5 },
+  "crop": { "x": 0.42 },
+  "text": { "value": "5 minute, live din Expirat", "position": "bottom", "preset": "clean" },
+  "reasons": {
+    "trim": "1:31–1:44: al doilea refren, cea mai mare energie, cu sala și telefoanele ridicate la 1:36.",
+    "crop": "În cadrul larg de la 1:36 ea stă la microfon puțin la stânga centrului.",
+    "text": "Hook-ul din idee, jos peste public, ca să nu acopere fața ei și „aproape:” de pe zid."
+  },
+  "source": "ai"
+}
+```
+`trim`/`crop`/`text` au exact forma din `EditRequest`, deci le poți trimite direct la `POST /api/tools/edit`. `source: "rules"` = fără AI (încadrare pe mijloc, text din idee). Textul randat stă acum în zona sigură TikTok/Reels (nu în ultimii ~22% de jos, nu sub butoanele din dreapta) și se rupe pe rânduri.
+
+### Pasul 6 · Copertă a ieșit
+`POST /api/tools/cover` dă **404**, jobul și agentul nu mai există. `CoverRequest` și tipul de job `cover.generate` rămân în contract până scoți ecranul din web.
+
+### Pasul 7 · Azi și Calendar (pe live)
+- `GET /api/home` → `mascotMessage`: `{ "text": "Ai 11 idei pentru «5 minute». Începe cu prima, ca planul să fie gata de postat.", "deepLink": "/timeline/dca4a3c1-eb3e-4e33-8488-b492e866a961/review" }`. Cât timp un plan așteaptă review, mesajul trimite acolo.
+- `GET /api/calendar?from=2026-11-28&to=2027-01-12` aduce, pe lângă postări, `key_moment`-uri: 2 dec. „Concert la Club Expirat, București”, 19 dec. „O lună de la „aproape:””, 2 ian. „O lună de la concertul din Club Expirat”. Tipurile existente le acoperă.
+- `GET /api/shows` → concertul are câmp nou opțional `source` (postarea ei care l-a anunțat): `{ "postId": "…", "platform": "tiktok", "url": "https://www.tiktok.com/@holymollyguacamolly/video/7711759802543754518…", "postedAt": "2026-11-24T…", "text": "Hai la conceeert➕🤣😘  2 decembrie, Club Expirat, bilete la mine in bio si pe iabilet.ro" }`. Arată-l cu `SourceBadge`.
+- Planul juriului e din nou întreg: toate cele 11 idei sunt „de aprobat” (cineva le aprobase pe toate la 05:22 în timpul unui test).
