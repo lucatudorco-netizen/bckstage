@@ -49,6 +49,17 @@ export default function HomePage() {
                 />
               </ListGroup>
             </>
+          ) : data.reviewTimelineId ? (
+            <EmptyState
+              className="rounded-card bg-card py-8"
+              title="Ideile tale te așteaptă"
+              body="Glisează dreapta ca să aprobi, stânga ca să respingi. Nimic nu se publică fără tine."
+              action={
+                <ButtonLink href={`/timeline/${data.reviewTimelineId}/review`} size="md" className="px-6">
+                  Vezi ideile
+                </ButtonLink>
+              }
+            />
           ) : (
             <EmptyState
               className="rounded-card bg-card py-8"
