@@ -9,6 +9,8 @@
     "dev": "concurrently -n web,api,worker -c magenta,green,cyan \"pnpm --filter @bckstage/web dev\" \"pnpm --filter @bckstage/api dev\" \"pnpm --filter @bckstage/worker dev\"",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @bckstage/core test",
+    "verify": "pnpm typecheck && pnpm test && pnpm --filter @bckstage/core eval:demo",
     "lint": "pnpm --filter @bckstage/web lint",
     "db:generate": "pnpm --filter @bckstage/core db:generate",
     "db:migrate": "pnpm --filter @bckstage/core db:migrate",

@@ -23,7 +23,9 @@
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "db:seed": "tsx --env-file-if-exists=../../.env scripts/seed.ts",
-    "eval:agents": "tsx --env-file-if-exists=../../.env src/agents/eval.ts"
+    "eval:agents": "tsx --env-file-if-exists=../../.env src/agents/eval.ts",
+    "test": "tsx --test \"src/**/*.test.ts\"",
+    "eval:demo": "tsx src/agents/demo-check.ts"
   },
   "devDependencies": {
     "@types/node": "^24",
