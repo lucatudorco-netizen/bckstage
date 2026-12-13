@@ -5,7 +5,7 @@
 *Pe românește: managerul de marketing AI al artistului fără echipă. Construit în 24h la HACKSTAGE (12–13 dec. 2026), provocarea 02 · Tools for Artists & Talents.*
 
 **Live:** [bck.atlas-scales.ro](https://bck.atlas-scales.ro) → **Încearcă demo-ul** (no account needed) · guided demo at [`/demo`](https://bck.atlas-scales.ro/demo)
-**Proof it runs:** `pnpm install && pnpm verify` (typecheck, tests, agent eval; no API keys, no database) · CI: [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
+**Proof it runs:** `pnpm install && pnpm verify` (typecheck, tests, agent eval; no API keys, no database)
 
 | Azi (today) | Approving a plan | Statistici | Calendar |
 |---|---|---|---|
