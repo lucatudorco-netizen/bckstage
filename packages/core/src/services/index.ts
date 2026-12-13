@@ -1,7 +1,6 @@
 export * from "./errors";
 export * from "./viewer";
 export * from "./me";
-export * from "./demo";
 export * from "./jury";
 export * from "./home";
 export * from "./calendar";
@@ -15,7 +14,6 @@ export * from "./notifications";
 export * from "./label";
 export * from "./jobs";
 export { getPlannedPost } from "./artist";
-export { runDevScenario } from "./devScenarios";
 export { handleZernioWebhook } from "./webhooks";
 export * from "./shows";
 export * from "./login";
