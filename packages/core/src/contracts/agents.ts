@@ -165,9 +165,27 @@ export const PostFormatKey = z.enum([
   "skit",
   "lip_sync",
   "trend_sound",
+  "storytime",
+  "pov",
+  "grwm",
+  "giveaway",
+  "announcement",
   "other",
 ]);
 export type PostFormatKey = z.infer<typeof PostFormatKey>;
+
+export const VideoCard = z.object({
+  format: PostFormatKey,
+  confidence: z.enum(["high", "medium", "low"]),
+  hook: z.string(),
+  whatHappens: z.string(),
+  setting: z.string(),
+  onScreenText: z.string().nullable(),
+  spoken: z.string().nullable(),
+  songMoment: z.string().nullable(),
+  whyItWorked: z.string(),
+});
+export type VideoCard = z.infer<typeof VideoCard>;
 
 export const PostFormatClassification = z.object({
   posts: z.array(

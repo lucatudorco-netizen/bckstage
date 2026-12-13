@@ -14,7 +14,10 @@ export const metricRefId = (artistId: string, metric: string, subject?: string |
 
 export const FORMAT_NAMES: Record<string, string> = {
   music_video: "Videoclipuri",
-  release_promo: "Anunțuri de lansare",
+  release_promo: "Clipuri cu piesa nouă",
+  storytime: "Povești personale",
+  giveaway: "Giveaway-uri",
+  announcement: "Anunțuri (bilete, date, apariții)",
   studio_snippet: "Fragmente din studio",
   live_crew: "Clipuri live cu crew-ul",
   concert: "Clipuri de la concert",

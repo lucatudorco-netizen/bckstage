@@ -6,14 +6,14 @@ import { captionVerdict, ruleVerdict } from "./policy";
 import { CRITIC } from "./prompts";
 import type { AgentApi } from "./types";
 
-export const critique: AgentApi["critique"] = async (ctx, { persona, preferences, posts }) => {
+export const critique: AgentApi["critique"] = async (ctx, { persona, preferences, posts, postEvidence }) => {
   if (posts.length === 0) return { verdicts: [] };
   const out = await runAgent({
     agent: "critic.critique",
     ctx,
     schema: CriticVerdict,
     system: CRITIC,
-    stable: [personaDossier(persona), preferencesDossier(preferences)],
+    stable: [personaDossier(persona), preferencesDossier(preferences), ...(postEvidence ? [postEvidence] : [])],
     volatile: [
       "<posts>",
       JSON.stringify(posts.map((post, postIndex) => ({ postIndex, ...post })), null, 1),

@@ -12,7 +12,7 @@ import type { AgentApi } from "./types";
 const PUBLISHABLE = new Set(["tiktok", "instagram", "youtube", "facebook"]);
 
 export const plan: AgentApi["plan"] = async (ctx, input) => {
-  const { persona, brief, ideas, calendar, answers, feedback, noMoreQuestions } = input;
+  const { persona, brief, ideas, calendar, answers, feedback, noMoreQuestions, postEvidence } = input;
   const fixing = !!feedback?.length;
   const out = await runAgent({
     agent: fixing ? "planner.fix" : "planner.plan",
@@ -21,6 +21,7 @@ export const plan: AgentApi["plan"] = async (ctx, input) => {
     system: PLANNER,
     stable: [
       personaDossier(persona),
+      ...(postEvidence ? [postEvidence] : []),
       ideasDossier(ideas),
       `<brief>\n${JSON.stringify(brief, null, 1)}\n</brief>`,
       `<calendar>\nToday: ${calendar.today}\nFixed (release deadlines and key moments): ${JSON.stringify(calendar.fixed)}\nTaken (don't book these days): ${JSON.stringify(calendar.taken)}\n</calendar>`,

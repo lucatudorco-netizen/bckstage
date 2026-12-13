@@ -3,7 +3,8 @@ import { arr, date, IntegrationError, isObj, num, requestJson, requireEnv, secon
 import type { ArtistRef, NormalizedMetric, NormalizedPost, SocialSource, TrendItem, TrendSource } from "./types";
 
 export const SCRAPECREATORS_BASE = "https://api.scrapecreators.com";
-const MAX_PAGES = 3;
+const MAX_PAGES = 10;
+const YEAR_MS = 365 * 86_400_000;
 const WEEK_MS = 7 * 86_400_000;
 
 async function sc<T>(label: string, path: string, params: Record<string, string>): Promise<T> {
@@ -17,6 +18,24 @@ async function sc<T>(label: string, path: string, params: Record<string, string>
 }
 
 const cleanHandle = (h: string) => h.trim().replace(/^@/, "");
+
+/** Spoken words of a TikTok video (auto captions), as plain text. Costs one credit. */
+export async function tiktokTranscript(url: string): Promise<string | null> {
+  const body = await sc<Record<string, unknown>>("GET /v1/tiktok/video/transcript", "/v1/tiktok/video/transcript", { url });
+  const vtt = str(body?.transcript);
+  return vtt ? vttToText(vtt) : null;
+}
+
+export function vttToText(vtt: string): string {
+  const lines = vtt
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l && l !== "WEBVTT" && !/-->/.test(l) && !/^\d+$/.test(l) && !/^(Kind|Language|NOTE)\b/.test(l))
+    .map((l) => l.replace(/<[^>]+>/g, ""));
+  const out: string[] = [];
+  for (const l of lines) if (out.at(-1) !== l) out.push(l);
+  return out.join(" ").replace(/\s+/g, " ").trim();
+}
 
 type Recent = { posts: NormalizedPost[]; /** True when the fetched posts reach back at least 7 days (or the profile has no more). */ coversWeek: boolean };
 
@@ -100,15 +119,16 @@ export class ScrapeCreatorsSource implements SocialSource, TrendSource {
       const params: Record<string, string> = { handle, sort_by: "latest" };
       if (cursor) params.max_cursor = cursor;
       const body = await sc<Record<string, unknown>>("GET /v3/tiktok/profile/videos", "/v3/tiktok/profile/videos", params);
+      let pageOldest = Date.now();
       for (const raw of arr(body?.aweme_list)) {
         const p = normalizeTikTok(raw, handle, capturedAt);
         if (p && !posts.some((x) => x.externalId === p.externalId)) posts.push(p);
+        if (p && !(isObj(raw) && raw.is_top)) pageOldest = Math.min(pageOldest, p.postedAt.getTime());
       }
       hasMore = body?.has_more === 1 || body?.has_more === true;
       cursor = str(body?.max_cursor) ?? (typeof body?.max_cursor === "number" ? String(body.max_cursor) : null);
       if (!cursor) hasMore = false;
-      const oldest = posts.at(-1)?.postedAt.getTime() ?? Date.now();
-      if (Date.now() - oldest > WEEK_MS && posts.length >= Math.min(limit, 30)) break;
+      if (Date.now() - pageOldest > YEAR_MS && posts.length >= 30) break;
     }
     return this.finish(posts, hasMore);
   }

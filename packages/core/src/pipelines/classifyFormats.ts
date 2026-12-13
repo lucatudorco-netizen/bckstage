@@ -16,7 +16,7 @@ export async function classifyArtistPosts(artistId: string): Promise<{ classifie
     .from(posts)
     .where(and(eq(posts.artistId, artistId), isNull(posts.format)))
     .orderBy(desc(posts.postedAt))
-    .limit(BATCH * 3);
+    .limit(BATCH * 6);
   if (!rows.length) return { classified: 0, via: "none" };
 
   const items: ClassifyPost[] = rows.map((p) => ({

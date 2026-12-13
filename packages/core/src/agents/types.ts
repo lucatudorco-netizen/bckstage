@@ -10,6 +10,7 @@ import type {
   PlannedPostDraft,
   PlannerOutput,
   Source,
+  VideoCard,
   TimelineBrief,
 } from "../contracts";
 import type { FormatStat } from "../rules/stats";
@@ -29,6 +30,7 @@ export type ArtistStats = {
     comments: number | null;
     shares: number | null;
     sound: string | null;
+    videoCard?: VideoCard | null;
     multiple: number | null;
     source?: Source;
     capturedAt?: string;
@@ -71,7 +73,7 @@ export interface AgentApi {
   finalizePersona(ctx: AgentCtx, input: { draft: PersonaDraft; answers: OnboardingAnswers | null; stats: ArtistStats }): Promise<PersonaSheet>;
   brief(
     ctx: AgentCtx,
-    input: { persona: PersonaSheet; timeline: TimelineInput; answers: Record<string, string>; preferences: PreferenceInput[] },
+    input: { persona: PersonaSheet; timeline: TimelineInput; answers: Record<string, string>; preferences: PreferenceInput[]; postEvidence?: string },
   ): Promise<TimelineBrief & { questions?: BriefQuestion[] }>;
   ideaPool(ctx: AgentCtx, input: { persona: PersonaSheet; brief: TimelineBrief; stats: ArtistStats; trends: TrendInput[]; preferences: PreferenceInput[] }): Promise<IdeaPool>;
   plan(
@@ -84,9 +86,10 @@ export interface AgentApi {
       answers: Record<string, string>;
       feedback?: { post: PlannedPostDraft; reason: string; fix: string | null }[];
       noMoreQuestions?: boolean;
+      postEvidence?: string;
     },
   ): Promise<PlannerOutput>;
-  critique(ctx: AgentCtx, input: { persona: PersonaSheet; preferences: PreferenceInput[]; posts: PlannedPostDraft[] }): Promise<CriticVerdict>;
+  critique(ctx: AgentCtx, input: { persona: PersonaSheet; preferences: PreferenceInput[]; posts: PlannedPostDraft[]; postEvidence?: string }): Promise<CriticVerdict>;
   caption(
     ctx: AgentCtx,
     input: { persona: PersonaSheet; post: { title: string; script: string; format: string; platforms: string[]; caption: string }; framePaths: string[] },

@@ -28,7 +28,7 @@ The plan docs are in Romanian; code, comments and commit messages are in **Engli
 
 ## Current split (from 12 Dec evening until the submission)
 
-**Dennis owns the live version alone** (all app screens, backend, integrations, bug fixes, deploys). **Track A works only on the guided demo mode** (`apps/web/app/demo/**`, `apps/web/components/demo/**`) and the pitch (`plan/17`, `plan/18`). Track A doesn't change app screens, backend or integrations; it asks Dennis instead. See `plan/19-decizie-demo-vs-live.md`. This overrides the ownership table below until the submission.
+**From 13 Dec, ~02:00, Luca makes all changes to the app**: the AI agents (planner, critic, analyst, prompts in `packages/core/src/agents/**`), app screens, the label panel, jury access, seeded artists, backend and deploys. **Dennis works on the hand-in**: optimizing how the project reads to AI and human screeners (README, PDF, description) and the jury presentation. Dennis doesn't change app code without telling Luca first. See `plan/19-decizie-demo-vs-live.md`. This overrides the ownership table below until the submission.
 
 ## Ownership (avoid conflicts)
 

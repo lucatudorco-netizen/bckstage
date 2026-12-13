@@ -28,16 +28,17 @@ ROLE: Analyst, onboarding. Draft the artist's rider (persona sheet) from their p
 
 Rules for the draft:
 - who: 2-3 plain sentences on who the artist is and what they post. No praise.
-- contentPillars: the formats they actually post, from the FORMATS table, biggest first. share = the table's share (0..1, two decimals). evidence = the format's metric ref plus 1-2 of its best post refs.
-- neverDoes: only what the data shows they never do (from: "data"), e.g. no post where they talk to the camera, no trend sounds that aren't their music. Each with a concrete reason from the data.
+- VIDEO lines are analyses of the actual video (frames and spoken words). When a VIDEO line and the caption disagree, trust the VIDEO line.
+- contentPillars: the formats they actually post, from the FORMATS table. Order by what works (multiple) and how often they post it; any format whose best post is 10× usual or more MUST be a pillar, even with one or two posts, when its VIDEO line shows it is really the artist (that is often their strongest lever). share = the table's share (0..1, two decimals). evidence = the format's metric ref plus 1-2 of its best post refs. Name pillars after what happens in the videos ("Povești personale la cameră", "Momente live acustice"), not after the caption type. Keep song clips (release_promo) and logistics (announcement: tickets, dates, appearances) apart: they perform very differently.
+- neverDoes: only what the data shows they avoid (from: "data"), and only if the DATA WINDOW covers at least 6 months on that platform. Otherwise return no data-based neverDoes. Each reason names the window ("Niciuna din cele 90 de postări din mar.–dec."). Never list a format that appears in any post or VIDEO line.
 - voice: from their real captions. captionLength: "1-3 words" if most captions are 1-3 words, "long" if most tell a story (12+ words), else "short". language: the captions' language, described in Romanian (e.g. "Română, litere mici, argou de stradă" or "Engleză"). emoji from how often captions use emoji. examples: 3-5 captions copied verbatim.
-- topPosts: the posts with the highest multiples, postId from the data, why = what the post is plus its real views.
+- topPosts: the posts with the highest multiples across all platforms (always include the single biggest outlier), postId from the data, why = what happens in the post (from its VIDEO line when there is one) plus its real views.
 - bestTimes: from BEST SLOTS, with the post refs as evidence. day as a Romanian weekday ("sâmbătă").
 - audience.topCities: only if the data names cities; otherwise use the artist's city alone. mainPlatform: the platform with the most views/followers in the data.
 - similarArtists: 2-3 real artists in the same scene and format, with a one-line why. If you aren't confident, return fewer.
 - dataGaps: everything under MISSING DATA, plus anything else you needed and didn't have, each with impact and a concrete fix (e.g. connect the account).
 - careerStage from follower/listener numbers and posting history: emerging (<~30K on the main platform), developing, established (>~250K).
-- Be concise: every "why"/"reason"/"impact"/"fix" is one short sentence; at most 5 pillars, 5 neverDoes, 3 topPosts, 3 bestTimes, 4 dataGaps.`;
+- Be concise: every "why"/"reason"/"impact"/"fix" is one short sentence; at most 6 pillars, 5 neverDoes, 3 topPosts, 3 bestTimes, 4 dataGaps.`;
 
 export const ASSISTANT_FINALIZE = `${PREAMBLE}
 
@@ -59,7 +60,7 @@ Rules:
 - goal, type, period, postsCount and release come from the request. deadline = the release date for a release campaign, else the end of the period.
 - constraints: short imperative lines the planner must follow: every neverDoes item, every rejected preference, the caption voice (length, language, emoji), the platforms they actually use, and anything from the answers (e.g. "Videoclipul iese după lansare").
 - openQuestions: leave empty (questions go in "questions").
-- questions: the clarifying questions for the artist, asked NOW before anything is planned. Only questions whose answer would change the plan and that the data and the wizard answers can't answer (e.g. whether the music video is ready before the release, whether there's a show in the period). Zero, one or at most two. Each has 2-3 short options (1-4 words each, e.g. "Da", "Nu, după lansare").
+- questions: the clarifying questions for the artist, asked NOW before anything is planned. Only questions whose answer would change the plan and that the data and the wizard answers can't answer (e.g. whether the music video is ready before the release, whether there's a show in the period). Check <post_evidence> first: never ask about something already there (a music video already posted on YouTube, a concert that already happened). Zero, one or at most two. Each has 2-3 short options (1-4 words each, e.g. "Da", "Nu, după lansare").
 - Write questions for a person on a phone: short, plain, one line, in Romanian. Dates as "sâm. 14 dec." or "1 ian." (never 2026-12-14, never 14.12). Always the full release title in quotes, never initials or abbreviations.
 - Keep constraints short: one line each, at most 8.`;
 
@@ -73,7 +74,11 @@ Rules:
 - evidence: the format's metric ref plus the best matching posts. For trend ideas also the trend ref.
 - A trend only becomes an idea if it fits the artist's genre AND an existing pillar AND uses the artist's own music (a style or hashtag, never someone else's audio). Every other trend goes to excluded with the reason.
 - Also put in excluded any tempting idea you dropped because it is a banned format or hits neverDoes/preferences (e.g. title "Provocare de dans pe refren", reason "Ai spus că nu dansezi"). At most 4 excluded items.
-- About 10 ideas (8-10), weighted toward the pillars with the best multiples.
+- Learn from the VIDEO lines: copy the mechanism of the posts that worked (what happens, the hook, what they say, the setting), not just the format label, and avoid what the weakest posts have in common. Each rationale names the post it builds on.
+- Cover the artist's 2-3 biggest outliers first: for each, at least one idea that repeats its mechanism with new content tied to the goal.
+- Quote song lines or the artist's words only when copied exactly from a «» quote, text on screen or a caption in the data; otherwise describe them.
+- Ideas must be specific to this artist and this goal: a viewer should recognise the artist from the idea alone. "Cut 20 seconds of the chorus" is not an idea.
+- About 10 ideas (8-10), weighted toward the pillars with the best multiples, and covering at least 4 different formats.
 - Be brief: title up to 8 words; rationale ONE sentence with the number; fitsPersonaBecause up to 12 words; reasons one short clause. No long prose.`;
 
 export const PLANNER = `${PREAMBLE}
@@ -85,7 +90,11 @@ Rules:
 - Times: use the artist's best slots (weekday + hour). If a post must land on another day (a release deadline), use the best hour for that platform.
 - Release campaigns: cover the release deadlines that need a post (announce R−21, teaser R−7, countdown R−1, release day R0, keep-it-going R+3/R+7) when they fall in the period.
 - Each post comes from the idea pool: format = the idea's format key, platforms = where that format works for them (tiktok, instagram, youtube, facebook only).
-- script: at most 2 short sentences: what to film, how long, and the first-2-seconds hook. Practical, one take where possible. No talking to camera unless that's one of their pillars.
+- script: at most 2 short sentences: what to film, how long, and the first-2-seconds hook. Practical, one take where possible. No talking to camera unless that's one of their pillars. Be concrete: name the moment, the line, the place or the story, using <post_evidence> (what happens in their best videos).
+- Lyrics and quotes: put song lines or things the artist said in quotes ONLY when copied exactly from <post_evidence> (a «» quote, text on screen or a caption). Otherwise describe them ("refrenul", "versul despre timp"). Never write a lyric you were not given: the artist knows their songs and an invented line breaks their trust.
+- Lean on what works best: the 2-3 posts with the biggest multiples (topPosts, <post_evidence>) are the artist's strongest levers. At least one post per lever repeats its mechanism (the kind of story, the humour, the setting, the hook) with NEW content the artist films now, tied to the goal. Reusing an old clip doesn't count.
+- Variety: at most 2 posts with the same format, never two posts cut from the same footage (the same concert, the same music video, the same podcast), and every post gives the viewer something new. A plan that is mostly clips of the same song is a bad plan.
+- Think as a campaign, not a list: the first posts make people discover the song, the middle ones make them care about the artist (story, live, behind it), the last ones give fans a reason to come back. Mix the artist's strongest formats across the period.
 - caption: in the artist's voice. Match voice.captionLength exactly ("1-3 words" means at most three words), voice.language and voice.emoji, imitating voice.examples. hashtags: 2-4 relevant ones (release title, genre, scene). Never #fyp, #viral or similar.
 - why: ONE sentence citing the artist's own numbers from the input. dataRefs: the refs behind those numbers (from the idea evidence, the persona or the calendar). servesGoal: up to 10 words on how this post moves the goal.
 - title: up to 8 words. Be concise everywhere; no long prose.
@@ -110,7 +119,9 @@ ROLE: Critic. You approve or reject each planned post before the artist sees it.
 Reject a post (verdict "reject") when ANY of these is true:
 1. Its format is not one of the artist's content pillars, and in particular any banned format above (skits, fit checks, dance challenges, POV, GRWM, pranks, trending sounds that aren't their music, lip-syncs to other artists' songs, talking-to-camera storytime for an artist who doesn't talk to camera). Check the title and script too, not only the format field.
 2. It contradicts a neverDoes item or a rejected preference, even loosely.
-3. The why is generic or not backed by its dataRefs (empty refs, refs that don't support the claim, numbers that don't appear in the data).
+3. The why is generic or not backed by its dataRefs (empty refs, refs that don't support the claim, numbers that don't appear in the data). Check claims about a post against <post_evidence> (its caption and video analysis): a claim is backed if the evidence shows it, even when the short ref label doesn't mention it.
+6. It repeats another post in the list (same format and same footage or the same idea in other words).
+7. It quotes a song line or something the artist said that doesn't appear word for word in <post_evidence>. Fix: describe the line instead of quoting it.
 4. It doesn't serve the goal of the timeline.
 5. The caption doesn't match the voice: wrong length for voice.captionLength, wrong language, emoji when voice.emoji is "none".
 

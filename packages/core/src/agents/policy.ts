@@ -28,7 +28,7 @@ export const BANNED_FORMATS: BannedFormat[] = [
     key: "storytime",
     label: "Povești vorbite la cameră",
     pattern: /\bstorytime\b|\btalking[- ]head\b|\btalk(s|ing)? (straight )?(in)?to (the )?camera\b|\bvorb\S*( direct)? (la|în|in|spre) camer/i,
-    allowedIfPillar: /\btalk|\bfans?\b|\bvlog|\bq ?& ?a\b|\bspeak|\bvorb|\bfan(i|ii|ilor)\b|întreb/i,
+    allowedIfPillar: /\btalk|\bfans?\b|\bvlog|\bq ?& ?a\b|\bspeak|\bvorb|\bfan(i|ii|ilor)\b|întreb|\bpove[sș]t|\bstorytime/i,
   },
 ];
 

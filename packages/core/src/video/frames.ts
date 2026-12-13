@@ -30,7 +30,7 @@ async function grab(input: string, at: number, out: string): Promise<boolean> {
   return nonEmpty(out);
 }
 
-export async function extractFrames(absPath: string, outDir: string, count: number): Promise<string[]> {
+export async function extractFrames(absPath: string, outDir: string, count: number, opts: { firstAt?: number } = {}): Promise<string[]> {
   const info = await probe(absPath);
   if (info.width === null) throw new VideoError("invalid_input", "Fișierul nu are imagine video.", { command: `no video stream: ${absPath}` });
   const n = Math.max(1, Math.min(MAX_FRAMES, Math.floor(count) || 1));
@@ -41,7 +41,8 @@ export async function extractFrames(absPath: string, outDir: string, count: numb
   for (let i = 0; i < n; i++) {
     const out = path.join(outDir, `frame-${String(i + 1).padStart(2, "0")}.jpg`);
     await rm(out, { force: true });
-    const at = dur > 0 ? Math.min(dur * ((i + 0.5) / n), Math.max(0, dur - 0.2)) : 0;
+    const spread = dur > 0 ? Math.min(dur * ((i + 0.5) / n), Math.max(0, dur - 0.2)) : 0;
+    const at = i === 0 && opts.firstAt !== undefined ? Math.min(opts.firstAt, Math.max(0, dur - 0.2)) : spread;
     let ok = await grab(absPath, at, out);
     if (!ok && at > 0) ok = await grab(absPath, at / 2, out);
     if (!ok) ok = await grab(absPath, 0, out);

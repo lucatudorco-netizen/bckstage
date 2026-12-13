@@ -37,6 +37,7 @@ import type {
   TimelineBrief,
   TimelineStatus,
   TimelineType,
+  VideoCard,
 } from "../contracts";
 import { organization, user } from "./auth-schema";
 
@@ -109,6 +110,7 @@ export const posts = pgTable(
     shares: integer("shares"),
     sound: text("sound"),
     durationSec: integer("duration_sec"),
+    videoCard: jsonb("video_card").$type<VideoCard>(),
     source: source(),
     capturedAt: capturedAt(),
   },

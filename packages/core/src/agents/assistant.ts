@@ -37,13 +37,13 @@ const BriefWithQuestions = TimelineBrief.extend({
   questions: z.array(z.object({ question: z.string(), options: z.array(z.string()) })),
 });
 
-export const brief: AgentApi["brief"] = async (ctx, { persona, timeline, answers, preferences }) => {
+export const brief: AgentApi["brief"] = async (ctx, { persona, timeline, answers, preferences, postEvidence }) => {
   const out = await runAgent({
     agent: "assistant.brief",
     ctx,
     schema: BriefWithQuestions,
     system: ASSISTANT_BRIEF,
-    stable: [personaDossier(persona), preferencesDossier(preferences)],
+    stable: [personaDossier(persona), preferencesDossier(preferences), ...(postEvidence ? [postEvidence] : [])],
     volatile: [
       "<plan_request>",
       JSON.stringify(timeline, null, 1),

@@ -73,6 +73,7 @@ export async function buildArtistStats(artistId: string, days = 90): Promise<Art
       comments: p.comments,
       shares: p.shares,
       sound: p.sound,
+      videoCard: p.videoCard ?? null,
       multiple: multiples.has(p.id) ? Number(multiples.get(p.id)!.toFixed(2)) : null,
       source: p.source,
       capturedAt: p.capturedAt.toISOString(),

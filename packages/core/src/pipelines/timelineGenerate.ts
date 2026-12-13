@@ -12,6 +12,7 @@ import { releaseDeadlines } from "../rules/releaseDeadlines";
 import { humanDate, humanizeIsoDates, humanizeQuestions } from "../rules/humanQuestions";
 import { notify } from "../services/notify";
 import { buildArtistStats } from "./artistStats";
+import { postEvidenceDossier } from "../agents/dossier";
 import { trendFit } from "../rules/trendFit";
 import { draftToRow, latestPersonaRow, preferencesFor, requireArtistRow, trendsFor } from "./common";
 
@@ -39,6 +40,8 @@ export async function timelineGenerate(job: JobRun) {
   for (const q of answered) answers[q.question] = q.answer!;
 
   const asked = await db.select({ id: pipelineQuestions.id }).from(pipelineQuestions).where(eq(pipelineQuestions.timelineId, timelineId));
+  const stats = await buildArtistStats(artistId);
+  const postEvidence = postEvidenceDossier(stats);
   let questions: { question: string; options: string[] | null }[] = [];
 
   const brief =
@@ -52,6 +55,7 @@ export async function timelineGenerate(job: JobRun) {
             timeline: { type: tl.type, goal: tl.goal, periodStart: tl.periodStart, periodEnd: tl.periodEnd, postsCount: tl.postsCount, release: releaseInfo },
             answers,
             preferences: prefs,
+            postEvidence,
           });
           const { questions: q, ...stored } = b;
           questions = q ?? [];
@@ -77,8 +81,6 @@ export async function timelineGenerate(job: JobRun) {
     await job.needsInput({ timelineId, questions: questions.length });
     return;
   }
-
-  const stats = await buildArtistStats(artistId);
 
   const ideas =
     tl.ideas && job.isDone("ideas")
@@ -124,14 +126,14 @@ export async function timelineGenerate(job: JobRun) {
   };
 
   const planned = await job.step("plan", async () => {
-    const out = await agents.plan(ctx, { persona: persona.sheet, brief, ideas, calendar, answers, noMoreQuestions: true });
+    const out = await agents.plan(ctx, { persona: persona.sheet, brief, ideas, calendar, answers, noMoreQuestions: true, postEvidence });
     return out;
   }, { force: true });
   if (!planned) throw new JobFailure("no_plan", "N-am putut așeza postările. Încearcă din nou.");
 
   const result = await job.step("critic", async () => {
     let posts: PlannedPostDraft[] = planned.posts;
-    let verdicts = (await agents.critique(ctx, { persona: persona.sheet, preferences: prefs, posts })).verdicts;
+    let verdicts = (await agents.critique(ctx, { persona: persona.sheet, preferences: prefs, posts, postEvidence })).verdicts;
     const rejectedForGood: { post: PlannedPostDraft; reason: string }[] = [];
     for (let round = 1; round <= MAX_CRITIC_ROUNDS; round++) {
       const rejected = verdicts.filter((v) => v.verdict === "reject");
@@ -142,7 +144,7 @@ export async function timelineGenerate(job: JobRun) {
         break;
       }
       const feedback = rejected.filter((v) => posts[v.postIndex]).map((v) => ({ post: posts[v.postIndex]!, reason: v.reason, fix: v.fix }));
-      const redo = await agents.plan(ctx, { persona: persona.sheet, brief, ideas, calendar, answers, feedback, noMoreQuestions: true });
+      const redo = await agents.plan(ctx, { persona: persona.sheet, brief, ideas, calendar, answers, feedback, noMoreQuestions: true, postEvidence });
       const kept = posts.filter((_, i) => !rejected.some((v) => v.postIndex === i));
       const taken = new Set(kept.flatMap((p) => [slotKey(p), titleKey(p)]));
       const replacements: PlannedPostDraft[] = [];
@@ -152,7 +154,7 @@ export async function timelineGenerate(job: JobRun) {
         taken.add(slotKey(p)).add(titleKey(p));
         replacements.push(p);
       }
-      const review = await agents.critique(ctx, { persona: persona.sheet, preferences: prefs, posts: replacements });
+      const review = await agents.critique(ctx, { persona: persona.sheet, preferences: prefs, posts: replacements, postEvidence });
       posts = [...kept, ...replacements];
       verdicts = review.verdicts.map((v) => ({ ...v, postIndex: v.postIndex + kept.length }));
     }

@@ -12,6 +12,11 @@ import { cloneArtistData, cloneLatestPersona, findCacheDonor } from "./onboardin
 import { buildArtistStats } from "./artistStats";
 import { latestPersonaRow, requireArtistRow } from "./common";
 import { ingestArtist } from "./ingest";
+import { times } from "../agents/refs";
+import { buildVideoCards } from "./videoCards";
+
+/** Posts per platform read on a full analysis: enough history to see what the artist really does. */
+const FULL_HISTORY = Number(process.env.FULL_HISTORY_POSTS || 90);
 
 export async function personaBuild(job: JobRun) {
   const artistId = job.row.artistId!;
@@ -88,7 +93,15 @@ export async function personaBuild(job: JobRun) {
     await db.update(artists).set({ providerProfileId: profileId }).where(eq(artists.id, artistId));
   });
 
-  const ingest = await job.step("read", () => ingestArtist(artistId, { limit: 30 }));
+  const ingest = await job.step("read", async () => {
+    const r = await ingestArtist(artistId, { limit: FULL_HISTORY });
+    const cards = await buildVideoCards(artistId).catch((err: unknown) => {
+      console.warn(`[persona.build] video cards for ${artistId}: ${(err as Error).message}`);
+      return null;
+    });
+    if (cards) console.log(`[persona.build] ${artistId}: ${cards.made} video cards, ${cards.failed} failed`);
+    return r;
+  });
   const stats = await job.step("stats", () => buildArtistStats(artistId));
   if (!stats) throw new JobFailure("no_stats", "N-am putut citi cifrele tale.");
   await job.setLabel("persona", stats.posts.length ? `Scriu profilul tău din ${stats.posts.length} postări` : "Scriu profilul tău de artist");
@@ -108,7 +121,7 @@ export async function personaBuild(job: JobRun) {
     return {
       ...s,
       contentPillars: s.contentPillars.map((p) => ({ ...p, evidence: p.evidence.filter((e) => e.type !== "post" || postIds.has(e.id)) })),
-      topPosts: s.topPosts.filter((t) => postIds.has(t.postId)),
+      topPosts: withBiggestOutlier(s.topPosts.filter((t) => postIds.has(t.postId)), stats),
     };
   });
   const current = await latestPersonaRow(artistId);
@@ -116,6 +129,15 @@ export async function personaBuild(job: JobRun) {
   await db.insert(personas).values({ artistId, version, sheet: final!, dataGaps: final!.dataGaps });
   await job.done({ personaVersion: version, posts: stats.posts.length });
   await afterAnalysis(artistId);
+}
+
+/** The single biggest outlier is always among the top posts: it is usually the artist's strongest lever. */
+function withBiggestOutlier(top: { postId: string; why: string }[], stats: Awaited<ReturnType<typeof buildArtistStats>>) {
+  const best = [...stats.posts].filter((p) => p.multiple != null).sort((a, b) => b.multiple! - a.multiple!)[0];
+  if (!best || top.some((t) => t.postId === best.id)) return top;
+  const what = best.videoCard?.whatHappens ?? best.caption.slice(0, 120);
+  const views = best.views != null ? `${best.views.toLocaleString("ro-RO")} vizualizări` : "vizualizări necunoscute";
+  return [{ postId: best.id, why: `${what} ${views} (${times(best.multiple!)}).` }, ...top].slice(0, 3);
 }
 
 async function afterAnalysis(artistId: string) {

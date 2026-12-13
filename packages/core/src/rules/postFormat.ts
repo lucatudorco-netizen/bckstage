@@ -2,7 +2,7 @@ import type { PostFormatKey } from "../contracts/agents";
 
 export const POST_FORMATS = {
   music_video: "Official or self-made music video / visualizer for one of their songs",
-  release_promo: "Announcing or promoting a release: out now, pre-save, cover art reveal, tracklist, countdown",
+  release_promo: "Promoting a new song or release where the song itself is the content: out now clip, pre-save, cover reveal, countdown with the song playing",
   studio_snippet: "In the studio: recording, producing, a preview of an unreleased song",
   live_crew: "Performing or vibing with their crew outside a studio (rapping in the street, cypher, car, block)",
   concert: "Live show footage: stage, crowd, festival, gig",
@@ -17,6 +17,11 @@ export const POST_FORMATS = {
   skit: "Comedy skit or sketch",
   lip_sync: "Lip-syncing someone else's audio",
   trend_sound: "Using a trending sound that isn't their music",
+  storytime: "The artist telling a personal story (childhood, life, feelings, struggles), to camera or in a podcast/interview clip, not about a song",
+  pov: "POV video: a scene acted or framed as \"POV: ...\" from the viewer's point of view",
+  grwm: "Get ready with me: getting ready (makeup, outfit) while talking or with music",
+  giveaway: "Giveaway or contest for fans (send something, comment, win tickets/merch)",
+  announcement: "Pure logistics where the information is the content: ticket sales, dates, venues, 'watch me tonight on X'. A clip of what the artist said in a podcast or interview is storytime or song_story, not an announcement",
   other: "Truly unclear from the data",
 } as const satisfies Record<PostFormatKey, string>;
 
@@ -46,6 +51,11 @@ export function isOriginalSound(sound: string | null | undefined, handle?: strin
 const words = (...phrases: string[]) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${phrases.join("|")})(?![\\p{L}\\p{N}])`, "iu");
 
 const RULES: { format: PostFormat; pattern: RegExp }[] = [
+  { format: "giveaway", pattern: words("giveaway", "concurs", "c[aâ][sș]tig[aă]", "c[aâ][sș]tigi", "#giveaway") },
+  { format: "grwm", pattern: words("grwm", "get ready with me", "#grwm") },
+  { format: "pov", pattern: words("pov", "#pov") },
+  { format: "storytime", pattern: words("storytime", "story time", "c[aâ]nd eram (mic|mic[aă])", "povestea mea", "#storytime") },
+  { format: "announcement", pattern: words("bilete", "tickets", "iabilet(\\.ro)?", "ne vedem (pe|la|[iî]n|vineri|s[aâ]mb[aă]t[aă]|duminic[aă])", "sold ?out") },
   { format: "music_video", pattern: words("official (music )?video", "music video", "videoclip", "video ?clip", "visuali[sz]er", "official audio", "dir\\.? by", "dir\\.", "directed by", "regia", "regie", "#musicvideo", "#videoclip") },
   {
     format: "release_promo",
