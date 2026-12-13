@@ -2,6 +2,7 @@ import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import { isLive } from "../config";
 import type { RefreshSound } from "../contracts";
 import { chooseClips } from "../agents/chooseClips";
+import { tidySentence } from "../agents/shared";
 import { db } from "../db/client";
 import { media, plannedPosts, posts } from "../db/schema";
 import { JobFailure, type JobRun } from "../jobs/run";
@@ -63,7 +64,7 @@ export async function clipMake(job: JobRun) {
         );
         sources = picked.clips
           .filter((c) => rows[c.index])
-          .map((c) => ({ mediaId: rows[c.index]!.m.id, reason: c.reason.trim() }))
+          .map((c) => ({ mediaId: rows[c.index]!.m.id, reason: tidySentence(c.reason) }))
           .filter((c, i, all) => all.findIndex((x) => x.mediaId === c.mediaId) === i);
         const song = picked.sound === "song" && picked.songIndex != null ? songs[picked.songIndex] : undefined;
         if (song) sound = { mode: "song", mediaId: song.mediaId };

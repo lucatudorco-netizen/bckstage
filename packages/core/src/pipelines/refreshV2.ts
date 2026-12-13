@@ -5,6 +5,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { isLive } from "../config";
 import type { RefreshMoment, RefreshResult, RefreshSound, RefreshVariant } from "../contracts";
 import { pickMoments, type MomentClip, type PickedMoments } from "../agents/pickMoments";
+import { tidySentence } from "../agents/shared";
 import { db } from "../db/client";
 import { media, plannedPosts } from "../db/schema";
 import { cuesToText } from "../integrations/scrapecreators";
@@ -84,14 +85,14 @@ function normalize(raw: PickedMoments, clips: Clip[], count: number, songMode: "
     if (end - start < 1.5) return;
     const safe = avoidBlack({ start, end }, clip.blacks);
     indexMap.set(i, moments.length);
-    moments.push({ mediaId: clip.row.id, start: r2(safe.start), end: r2(safe.end), centerX: clamp(m.centerX, 0, 1), reason: m.reason.trim() });
+    moments.push({ mediaId: clip.row.id, start: r2(safe.start), end: r2(safe.end), centerX: clamp(m.centerX, 0, 1), reason: tidySentence(m.reason) });
   });
   if (!moments.length) return null;
   const variants: Plan["variants"] = [];
   for (const v of raw.variants) {
     const idx = v.momentIndexes.map((i) => indexMap.get(i)).filter((i): i is number => i !== undefined);
     if (!idx.length) continue;
-    variants.push({ title: v.title.trim(), momentIndexes: idx, hook: v.hook.trim(), why: v.why.trim(), sound: songMode === "song" ? v.sound : "original" });
+    variants.push({ title: tidySentence(v.title), momentIndexes: idx, hook: tidySentence(v.hook), why: tidySentence(v.why), sound: songMode === "song" ? v.sound : "original" });
     if (variants.length >= count) break;
   }
   if (!variants.length) return null;
@@ -116,6 +117,17 @@ function pieces(plan: Plan, v: Plan["variants"][number], clips: Clip[]): Moment[
       const add = Math.min(missing / ms.length + 0.01, Math.min(clip.analysis.durationSec, nextBlack - 0.05) - m.end);
       if (add > 0) {
         m.end = r2(m.end + add);
+        missing -= add;
+      }
+    }
+    // Still short (the moment ends at the file's end): grow backwards, off black stretches.
+    for (const m of ms) {
+      if (missing <= 0.05) break;
+      const clip = clips.find((c) => c.row.id === m.mediaId)!;
+      const prevBlack = [...clip.blacks].reverse().find(([, be]) => be <= m.start)?.[1] ?? 0;
+      const add = Math.min(missing + 0.01, m.start - (prevBlack + 0.05));
+      if (add > 0) {
+        m.start = r2(m.start - add);
         missing -= add;
       }
     }

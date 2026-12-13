@@ -64,6 +64,15 @@ export function reviewMascot(plan: { timelineId: string; pending: number; focus:
   };
 }
 
+/** Drops stray words the model sometimes appends after the last sentence ("…2:15.sound", "…ideea.(fără …)"). */
+export function tidySentence(text: string): string {
+  const t = text.trim();
+  const m = /^(.*[.!?»”])([^.!?»”]{1,40})$/s.exec(t);
+  if (!m) return t;
+  const tail = m[2]!.trim();
+  return tail === "" || /^[(\[]|^[a-z_]+$/i.test(tail) ? m[1]!.trim() : t;
+}
+
 export const safeLink = (link: string | null | undefined) => (link && /^\/[a-z0-9/_-]*$/i.test(link) ? link : null);
 
 const NEVER_MAP: { re: RegExp; item: string }[] = [
