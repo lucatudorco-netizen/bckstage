@@ -6,7 +6,11 @@ import { Sheet } from "@/components/app/Sheet";
 import { cn } from "@/lib/utils";
 import { formatLabel, namePlatforms, plural } from "./labels";
 
-export function CutIdeasLink({ posts, className }: { posts: PlannedPost[]; className?: string }) {
+/** The critic can cut two versions of the same idea; show it once. */
+const uniqueByTitle = (posts: PlannedPost[]) => posts.filter((p, i) => posts.findIndex((q) => q.title.trim().toLowerCase() === p.title.trim().toLowerCase()) === i);
+
+export function CutIdeasLink({ posts: all, className }: { posts: PlannedPost[]; className?: string }) {
+  const posts = uniqueByTitle(all);
   const [open, setOpen] = useState(false);
   if (!posts.length) return null;
   return (
@@ -25,7 +29,8 @@ export function CutIdeasLink({ posts, className }: { posts: PlannedPost[]; class
   );
 }
 
-export function CutIdeasList({ posts }: { posts: PlannedPost[] }) {
+export function CutIdeasList({ posts: all }: { posts: PlannedPost[] }) {
+  const posts = uniqueByTitle(all);
   return (
     <ul className="overflow-hidden rounded-card bg-card [&>*+*]:border-t [&>*+*]:border-raised">
       {posts.map((p) => (
