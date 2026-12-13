@@ -8,7 +8,7 @@ import { probe } from "../video";
 import { FFMPEG, run, VideoError } from "../video/run";
 
 const YTDLP = process.env.YTDLP_PATH || "yt-dlp";
-const MAX_DOWNLOADS = 6;
+const MAX_DOWNLOADS = 12;
 const SOURCE_ORDER: Record<string, number> = { youtube: 0, tiktok: 1, instagram: 2 };
 
 export async function downloadVideo(url: string, out: string) {
@@ -39,7 +39,10 @@ export async function downloadVideo(url: string, out: string) {
 }
 
 const VIDEO_PLATFORMS = ["youtube", "tiktok", "instagram"] as const;
-const MAX_ITEMS = 8;
+const MAX_ITEMS = 18;
+const PER_PLATFORM_ITEMS = 6;
+/** Formats worth having in the gallery for the editor and shorts: the songs, the stage, the voice. */
+const GALLERY_FORMATS: Record<string, number> = { music_video: 0, concert: 1, acoustic: 2, release_promo: 3, lyric: 4, storytime: 5, bts: 6 };
 const DEMO_CLIPS = MAX_ITEMS;
 
 const firstLine = (caption: string, fallback: string) => {
@@ -68,12 +71,18 @@ export async function archiveImport(job: JobRun) {
   if (!artist) throw new JobFailure("no_artist", "N-am găsit artistul.");
 
   const listed = await job.step("list", async () => {
-    const rows = await db
+    const all = await db
       .select()
       .from(posts)
       .where(and(eq(posts.artistId, artistId), inArray(posts.platform, [...VIDEO_PLATFORMS]), isNotNull(posts.url)))
-      .orderBy(desc(posts.views))
-      .limit(MAX_ITEMS);
+      .orderBy(desc(posts.views));
+    const rank = (p: (typeof all)[number]) => GALLERY_FORMATS[p.format ?? ""] ?? 9;
+    const rows = VIDEO_PLATFORMS.flatMap((platform) =>
+      all
+        .filter((p) => p.platform === platform && (platform !== "instagram" || p.durationSec != null || rank(p) < 9))
+        .sort((a, b) => rank(a) - rank(b) || (b.views ?? 0) - (a.views ?? 0))
+        .slice(0, PER_PLATFORM_ITEMS),
+    ).slice(0, MAX_ITEMS);
     for (const p of rows) {
       await db
         .insert(archiveItems)
