@@ -1,4 +1,5 @@
 "use client";
+import { useRouter, useSearchParams } from "next/navigation";
 import { CalendarPlus } from "lucide-react";
 import { ButtonLink, EmptyState, ErrorState, LargeTitle, ListGroup, ListRow, Screen } from "@/components/app";
 import { GoalCard, StatsGrid, StatsSource } from "@/components/home/HomeStats";
@@ -8,17 +9,22 @@ import { NotificationsButton } from "@/components/home/NotificationsButton";
 import { RecommendationCard } from "@/components/home/RecommendationCard";
 import { TodayCard } from "@/components/home/TodayCard";
 import { WeekStrip } from "@/components/home/WeekStrip";
+import { JuryWelcome } from "@/components/home/JuryWelcome";
 import { withoutRetryHint } from "@/components/home/copy";
 import { longDate } from "@/lib/format";
-import { useHome } from "@/lib/queries";
+import { useHome, useProfile } from "@/lib/queries";
 
 export default function HomePage() {
   const { data, isPending, isError, error, refetch } = useHome();
+  const router = useRouter();
+  const welcome = useSearchParams().get("welcome") === "1";
+  const profile = useProfile();
   const upNext = data?.today ?? data?.next ?? null;
   const today = data?.week.find((d) => d.isToday)?.date;
 
   return (
     <Screen tabs>
+      {welcome ? <JuryWelcome profile={profile.data} reviewTimelineId={data?.reviewTimelineId ?? null} onClose={() => router.replace("/home")} /> : null}
       <LargeTitle eyebrow={today ? longDate(today) : "\u00a0"} title="Azi" trailing={<NotificationsButton />} className="pb-1" />
       {isPending ? (
         <HomeSkeleton />

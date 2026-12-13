@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Button, LargeTitle, NavBar, Screen, useToast } from "@/components/app";
 import { api, ApiError } from "@/lib/api-client";
 import { authCopy, inviteCopy, welcomeCopy } from "./copy";
-import { DemoSheet } from "./DemoSheet";
+import { useJuryEntry } from "./useJuryEntry";
 import { Field, FieldGroup, FormMessage } from "./Field";
 
 type Mode = "signup" | "login";
@@ -23,7 +23,7 @@ export function AuthForm({ mode, invite, next }: { mode: Mode; invite?: string |
   const [error, setError] = useState<string | null>(null);
   const [unavailable, setUnavailable] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [demoOpen, setDemoOpen] = useState(false);
+  const jury = useJuryEntry();
 
   const isSignup = mode === "signup";
   const canSubmit = email.includes("@") && password.length >= 8 && (!isSignup || name.trim().length > 0);
@@ -55,7 +55,7 @@ export function AuthForm({ mode, invite, next }: { mode: Mode; invite?: string |
             {busy ? <span aria-hidden="true" className="size-5 animate-spin rounded-full border-2 border-bg/25 border-t-bg" /> : null}
             {isSignup ? authCopy.signupAction : authCopy.loginAction}
           </Button>
-          <button type="button" onClick={() => setDemoOpen(true)} className="flex min-h-11 items-center justify-center text-subhead text-muted active:text-fg">
+          <button type="button" onClick={jury.enter} disabled={jury.busy} className="flex min-h-11 items-center justify-center text-subhead text-muted active:text-fg">
             {authCopy.orDemo}
           </button>
         </div>
@@ -97,7 +97,7 @@ export function AuthForm({ mode, invite, next }: { mode: Mode; invite?: string |
         {unavailable ? (
           <div role="alert" className="flex flex-col gap-3 rounded-card bg-card p-4">
             <p className="text-subhead text-muted">{authCopy.unavailable}</p>
-            <Button variant="secondary" size="md" onClick={() => setDemoOpen(true)}>
+            <Button variant="secondary" size="md" onClick={jury.enter} disabled={jury.busy}>
               {welcomeCopy.demo}
             </Button>
           </div>
@@ -113,7 +113,6 @@ export function AuthForm({ mode, invite, next }: { mode: Mode; invite?: string |
         </Link>
       </p>
 
-      <DemoSheet open={demoOpen} onClose={() => setDemoOpen(false)} />
     </Screen>
   );
 }

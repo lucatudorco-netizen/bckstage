@@ -1,20 +1,23 @@
 "use client";
-import { useState } from "react";
 import Link from "next/link";
 import { Button, ButtonLink, Screen, Speaker3D } from "@/components/app";
-import { DemoSheet } from "@/components/onboarding/DemoSheet";
 import { welcomeCopy } from "@/components/onboarding/copy";
+import { useJuryEntry } from "@/components/onboarding/useJuryEntry";
 
 export default function WelcomePage() {
-  const [demoOpen, setDemoOpen] = useState(false);
+  const jury = useJuryEntry();
   return (
     <Screen
       bottom={
         <div className="flex flex-col gap-3">
-          <ButtonLink href="/signup">{welcomeCopy.start}</ButtonLink>
-          <Button variant="secondary" onClick={() => setDemoOpen(true)}>
+          <Button onClick={jury.enter} disabled={jury.busy} aria-busy={jury.busy}>
+            {jury.busy ? <span aria-hidden="true" className="size-5 animate-spin rounded-full border-2 border-bg/25 border-t-bg" /> : null}
             {welcomeCopy.demo}
           </Button>
+          <p className="-mt-1 text-center text-footnote text-muted">{welcomeCopy.juryHint}</p>
+          <ButtonLink href="/signup" variant="secondary">
+            {welcomeCopy.start}
+          </ButtonLink>
           <Link href="/login" className="flex min-h-11 items-center justify-center text-subhead text-muted active:text-fg">
             {welcomeCopy.login}
           </Link>
@@ -28,7 +31,6 @@ export default function WelcomePage() {
           <p className="max-w-[300px] text-body font-medium text-balance text-muted">{welcomeCopy.pitch}</p>
         </div>
       </div>
-      <DemoSheet open={demoOpen} onClose={() => setDemoOpen(false)} />
     </Screen>
   );
 }

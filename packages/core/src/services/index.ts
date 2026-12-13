@@ -2,6 +2,7 @@ export * from "./errors";
 export * from "./viewer";
 export * from "./me";
 export * from "./demo";
+export * from "./jury";
 export * from "./home";
 export * from "./calendar";
 export * from "./plannedPosts";

@@ -55,6 +55,11 @@ function useInvalidate() {
   return (...queryKeys: readonly (readonly unknown[])[]) => Promise.all(queryKeys.map((queryKey) => qc.invalidateQueries({ queryKey })));
 }
 
+export function useJuryLogin() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: api.jury, onSuccess: () => qc.clear() });
+}
+
 export function useDemoLogin() {
   const qc = useQueryClient();
   return useMutation({ mutationFn: api.demo, onSuccess: () => qc.clear() });

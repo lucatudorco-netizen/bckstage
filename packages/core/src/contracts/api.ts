@@ -350,6 +350,8 @@ export const Home = z.object({
   today: PlannedPost.nullable(),
   next: PlannedPost.nullable(),
   recommendation: Recommendation.nullable(),
+  /** The newest plan waiting for the artist's review, so the welcome can send them straight to it. */
+  reviewTimelineId: z.string().nullable().optional(),
 });
 export type Home = z.infer<typeof Home>;
 

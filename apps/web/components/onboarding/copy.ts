@@ -4,7 +4,8 @@ export const welcomeCopy = {
   title: "Backstage",
   pitch: "Un manager de marketing care îți știe muzica, cifrele și stilul.",
   start: "Începe",
-  demo: "Încearcă demo-ul",
+  demo: "Intră ca juriu",
+  juryHint: "Contul lui Holy Molly, analizat din postările ei publice",
   login: "Am deja cont",
 };
 
@@ -35,8 +36,8 @@ export const authCopy = {
   passwordHint: "Minim 8 caractere",
   haveAccount: "Ai deja cont?",
   noAccount: "Ești nou?",
-  orDemo: "Doar te uiți? Încearcă demo-ul",
-  unavailable: "Conturile nu sunt deschise încă. Între timp, încearcă demo-ul.",
+  orDemo: "Ești în juriu? Intră în contul lui Holy Molly",
+  unavailable: "Conturile nu sunt deschise încă. Între timp, intră în contul lui Holy Molly.",
   offline: "Nu ai internet sau serverul nu răspunde. Încearcă din nou.",
 };
 

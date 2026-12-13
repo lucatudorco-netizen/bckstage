@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, gt, gte, inArray, lte } from "drizzle-orm";
 import type { CalendarItemKind, Home, MascotMessage, WeekDay } from "../contracts";
 import { db } from "../db/client";
-import { dailyInsights, plannedPosts } from "../db/schema";
+import { dailyInsights, plannedPosts, timelines } from "../db/schema";
 import { addDays, todayIn, weekdayOf } from "../lib/dates";
 import { getArtist, goalsFor, headlineStats, hydratePlannedPosts } from "./artist";
 import { effectiveStatus } from "./mappers";
@@ -86,5 +86,16 @@ export async function getHome(artistId: string): Promise<Home> {
     today: todayPost ?? null,
     next: nextPost ?? null,
     recommendation: insights?.recommendations[0] ?? null,
+    reviewTimelineId: await reviewTimelineFor(artistId),
   };
+}
+
+async function reviewTimelineFor(artistId: string): Promise<string | null> {
+  const [row] = await db
+    .select({ id: timelines.id })
+    .from(timelines)
+    .where(and(eq(timelines.artistId, artistId), eq(timelines.status, "review")))
+    .orderBy(desc(timelines.createdAt))
+    .limit(1);
+  return row?.id ?? null;
 }

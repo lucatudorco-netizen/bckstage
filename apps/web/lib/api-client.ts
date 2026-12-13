@@ -102,6 +102,7 @@ export const api = {
   login: (body: { email: string; password: string }) => post(LoginResponse, "/login", body),
   logout: () => request(z.unknown(), "POST", "/auth/sign-out", { body: {} }),
   demo: (persona: DemoPersona) => post(DemoResponse, `/demo/${persona}`),
+  jury: () => post(DemoResponse, "/jury"),
   me: () => get(Me, "/me"),
   devScenario: (id: DevScenario) => post(DevScenarioResponse, `/dev/scenario/${id}`),
   job: (id: string) => get(Job, `/jobs/${id}`),
