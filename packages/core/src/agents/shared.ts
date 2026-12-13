@@ -55,6 +55,15 @@ export function growthSpike(stats: ArtistStats) {
   return best && best.delta7d! >= 0.15 ? best : null;
 }
 
+/** The mascot line when a plan waits for review, e.g. "Ai 11 idei pentru «5 minute». Începe cu prima." */
+export function reviewMascot(plan: { timelineId: string; pending: number; focus: string | null }) {
+  const ideas = plan.pending === 1 ? "o idee" : `${plan.pending} idei`;
+  return {
+    text: plan.focus ? `Ai ${ideas} pentru «${plan.focus}». Începe cu prima.` : `Ai ${ideas} în planul nou. Începe cu prima.`,
+    deepLink: `/timeline/${plan.timelineId}/review`,
+  };
+}
+
 export const safeLink = (link: string | null | undefined) => (link && /^\/[a-z0-9/_-]*$/i.test(link) ? link : null);
 
 const NEVER_MAP: { re: RegExp; item: string }[] = [

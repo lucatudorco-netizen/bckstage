@@ -216,6 +216,8 @@ export const shows = pgTable(
     city: text("city").notNull(),
     venue: text("venue"),
     ticketUrl: text("ticket_url"),
+    /** The artist's own post that announced the show (source + date for the jury). */
+    sourcePostId: uuid("source_post_id"),
     createdAt: createdAt(),
   },
   (t) => [index("shows_artist_date_idx").on(t.artistId, t.date)],

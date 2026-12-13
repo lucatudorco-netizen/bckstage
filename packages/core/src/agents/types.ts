@@ -105,6 +105,8 @@ export interface AgentApi {
       missedYesterday: { id: string; title: string } | null;
       nextDeadline: { date: string; title: string } | null;
       goal: { title: string; target: number; current: number | null } | null;
+      /** A plan waiting for the artist's review: the mascot sends her there first. */
+      reviewPlan?: { timelineId: string; pending: number; focus: string | null } | null;
       trends: TrendInput[];
       refs: DataRef[];
     },

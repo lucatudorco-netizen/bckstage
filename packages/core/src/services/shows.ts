@@ -2,7 +2,7 @@ import { and, asc, eq } from "drizzle-orm";
 import type { Show, ShowRequest } from "../contracts";
 import type { z } from "zod";
 import { db } from "../db/client";
-import { plannedPosts, shows } from "../db/schema";
+import { plannedPosts, posts, shows } from "../db/schema";
 import { demoId } from "../lib/demo-id";
 import { isTopCity, showMoment } from "../rules/keyMoments";
 import { latestPersona } from "./artist";
@@ -15,21 +15,24 @@ async function topCitiesOf(artistId: string) {
   return persona?.sheet.audience.topCities ?? [];
 }
 
-const toShow = (s: typeof shows.$inferSelect, top: string[]): Show => ({
+type PostRow = typeof posts.$inferSelect;
+
+const toShow = (s: typeof shows.$inferSelect, top: string[], post?: PostRow | null): Show => ({
   id: s.id,
   date: s.date,
   city: s.city,
   venue: s.venue,
   ticketUrl: s.ticketUrl,
   topCity: isTopCity(s.city, top),
+  source: post ? { postId: post.id, platform: post.platform, url: post.url, postedAt: post.postedAt.toISOString(), text: post.caption.slice(0, 200) } : null,
 });
 
 export async function listShows(artistId: string): Promise<Show[]> {
   const [rows, top] = await Promise.all([
-    db.select().from(shows).where(eq(shows.artistId, artistId)).orderBy(asc(shows.date)),
+    db.select({ s: shows, p: posts }).from(shows).leftJoin(posts, eq(posts.id, shows.sourcePostId)).where(eq(shows.artistId, artistId)).orderBy(asc(shows.date)),
     topCitiesOf(artistId),
   ]);
-  return rows.map((r) => toShow(r, top));
+  return rows.map((r) => toShow(r.s, top, r.p));
 }
 
 export async function syncShowMoment(artistId: string, show: typeof shows.$inferSelect, top?: string[]) {

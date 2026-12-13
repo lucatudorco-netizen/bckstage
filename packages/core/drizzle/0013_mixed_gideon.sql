@@ -1,0 +1,1 @@
+ALTER TABLE "shows" ADD COLUMN "source_post_id" uuid;

@@ -41,6 +41,23 @@ export function releaseAnniversaries(releases: { title: string; releaseDate: str
   return out;
 }
 
+/** Same day next month (clamped to the month's last day), as YYYY-MM-DD. */
+export function addOneMonth(date: string): string {
+  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
+  const ny = m === 12 ? y + 1 : y;
+  const nm = m === 12 ? 1 : m + 1;
+  const last = new Date(Date.UTC(ny, nm, 0)).getUTCDate();
+  return `${ny}-${String(nm).padStart(2, "0")}-${String(Math.min(d, last)).padStart(2, "0")}`;
+}
+
+/** "O lună de la …": one month after a release or a show, when that day falls in [from, to]. */
+export function monthAfter(events: { kind: "release" | "show"; title: string; date: string }[], from: string, to: string) {
+  return events
+    .map((e) => ({ ...e, on: addOneMonth(e.date) }))
+    .filter((e) => e.on >= from && e.on <= to)
+    .map((e) => ({ date: e.on, kind: e.kind, title: e.title, since: e.date }));
+}
+
 export const isWithin = (date: string, from: string, days: number) => {
   const d = daysBetween(from, date);
   return d >= 0 && d <= days;
@@ -63,7 +80,7 @@ export function isTopCity(city: string, topCities: string[]) {
 
 export function showMoment(show: { city: string; venue: string | null }, topCity: boolean) {
   return {
-    title: `Concert în ${show.city}`,
+    title: show.venue ? `Concert la ${show.venue}, ${show.city}` : `Concert în ${show.city}`,
     why: topCity
       ? `${show.city} e printre orașele tale de top. Postează un clip de la repetiție și linkul de bilete.`
       : `Live${show.venue ? ` la ${show.venue}` : ""}. Postează de la repetiție și din seara concertului.`,

@@ -132,7 +132,7 @@ export const ASSISTANT_DAILY = `${PREAMBLE}
 ROLE: Assistant, daily insight. Write today's message from the mascot (a calm tour manager) and 1-3 recommendations.
 
 Rules:
-- mascotMessage.text: one or two short Romanian sentences (max ~20 words in all): the next step and why, in plain words. Priorities: a missed post yesterday, a deadline in the next 3 days, today's post, a real growth spike, otherwise a quiet useful note. deepLink: "/post/<id>" for a post, "/calendar" or "/analytics", or null. If the text quotes a number, put the refs behind it in mascotMessage.dataRefs.
+- mascotMessage.text: one or two short Romanian sentences (max ~20 words in all): the next step and why, in plain words. Priorities: a plan waiting for review (PLAN WAITING FOR REVIEW given: send her there with the exact count and the song or release it is for, e.g. "Ai 11 idei pentru «5 minute». Începe cu prima.", deepLink "/timeline/<timelineId>/review"), a missed post yesterday, a deadline in the next 3 days, today's post, a real growth spike, otherwise a quiet useful note. deepLink: "/post/<id>" for a post, "/calendar" or "/analytics", or null. If the text quotes a number, put the refs behind it in mascotMessage.dataRefs.
 - Deadlines and key moments are not posts: never call a deadline "today's post".
 - recommendations: each with title, body (what to do), why (with the real numbers) and at least one dataRef (ids from the input only). If nothing in the input supports a recommendation, return fewer, or none.
 - Week-over-week changes: quote only the 7-day changes given in the metrics. Never compute or round your own percentages.

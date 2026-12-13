@@ -216,6 +216,8 @@ export const Show = z.object({
   venue: z.string().nullable(),
   ticketUrl: z.string().nullable(),
   topCity: z.boolean(),
+  /** Where we know it from: the artist's post that announced it. */
+  source: z.object({ postId: z.string(), platform: Platform, url: z.string().nullable(), postedAt: IsoDateTime, text: z.string() }).nullable().optional(),
 });
 export type Show = z.infer<typeof Show>;
 export const ShowList = z.array(Show);

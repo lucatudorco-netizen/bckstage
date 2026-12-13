@@ -3,7 +3,7 @@ import { daysBetween } from "../../lib/dates";
 import { humanDate } from "../../rules/humanQuestions";
 import { captionLengthOk, captionVerdict, hasEmoji, matchPillar, ruleVerdict } from "../policy";
 import { formatName, formatRefId, metricLabel, metricRefId, refIndexFor, vsUsual } from "../refs";
-import { cleanHashtags, growthSpike, poseFor, type DailyInput } from "../shared";
+import { cleanHashtags, growthSpike, poseFor, reviewMascot, type DailyInput } from "../shared";
 import type { AgentApi } from "../types";
 import { captionFor, hashtagsFor, kindOf } from "./copy";
 
@@ -51,7 +51,9 @@ export const dailyInsights: AgentApi["dailyInsights"] = async (_ctx, input) => {
   let text: string;
   let deepLink: string | null = "/calendar";
   let mascotRefs: DataRef[] = [];
-  if (input.missedYesterday) {
+  if (input.reviewPlan?.pending) {
+    ({ text, deepLink } = reviewMascot(input.reviewPlan));
+  } else if (input.missedYesterday) {
     text = top
       ? `Ieri ai ratat ${q(input.missedYesterday.title)}. Postează azi, la ora ta. ${formatName(top.format)}: ${vsUsual(top.medianMultiple)}.`
       : `Ieri ai ratat ${q(input.missedYesterday.title)}. Postează azi, la ora ta.`;

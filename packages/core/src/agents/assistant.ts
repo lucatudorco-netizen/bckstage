@@ -6,7 +6,7 @@ import { personaDossier, preferencesDossier, statsDossier, trendsDossier } from 
 import { itemMatches } from "./policy";
 import { ASSISTANT_BRIEF, ASSISTANT_DAILY, ASSISTANT_FINALIZE } from "./prompts";
 import { refIndexFor } from "./refs";
-import { poseFor, safeLink, sanitizePersona, splitNeverDo } from "./shared";
+import { poseFor, reviewMascot, safeLink, sanitizePersona, splitNeverDo } from "./shared";
 import type { AgentApi } from "./types";
 
 export const finalizePersona: AgentApi["finalizePersona"] = async (ctx, { draft, answers, stats }) => {
@@ -85,6 +85,7 @@ export const dailyInsights: AgentApi["dailyInsights"] = async (ctx, input) => {
       `MISSED YESTERDAY: ${input.missedYesterday ? JSON.stringify(input.missedYesterday) : "nothing"}`,
       `NEXT DEADLINE: ${input.nextDeadline ? JSON.stringify(input.nextDeadline) : "none"}`,
       `GOAL: ${input.goal ? JSON.stringify(input.goal) : "none set"}`,
+      `PLAN WAITING FOR REVIEW: ${input.reviewPlan?.pending ? JSON.stringify(input.reviewPlan) : "none"}`,
       `CITABLE REFS (in addition to the artist data): ${JSON.stringify(input.refs)}`,
       trendsDossier(input.trends),
       "Write today's mascot message and recommendations.",
@@ -106,7 +107,13 @@ export const dailyInsights: AgentApi["dailyInsights"] = async (ctx, input) => {
     pose: poseFor(input),
     deepLink: safeLink(modelMascot.deepLink),
   };
-  if (/\d/.test(mascot.text)) {
+  // A plan waiting for review comes first: the message sends her there, with the exact count.
+  if (input.reviewPlan?.pending) {
+    const review = reviewMascot(input.reviewPlan);
+    mascot.deepLink = review.deepLink;
+    if (!mascot.text.includes(String(input.reviewPlan.pending))) mascot.text = review.text;
+  }
+  if (/\d/.test(mascot.text) && !input.reviewPlan?.pending) {
     const refs = mascotRefs.length ? mascotRefs : fallbackRefs;
     if (refs.length) mascot.dataRefs = refs;
   }
