@@ -19,14 +19,14 @@
 
 ## What works · Funcționalitate (Functionality)
 
-The whole loop runs, live and locally: **connect accounts → profile built from the artist's own posts → plan for a release → approve / reject each idea → publish → daily stats**.
+The whole loop is built: **connect accounts → profile built from the artist's own posts → plan for a release → approve / reject each idea → publish → daily stats**. It runs end to end locally and in demo mode. On the live site, account connection, profiles and plans run with real keys; publishing through Zernio is built, but no real post has been published yet.
 
 | Feature | Status | Where |
 |---|---|---|
 | Artist profile from their own posts (voice, formats, best posts, missing data) | Real (Claude) + demo version | [`packages/core/src/agents/analyst.ts`](packages/core/src/agents/analyst.ts) |
 | Plan for a release: ideas → planner → critic | Real (Claude) + demo version | [`planner.ts`](packages/core/src/agents/planner.ts), [`critic.ts`](packages/core/src/agents/critic.ts) |
-| Release deadlines (distributor, pre-save, Spotify / Apple pitch, R+28) | Plain code, deterministic | [`packages/core/src/rules/releaseDeadlines.ts`](packages/core/src/rules/releaseDeadlines.ts#L17) |
-| Approve / reject, one-tap publishing, nothing posts without approval | Real; posting via Zernio when enabled, simulated for demo artists | [`services/plannedPosts.ts`](packages/core/src/services/plannedPosts.ts#L89), [`pipelines/postPublish.ts`](packages/core/src/pipelines/postPublish.ts) |
+| Release deadlines from 28 days before to 7 days after release (distributor, pre-save, Spotify pitch, Canvas, posts at +3 and +7 days) | Plain code, deterministic | [`packages/core/src/rules/releaseDeadlines.ts`](packages/core/src/rules/releaseDeadlines.ts#L17) |
+| Approve / reject, one-tap publishing, nothing posts without approval | Built; posting via Zernio when enabled (account connection and webhook tested live, no real post yet), simulated for demo artists | [`services/plannedPosts.ts`](packages/core/src/services/plannedPosts.ts#L89), [`pipelines/postPublish.ts`](packages/core/src/pipelines/postPublish.ts) |
 | Captions written in the artist's voice from video keyframes | Real (Claude + ffmpeg) + demo version | [`planner.ts`](packages/core/src/agents/planner.ts#L73), [`video/frames.ts`](packages/core/src/video/frames.ts) |
 | Video tools: auto shorts from a long video, 9:16 editor, AI covers (labelled) | Real (ffmpeg; covers via Higgsfield/fal when enabled) | [`packages/core/src/video`](packages/core/src/video), [`pipelines/refreshGenerate.ts`](packages/core/src/pipelines/refreshGenerate.ts) |
 | Statistics, growth vs the artist's own usual, Breakout Radar | Plain code; demo artists use simulated data, shown as **Simulat** | [`packages/core/src/rules`](packages/core/src/rules) |
