@@ -70,7 +70,7 @@ export function tidySentence(text: string): string {
   const m = /^(.*[.!?»”])([^.!?»”]{1,40})$/s.exec(t);
   if (!m) return t;
   const tail = m[2]!.trim();
-  return tail === "" || /^[(\[]|^[a-z_]+$/i.test(tail) ? m[1]!.trim() : t;
+  return tail === "" || /^[(\[]|^[a-z_]+$/i.test(tail) || !/\p{L}/u.test(tail) ? m[1]!.trim() : t;
 }
 
 export const safeLink = (link: string | null | undefined) => (link && /^\/[a-z0-9/_-]*$/i.test(link) ? link : null);

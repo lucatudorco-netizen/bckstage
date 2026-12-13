@@ -13,6 +13,12 @@ const firstSentence = (t: string) => {
   return m ? m[1]! : t.length > 170 ? `${t.slice(0, 167).trimEnd()}…` : t;
 };
 
+/** "de 1,4 ori mai multe" / "(0,8×)" → 1.4 / 0.8, to show first what works best for her. */
+const timesUsual = (label: string | undefined) => {
+  const m = /(\d+(?:,\d+)?)\s*(?:×|ori)/.exec(label ?? "");
+  return m ? Number(m[1]!.replace(",", ".")) : 0;
+};
+
 const PLATFORM_NAMES: Record<string, string> = { tiktok: "TikTok", instagram: "Instagram", youtube: "YouTube", spotify: "Spotify" };
 
 /** Four cards the jury sees on entry, one per thing the app does, each with a way straight into it. */
@@ -42,7 +48,7 @@ export function JuryWelcome({ profile, reviewTimelineId, onClose }: { profile: P
               ))}
             </div>
           ) : null}
-          {persona?.contentPillars.slice(0, 2).map((p) => {
+          {[...(persona?.contentPillars ?? [])].sort((a, b) => timesUsual(b.evidence[0]?.label) - timesUsual(a.evidence[0]?.label)).slice(0, 2).map((p) => {
             const ev = p.evidence[0];
             return (
               <Card key={p.name} className="flex flex-col gap-1 py-3">
