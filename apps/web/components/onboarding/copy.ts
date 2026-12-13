@@ -1,8 +1,8 @@
 import type { PublishPlatform } from "@bckstage/core/contracts";
 
 export const welcomeCopy = {
-  title: "Bine ai venit",
-  demo: "Holy Molly · Intră în cont",
+  title: "Bine ai venit, Holy Molly",
+  demo: "Intră în cont",
   juryHint: "(cont de test: intri în contul lui Holy Molly)",
 };
 
