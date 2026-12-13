@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<title>Backstage · managerul de marketing AI cu care o casă de discuri ia mai mulți artiști la început · HACKSTAGE 2026 · echipa AtlasRoot</title>
+<title>Backstage · managerul de marketing AI pentru artiști · HACKSTAGE 2026 · echipa AtlasRoot</title>
 <meta name="author" content="Echipa AtlasRoot (HACKSTAGE 2026)">
 <meta name="description" content="Backstage: managerul de marketing AI cu care casa noastră de discuri poate lua mai mulți artiști la început de drum, cu un singur om care îi urmărește pe toți. Provocarea 02, Tools for Artists & Talents.">
 <meta name="keywords" content="Backstage, HACKSTAGE, Impact, Funcționalitate, Originalitate, Aplicabilitate, Prezentare, casă de discuri, artiști la început, AI marketing manager">
@@ -64,6 +64,13 @@
   .crit { display: inline-block; background: #fff; color: #000; border-radius: 6px; padding: 3px 9px; font-size: 13px; font-weight: 750; letter-spacing: 0.03em; text-transform: uppercase; margin-right: 8px; }
   .p3 li { font-size: 14.8px; margin-bottom: 5px; line-height: 1.36; }
   .tight li { font-size: 14px; margin-bottom: 4px; line-height: 1.35; }
+  .lead { font-size: 21px; line-height: 1.35; color: #e6e6e6; margin-top: 12px; max-width: 1100px; }
+  .big-li li { font-size: 18px; line-height: 1.38; margin-bottom: 11px; color: #e2e2e2; }
+  .big-li li b { color: #fff; }
+  .quote { border-left: 3px solid #fff; padding: 4px 0 4px 14px; font-size: 15px; color: #fff; margin-top: 8px; line-height: 1.38; }
+  .tag { display: inline-block; background: #1c1c1c; border: 1px solid #2c2c2c; border-radius: 8px; padding: 4px 10px; font-size: 14px; color: #fff; margin: 0 6px 6px 0; }
+  .phones { display: flex; gap: 18px; flex: none; }
+  .entry { font-size: 22px; color: #fff; font-weight: 650; }
 </style>
 
 </head>
@@ -72,227 +79,247 @@
 <!-- 1 · Cover -->
 <section class="slide" id="p1">
   <div class="kicker">HACKSTAGE 2026 · Provocarea 02 · <b>Tools for Artists &amp; Talents</b> · Echipa AtlasRoot</div>
-  <div class="row" style="margin-top: 26px; align-items: flex-start;">
+  <div class="row" style="margin-top: 30px; align-items: flex-start;">
     <div class="col" style="flex: 1.6;">
       <h1>Backstage</h1>
-      <p style="font-size: 29px; line-height: 1.2; color: #fff; font-weight: 650; margin-top: 16px;">Managerul de marketing AI cu care casa noastră de discuri poate lua mai mulți artiști la început de drum.</p>
-      <p style="font-size: 18px; margin-top: 14px; max-width: 760px;">Unui artist la început nu-i putem pune o echipă întreagă. Backstage face munca de marketing manager pentru fiecare artist: îi învață stilul din postările lui, îi face planul de la data lansării, îi propune ce să posteze azi și publică după ce aprobă. Un singur om de la noi urmărește toți artiștii dintr-un ecran.</p>
+      <p style="font-size: 31px; line-height: 1.2; color: #fff; font-weight: 650; margin-top: 18px;">Managerul de marketing AI al fiecărui artist.</p>
+      <ul class="big-li" style="margin-top: 22px;">
+        <li><b>Te cunoaște</b> din ce postezi deja.</li>
+        <li><b>Îți spune ce să postezi</b> și de ce, cu cifrele tale.</li>
+        <li><b>Îți face clipul</b> din video-urile pe care le ai deja.</li>
+        <li><b>Publici dintr-un click</b> și vezi ce a mers.</li>
+      </ul>
     </div>
-    <div class="col" style="flex: 0.5; display: flex; justify-content: flex-end;">
-      <img src="img/speaker-line.png" alt="Mascota Backstage: o boxă desenată cu linie albă" style="width: 170px;">
+    <div class="col" style="flex: 0.55; display: flex; justify-content: flex-end;">
+      <img src="img/speaker-line.png" alt="Mascota Backstage: o boxă desenată cu linie albă" style="width: 180px;">
     </div>
   </div>
-  <div class="row" style="margin-top: 22px;">
-    <div class="card col"><h3>Aplicația face munca</h3><p style="font-size: 15px;">Profil, plan, idei, caption-uri, remindere, publicare și cifre zilnice, pentru fiecare artist.</p></div>
-    <div class="card col"><h3>Artistul aprobă</h3><p style="font-size: 15px;">Nimic nu se publică fără „Da”-ul lui. Ideile pe care nu le-ar face niciodată sunt tăiate dinainte.</p></div>
-    <div class="card col"><h3>Un om de la noi verifică</h3><p style="font-size: 15px;">Vede cine postează, ce urmează în calendar și cine crește mai repede ca de obicei.</p></div>
+  <div class="row" style="margin-top: 26px;">
+    <div class="card col"><h3>Încearcă acum</h3><p class="entry"><a href="https://bck.atlas-scales.ro">bck.atlas-scales.ro</a> → „Intră ca juriu”</p><p style="font-size: 15px; margin-top: 6px;">Fără cont. Intri direct în contul lui Holy Molly (Global Records), făcut din postările ei publice.</p></div>
+    <div class="card col"><h3>Codul</h3><p style="font-size: 16px;"><a href="https://github.com/lucatudorco-netizen/bckstage">github.com/lucatudorco-netizen/bckstage</a></p><p style="font-size: 15px; margin-top: 6px;">Rulează și fără chei: <code>pnpm install &amp;&amp; pnpm verify</code></p></div>
   </div>
-  <div class="row" style="margin-top: 18px; gap: 30px;">
-    <p style="font-size: 15px;"><b style="color:#fff">Live:</b> <a href="https://bck.atlas-scales.ro">bck.atlas-scales.ro</a> → „Încearcă demo-ul”, fără cont<br><b style="color:#fff">Demo ghidat:</b> <a href="https://bck.atlas-scales.ro/demo">bck.atlas-scales.ro/demo</a></p>
-    <p style="font-size: 15px;"><b style="color:#fff">Cod public:</b> <a href="https://github.com/lucatudorco-netizen/bckstage">github.com/lucatudorco-netizen/bckstage</a><br><b style="color:#fff">Dovada că rulează:</b> <code>pnpm install &amp;&amp; pnpm verify</code>, fără chei</p>
-  </div>
-  <p class="src" style="margin-top: 12px;">Cuprins pe criteriile juriului: Impact (2, 4) · Funcționalitate (3, 6) · Originalitate (5) · Aplicabilitate (4, 8) · Cum am lucrat cu AI (7) · Limite și cum verifici (8).</p>
   <div class="foot"><span>Backstage · echipa AtlasRoot · 13 dec. 2026</span><span>1 / 8</span></div>
 </section>
 
-<!-- 2 · Impact: our problem -->
+<!-- 2 · Impact -->
 <section class="slide" id="p2">
-  <div class="kicker"><span class="crit">Impact</span>Problema noastră</div>
-  <h2>Avem artiști la început în care credem, dar nu le putem pune fiecăruia o echipă. Fără ea, își abandonează lansările.</h2>
-  <div class="row" style="margin-top: 20px;">
+  <div class="kicker"><span class="crit">Impact</span>Problema</div>
+  <h2>Un artist la început n-are echipă de marketing. Fără ea, lansările se sting în câteva zile.</h2>
+  <div class="row" style="margin-top: 24px;">
     <div class="card col"><div class="big">500–5.000 $</div><p style="margin-top: 8px;">pe lună costă un social media manager freelance, pentru un singur artist.</p><p class="src">Ghiduri de prețuri 2025–2026 (NapoleonCat)</p></div>
     <div class="card col"><div class="big">74,8%</div><p style="margin-top: 8px;">dintre muzicieni simt presiunea să facă video pe lângă muzică.</p><p class="src">Berklee BEATL × Adobe 2026 (n &gt; 1.000)</p></div>
     <div class="card col"><div class="big">43%</div><p style="margin-top: 8px;">dintre artiștii independenți nu știu cum se trimite o piesă la playlisturile editoriale.</p><p class="src">Ditto Music, Independent Music Report 2026 (n = 5.039)</p></div>
-    <div class="card col"><div class="big">106.000</div><p style="margin-top: 8px;">piese noi pe zi în 2025. Din toate piesele de pe streaming, 88% au avut cel mult 1.000 de ascultări.</p><p class="src">Luminate, Year-End Music Report 2025</p></div>
+    <div class="card col"><div class="big">106.000</div><p style="margin-top: 8px;">piese noi pe zi în 2025; 88% din toate piesele au avut cel mult 1.000 de ascultări.</p><p class="src">Luminate, Year-End Music Report 2025</p></div>
   </div>
-  <div class="card" style="margin-top: 16px; background: #0f0f0f; border: 1px solid #222; padding: 14px 20px;">
-    <p style="font-size: 18px; color: #fff;">„Am văzut foarte mulți artiști care se opresc din a mai posta noua lor lansare după a treia zi.”</p>
+  <div class="card" style="margin-top: 20px; background: #0f0f0f; border: 1px solid #222; padding: 16px 22px;">
+    <p style="font-size: 20px; color: #fff;">„Am văzut foarte mulți artiști care se opresc din a mai posta noua lor lansare după a treia zi.”</p>
     <p class="src" style="font-size: 13px;">Alex Coțofană, Marketing Manager la Global Records, Revista Biz (mai 2023)</p>
   </div>
-  <div class="row" style="margin-top: 16px; gap: 28px;">
-    <div class="col"><h3>Ce vrem</h3><p>Să semnăm mai mulți artiști la început de drum, fără să angajăm câte un om pentru fiecare, și să nu mai pierdem lansări pentru că nimeni nu s-a ocupat de promovare.</p></div>
-    <div class="col"><h3>Ce nu promitem</h3><p>Un hit. Promitem mai multe încercări și mai puține greșeli sigure: piese lăsate după 3 zile, pitch-uri ratate, săptămâni fără nicio postare.</p></div>
+  <div class="row" style="margin-top: 20px; gap: 28px;">
+    <div class="col"><h3>Ce face Backstage</h3><ul><li>Face munca unui manager de marketing pentru fiecare artist.</li><li>Pornește de la ce postează deja artistul, nu de la zero.</li></ul></div>
+    <div class="col"><h3>Pentru cine</h3><ul><li>Artiști la început, fără echipă.</li><li>Case de discuri care vor să semneze mai mulți artiști cu aceiași oameni.</li></ul></div>
   </div>
-  <p class="src" style="margin-top: 10px;">Toate sursele, cu linkuri, în repo: <code>plan/09-research.md</code> și <code>plan/11-scenariu-global-records.md</code>.</p>
+  <p class="src" style="margin-top: 8px;">Sursele, cu linkuri: <code>plan/09-research.md</code>.</p>
   <div class="foot"><span>Backstage · Impact</span><span>2 / 8</span></div>
 </section>
 
-<!-- 3 · Functionality: the artist's flow -->
+<!-- 3 · Knows you, tells you what to post -->
 <section class="slide" id="p3">
-  <div class="kicker"><span class="crit">Funcționalitate</span>Ce face aplicația pentru fiecare artist</div>
-  <h2>Cu cifrele unui artist real, de la profil la publicare: fiecare pas are un singur buton și spune de ce.</h2>
-  <div class="row" style="margin-top: 18px; justify-content: space-between; gap: 18px;">
+  <div class="kicker"><span class="crit">Funcționalitate</span>1 · Te cunoaște · 2 · Îți spune ce să postezi</div>
+  <h2>Holy Molly: profilul și planul vin din postările ei reale, cu sursă și dată la fiecare cifră.</h2>
+  <div class="row" style="margin-top: 18px; gap: 26px; align-items: flex-start;">
+    <div class="phones">
     <figure>
-      <img class="phone" src="img/molly-profile.png" alt="Profilul artistului 6teenmolly: trap underground din România; ce postează: din studio 15, pe sunete populare 8, anunțuri de lansare 6, cu prietenii 3; din cele 37 de postări, 12 dec" style="width: 186px; height: 404px;">
-      <figcaption><b>1. Profilul</b>, din cele 37 de postări reale ale lui: ce postează, ce îi merge, ce nu face niciodată.</figcaption>
+      <img class="phone" src="img/hm-welcome.png" alt="Primul ecran pentru juriu: Te știu, Holy Molly, cu profilul ei și formatele care îi merg" style="width: 186px; height: 404px;">
+      <figcaption><b>Te cunoaște</b>: cine e, ce postează, ce îi merge.</figcaption>
     </figure>
     <figure>
-      <img class="phone" src="img/molly-ideas.png" alt="O idee din plan: Refrenul, din FL; de ce: cel mai văzut clip al tău e din studio, 25,6K; din datele tale, TikTok, 16 apr; butoanele Nu și Da" style="width: 186px; height: 404px;">
-      <figcaption><b>2. Planul</b>: o idee pe ecran, cu dovada („Cel mai văzut clip al tău e din studio: 25,6K”). Da sau Nu.</figcaption>
+      <img class="phone" src="img/hm-review.png" alt="O idee din planul pentru «5 minute», cu explicația De ce" style="width: 186px; height: 404px;">
+      <figcaption><b>Planul</b>: o idee pe ecran, cu „De ce”. Da sau Nu.</figcaption>
     </figure>
-    <figure>
-      <img class="phone" src="img/molly-post.png" alt="Postarea de azi: Teaser GIMME 2 WEEKS pe TikTok, clipul, descrierea, de ce azi: cele mai văzute 5 clipuri ale tale au 13–17 secunde; bifa Am văzut clipul și butonul Publică pe TikTok" style="width: 186px; height: 404px;">
-      <figcaption><b>3. Postarea de azi</b>: clipul, descrierea, de ce azi. Bifează „Am văzut clipul”, apoi publică.</figcaption>
-    </figure>
-    <figure>
-      <img class="phone" src="img/molly-calendar.png" alt="Calendarul pe decembrie 2026: postări pe 12, 14, 16, 22 și 28, lansarea pe 19 decembrie" style="width: 186px; height: 404px;">
-      <figcaption><b>4. Calendarul</b>: postările din jurul lansării din 19 dec.; termenele albumului apar în ianuarie.</figcaption>
-    </figure>
+    </div>
+    <div class="col">
+      <h3>Profilul</h3>
+      <ul>
+        <li>Citit din TikTok, Instagram și YouTube: ce postează, ce merge, la ce oră.</li>
+        <li>AI-ul se uită și în video-uri: ce se vede, ce se aude, ce spune.</li>
+      </ul>
+      <div class="quote">„Videoclipul oficial «5 minute», cadru minimalist la o masă: 802.551 de vizualizări, 119,7× față de de obicei.”</div>
+      <h3 style="margin-top: 18px;">Planul pentru «5 minute»</h3>
+      <ul>
+        <li>Idei pe 4 săptămâni, fiecare cu dovada din cifrele ei.</li>
+        <li>Termenele lansării apar singure în calendar.</li>
+        <li>Pe Azi, mascota îi spune pasul următor:</li>
+      </ul>
+      <div class="quote">„Ai 11 idei pentru «5 minute». Începe cu prima.”</div>
+    </div>
   </div>
-  <p class="src" style="margin-top: 10px; text-align: center;">Demo-ul ghidat (<code>/demo</code>), cu cifrele și postările reale ale lui 6teenmolly, citite pe 12 dec. 2026 cu acordul lui. Lansarea din demo e inventată; ecranele sunt redate fără apeluri la server, ca să nu depindă de rețea pe scenă.</p>
   <div class="foot"><span>Backstage · Funcționalitate</span><span>3 / 8</span></div>
 </section>
 
-<!-- 4 · Impact + Applicability: the designated person -->
+<!-- 4 · Makes the clip -->
 <section class="slide" id="p4">
-  <div class="kicker"><span class="crit">Impact · Aplicabilitate</span>Cum o folosim de mâine</div>
-  <h2>Un singur om de la noi urmărește toți artiștii, iar aplicația face restul. Costul tehnic pe artist (~7–20 $ pe lună) e mult sub cel al unui om dedicat (500–5.000 $).</h2>
-  <div class="row" style="margin-top: 18px; gap: 24px;">
-    <figure style="flex: none;">
-      <img class="phone" src="img/label.png" alt="Ecranul casei de discuri: 8 din 100 locuri ocupate, Breakout Radar cu doi artiști care cresc de 3 ori mai repede ca de obicei, apoi lista artiștilor cu regularitatea postărilor" style="width: 200px; height: 410px;">
-      <figcaption><b>Ecranul omului nostru</b>. Casa demo, date „Simulat”.</figcaption>
+  <div class="kicker"><span class="crit">Funcționalitate</span>3 · Îți face clipul din ce ai deja</div>
+  <h2>Nu filmezi nimic nou. Pe o idee aprobată apeși „Fă clipul”, iar în ~1 minut ai 2–3 clipuri verticale.</h2>
+  <div class="row" style="margin-top: 16px; gap: 24px; align-items: flex-start;">
+    <div class="phones">
+    <figure>
+      <img class="phone" src="img/hm-moments.png" alt="AI-ul a înțeles: momentele alese din live-ul de la Expirat, fiecare cu intervalul și motivul" style="width: 176px; height: 382px;">
+      <figcaption><b>AI-ul a înțeles</b> clipul și spune de ce a ales momentul.</figcaption>
     </figure>
+    <figure>
+      <img class="phone" src="img/hm-variants.png" alt="Variantele verticale gata de ales" style="width: 176px; height: 382px;">
+      <figcaption><b>2–3 variante</b> de 8–15 secunde.</figcaption>
+    </figure>
+    <figure>
+      <img class="phone" src="img/hm-editor.png" alt="Editorul cu tăietura, încadrarea și textul deja puse" style="width: 176px; height: 382px;">
+      <figcaption><b>Editorul</b> pornește cu totul pus.</figcaption>
+    </figure>
+    </div>
     <div class="col">
-      <h3>Ce vede și ce face omul desemnat</h3>
+      <h3>Galeria știe ce e fiecare clip</h3>
+      <p style="margin: 2px 0 8px;"><span class="tag">5 minute · videoclip oficial</span><span class="tag">5 minute · live la Expirat</span><span class="tag">Live · Circul Metropolitan</span></p>
       <ul class="tight">
-        <li>Toți artiștii într-un ecran: cât a postat fiecare din cât și-a planificat. <span class="dim">(<code>rules/consistency.ts</code>)</span></li>
-        <li>La fiecare artist: cifrele, obiectivele, calendarul pe 30 de zile înainte și înapoi, ultimele postări. <span class="dim">(<code>services/label.ts</code>)</span></li>
-        <li>Breakout Radar: artiștii al căror ritm de urmăritori din ultimele 7 zile e de cel puțin 1,5 ori ritmul din ultimele 30. Acolo merge bugetul de promovare. <span class="dim">(<code>rules/breakoutRadar.ts</code>)</span></li>
-        <li>Aduce artiști noi cu o invitație, în limita locurilor casei. <span class="dim">(<code>services/label.ts</code>)</span></li>
+        <li><b style="color:#fff">Alege singur clipurile potrivite ideii</b> și spune de ce.</li>
+        <li><b style="color:#fff">Alege momentele</b> din ce se vede, din versuri și din cât de tare cântă sala:</li>
+      </ul>
+      <div class="quote" style="font-size: 14px;">„1:31–1:37: al doilea refren, cadru apropiat cu ea la microfon, cel mai puternic sunet din clip.”</div>
+      <ul class="tight" style="margin-top: 10px;">
+        <li><b style="color:#fff">Sunet</b>: originalul sau refrenul unei piese de-ale ei. Niciodată sunete străine.</li>
+        <li><b style="color:#fff">Editor</b>: tăietura, încadrarea pe ea și textul din idee, deja puse. Artistul doar ajustează.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Backstage · Funcționalitate</span><span>4 / 8</span></div>
+</section>
+
+<!-- 5 · Publish and see what worked -->
+<section class="slide" id="p5">
+  <div class="kicker"><span class="crit">Funcționalitate</span>4 · Publici dintr-un click și vezi ce a mers</div>
+  <h2>Artistul aprobă, aplicația scrie caption-ul și publică. A doua zi vezi cifrele, cu sursa lor.</h2>
+  <div class="row" style="margin-top: 20px; gap: 30px; align-items: flex-start;">
+    <div class="phones">
+    <figure>
+      <img class="phone" src="img/hm-stats.png" alt="Statistici: urmăritori și ascultători, fiecare cu sursa și data" style="width: 196px; height: 425px;">
+      <figcaption><b>Statistici</b>: fiecare cifră cu sursa și data.</figcaption>
+    </figure>
+    </div>
+    <div class="col">
+      <h3>Publicare</h3>
+      <ul class="big-li">
+        <li>Caption scris în stilul ei, din ce se vede în clip.</li>
+        <li>Un buton: TikTok, Instagram și YouTube deodată.</li>
+        <li>Nimic nu pleacă fără „Da”-ul artistului.</li>
+      </ul>
+      <h3 style="margin-top: 14px;">Holy Molly, azi (13 dec. 2026)</h3>
+      <div class="row" style="gap: 14px; margin-top: 6px;">
+        <div class="card col"><div class="big" style="font-size: 30px;">491.613</div><p style="font-size: 14px;">ascultători lunari</p><p class="src">Spotify</p></div>
+        <div class="card col"><div class="big" style="font-size: 30px;">257.400</div><p style="font-size: 14px;">urmăritori</p><p class="src">TikTok</p></div>
+        <div class="card col"><div class="big" style="font-size: 30px;">143.000</div><p style="font-size: 14px;">abonați</p><p class="src">YouTube</p></div>
+        <div class="card col"><div class="big" style="font-size: 30px;">72.349</div><p style="font-size: 14px;">urmăritori</p><p class="src">Instagram</p></div>
+      </div>
+      <ul style="margin-top: 14px;">
+        <li>„Ce a mers”: formatele ei, comparate cu postarea ei obișnuită.</li>
+        <li>Cifrele se actualizează singure în fiecare dimineață.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Backstage · Funcționalitate</span><span>5 / 8</span></div>
+</section>
+
+<!-- 6 · Originality -->
+<section class="slide" id="p6">
+  <div class="kicker"><span class="crit">Originalitate</span>Manager, nu influencer</div>
+  <h2>Un AI generic îi propune unui artist dans pe un sunet la modă. Al nostru taie ce nu e al lui și arată dovezile.</h2>
+  <div class="row" style="margin-top: 20px; gap: 30px; align-items: flex-start;">
+    <div class="phones">
+    <figure>
+      <img class="phone" src="img/hm-cut.png" alt="Ideile tăiate de critic din planul lui Holy Molly, fiecare cu motivul" style="width: 196px; height: 425px;">
+      <figcaption><b>Idei tăiate</b>, fiecare cu motivul.</figcaption>
+    </figure>
+    </div>
+    <div class="col">
+      <div class="step"><div class="num">1</div><p><b style="color:#fff">Un critic verifică fiecare idee.</b> Dans, scenete, POV, farse, sunete străine: trec doar dacă artistul le face deja. Regula e scrisă în cod.</p></div>
+      <div class="step"><div class="num">2</div><p><b style="color:#fff">Fiecare idee își arată dovezile.</b> Serverul șterge orice cifră care nu vine din datele artistului.</p></div>
+      <div class="cut"><b>„Live mâine: citim listele voastre”</b><span>Tăiată: cifra de pe YouTube nu are în spate o postare de-a ei, deci nu e susținută.</span></div>
+      <div class="cut"><b>„«5 minute» acustic, în bucătărie, seara”</b><span>Tăiată: e aceeași idee ca postarea din 19 dec.</span></div>
+      <div class="step"><div class="num">3</div><p><b style="color:#fff">Fiecare cifră are sursa și data pe ecran.</b> Ce lipsește, aplicația spune că lipsește.</p></div>
+      <div class="step"><div class="num">4</div><p><b style="color:#fff">Clipurile vin doar din materialul artistului</b>, cu muzica lui. Versurile citate sunt copiate exact.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Backstage · Originalitate</span><span>6 / 8</span></div>
+</section>
+
+<!-- 7 · Applicability -->
+<section class="slide" id="p7">
+  <div class="kicker"><span class="crit">Impact · Aplicabilitate</span>Cum o folosește o casă de discuri</div>
+  <h2>Un singur om urmărește mulți artiști. Aplicația face munca zilnică pentru fiecare.</h2>
+  <div class="row" style="margin-top: 22px; gap: 26px;">
+    <div class="col">
+      <h3>Ce face aplicația, singură</h3>
+      <ul class="big-li">
+        <li>Termenele lansării: distribuitor cu 28 de zile înainte, pre-save, pitch la Spotify, postări după.</li>
+        <li>Idei, clipuri, caption-uri, remindere și cifrele de dimineață.</li>
+      </ul>
+      <h3 style="margin-top: 10px;">Ce face omul de la casă</h3>
+      <ul class="big-li">
+        <li>Vede toți artiștii într-un ecran: cine postează, ce urmează.</li>
+        <li>Breakout Radar: cine crește mai repede ca de obicei. Acolo merge bugetul de promovare.</li>
         <li>Nu mai sună artiștii ca să afle dacă au postat.</li>
       </ul>
-      <h3 style="margin-top: 12px;">Ce face aplicația, fără om</h3>
-      <p style="font-size: 15px;">Termenele lansării (distribuitor cu 28 de zile înainte, pre-save la 21, pitch Spotify la 14, Canvas la 10, postări la 3 și 7 zile după), ideile, caption-urile, reminderele și cifrele de dimineață.</p>
     </div>
-    <div class="col" style="flex: 0.85;">
+    <div class="col" style="flex: 0.9;">
       <div class="card">
-        <h3>Cât ne costă un artist pe lună</h3>
+        <h3>Cât costă un artist pe lună</h3>
         <table>
           <tr><td>Publicare (Zernio, 3 conturi)</td><td>6–18 $</td></tr>
-          <tr><td>Claude: un plan și profilul reînnoit</td><td>~0,85–2,40 $</td></tr>
-          <tr><td style="color:#fff;">Total, fără citirea datelor</td><td style="color:#fff;">~7–20 $</td></tr>
+          <tr><td>AI: profil și plan</td><td>~1–2,5 $</td></tr>
+          <tr><td style="color:#fff;">Total</td><td style="color:#fff;">~7–20 $</td></tr>
         </table>
-        <p class="src">Publicarea scade cu numărul de conturi (6 $, apoi 3 $, apoi 1 $ pe cont; <code>plan/09</code>). Claude: estimare; un plan rulat live pe 12 dec. a costat 0,43 $ (<code>plan/14</code>). Fiecare apel se scrie în <code>agent_runs</code>.</p>
+        <p class="src">Față de 500–5.000 $ pentru un om dedicat.</p>
       </div>
-      <div class="card" style="margin-top: 12px;">
-        <h3>Cum vedem dacă merge</h3>
-        <p style="font-size: 14px;">Primii artiști, 12 săptămâni, față de propriile 12 săptămâni de dinainte: săptămâni active, pitch trimis la timp, postări în săptămânile 1–4 după lansare, urmăritori și ascultători.</p>
+      <div class="card" style="margin-top: 14px;">
+        <h3>Măsurat azi, pe contul lui Holy Molly</h3>
+        <ul class="tight">
+          <li>AI-ul înțelege un clip din galerie: ~0,09 $.</li>
+          <li>„Fă clipul”, cu 3 variante: ~0,25 $, ~1 minut.</li>
+        </ul>
+        <p class="src">Din jurnalul de costuri al aplicației (<code>agent_runs</code>).</p>
       </div>
     </div>
   </div>
-  <div class="foot"><span>Backstage · Impact și aplicabilitate</span><span>4 / 8</span></div>
+  <div class="foot"><span>Backstage · Impact și aplicabilitate</span><span>7 / 8</span></div>
 </section>
 
-<!-- 5 · Originality -->
-<section class="slide" id="p5">
-  <div class="kicker"><span class="crit">Originalitate</span>Manager, nu influencer</div>
-  <h2>Un AI generic îi propune unui rapper un dance challenge. Al nostru îl taie, spune de ce și își arată dovezile.</h2>
-  <div class="row" style="margin-top: 18px; gap: 28px;">
-    <figure style="flex: none;">
-      <img class="phone" src="img/cut.png" alt="Fereastra Idei tăiate: Provocare de dans pe Beton, Scenetă în studio producător vs. rapper și Fit check înainte de filmare, fiecare cu motivul" style="width: 236px; height: 309px; object-fit: contain; background: #1c1c1e;">
-      <figcaption><b>Idei tăiate</b>: ecranul real, în scenariul demo „review”, unde ideea de dans e pusă intenționat.</figcaption>
-    </figure>
-    <div class="col">
-      <div class="step"><div class="num">1</div><p><b style="color:#fff">Criticul taie ce artistul n-ar face.</b> Reguli în cod pentru 9 formate de influencer (dans, scenete, fit check, POV, GRWM, farse, sunete trend străine, lip-sync, povești la cameră). Un format trece doar dacă artistul îl face deja. Apoi un agent Claude separat verifică fiecare idee; regula din cod are ultimul cuvânt. <span class="dim">(<code>agents/policy.ts</code>, <code>agents/critic.ts</code>, <code>policy.test.ts</code>)</span></p></div>
-      <div class="step"><div class="num">2</div><p><b style="color:#fff">Dovezile sunt verificate de server.</b> Fiecare idee citează postări, cifre sau răspunsuri ale artistului (<code>dataRefs</code>). Serverul șterge orice referință care nu există în datele artistului, respinge ideile fără dovezi și pune el sursa și data. <span class="dim">(<code>agents/refs.ts</code>, <code>contracts/common.ts</code>)</span></p></div>
-      <div class="step"><div class="num">3</div><p><b style="color:#fff">Fiecare cifră are sursa și data pe ecran.</b> Datele de test scriu „Simulat”; ce lipsește, aplicația spune că lipsește. Termenele și statisticile sunt cod determinist, nu AI. <span class="dim">(<code>packages/core/src/rules</code>)</span></p></div>
-      <div class="step"><div class="num">4</div><p><b style="color:#fff">Învață din „Nu”.</b> Motivul respingerii intră în profilul artistului; dacă își anulează decizia, se anulează și ce a învățat aplicația. <span class="dim">(<code>services/plannedPosts.ts</code>)</span></p></div>
-      <p style="font-size: 14.5px; margin-top: 4px;"><b style="color:#fff">De ce n-am cumpărat un tool:</b> Later sau Buffer programează, dar nu știu de lansare; Chartmetric spune ce s-a întâmplat, dar nu face postări; SymphonyOS face reclame. Niciunul nu leagă lansarea, postările artistului și publicarea. <span class="dim">(<code>plan/09-research.md</code>)</span></p>
-    </div>
-  </div>
-  <div class="foot"><span>Backstage · Originalitate</span><span>5 / 8</span></div>
-</section>
-
-<!-- 6 · Functionality: status -->
-<section class="slide" id="p6">
-  <div class="kicker"><span class="crit">Funcționalitate</span>Ce merge azi</div>
-  <h2>Bucla de bază e construită: profilul și planul rulează cu chei reale pe site-ul live; publicarea e gata, dar încă netestată cu o postare reală.</h2>
-  <table style="margin-top: 14px;">
-    <tr><th style="width: 40%;">Funcția</th><th style="width: 30%;">Stare</th><th>Unde în cod</th></tr>
-    <tr><td>Profilul artistului din postările lui</td><td><span class="ok">Real</span> (Claude) + versiune demo</td><td><code>agents/analyst.ts</code></td></tr>
-    <tr><td>Planul pentru o lansare: idei → planificator → critic</td><td><span class="ok">Real</span> (Claude) + versiune demo</td><td><code>agents/planner.ts</code>, <code>agents/critic.ts</code></td></tr>
-    <tr><td>Termenele lansării și momentele importante</td><td><span class="ok">Cod determinist</span></td><td><code>rules/releaseDeadlines.ts</code></td></tr>
-    <tr><td>Aprobare și publicare cu un buton</td><td><span class="ok">Construit</span> prin Zernio (conectarea conturilor și webhook-ul testate live, nicio postare reală încă); simulat la artiștii demo</td><td><code>pipelines/postPublish.ts</code></td></tr>
-    <tr><td>Clipuri noi din videoclipuri vechi, editor 9:16, coperți AI etichetate</td><td><span class="ok">Real</span> (ffmpeg, Higgsfield/fal)</td><td><code>pipelines/refreshGenerate.ts</code>, <code>coverGenerate.ts</code></td></tr>
-    <tr><td>Cifre zilnice, regularitate, Breakout Radar</td><td><span class="ok">Cod determinist</span>; demo <span class="demo">Simulat</span></td><td><code>rules/</code></td></tr>
-    <tr><td>Ecranul casei: roster, detalii artist, invitații</td><td><span class="ok">Real</span></td><td><code>apps/api/src/routes/label.ts</code></td></tr>
-    <tr><td>Remindere și notificări Web Push</td><td><span class="ok">Real</span> (worker, la 15 minute)</td><td><code>pipelines/remindersTick.ts</code></td></tr>
-    <tr><td>Campaniile casei trimise în calendarul artistului</td><td><span class="no">Planificat</span>, nu e construit</td><td><code>plan/13-sinteza.md</code></td></tr>
-  </table>
-  <div class="row" style="margin-top: 14px; gap: 22px;">
-    <div class="card col"><h3>Măsurat live, 12 dec.</h3><p style="font-size: 14.5px;">Pe un cont nou cu conturile lui 6teenmolly: profilul afișat în 5 s (din analiza făcută mai devreme în aceeași zi), primele întrebări ale planului la 6 s, planul complet la ~40 s după răspunsuri. <span class="dim">(<code>plan/14-de-la-track-a.md</code>)</span></p></div>
-    <div class="card col"><h3>Rulează fără nicio cheie</h3><p style="font-size: 14.5px;"><code>pnpm verify</code>: typecheck, 15 din 15 teste și verificarea agenților pe artiștii demo, cu 0 apeluri plătite. Verificarea pică dacă trece un format interzis sau o referință inventată.</p></div>
-  </div>
-  <div class="foot"><span>Backstage · Funcționalitate</span><span>6 / 8</span></div>
-</section>
-
-<!-- 7 · How we worked with AI -->
-<section class="slide" id="p7">
+<!-- 8 · How we worked with AI -->
+<section class="slide" id="p8">
   <div class="kicker"><span class="crit">(RE)THINK HOW WE WORK</span>Cum am lucrat cu AI</div>
-  <h2>Doi oameni, 24 de ore, fiecare cu Claude Code: întâi planul, apoi două fire de lucru legate doar prin contracte.</h2>
+  <h2>Doi oameni, 24 de ore, fiecare cu Claude Code: întâi planul, apoi două fire de lucru legate prin contracte.</h2>
   <div class="row" style="margin-top: 20px; gap: 28px;">
     <div class="col">
-      <div class="step"><div class="num">1</div><p><b style="color:#fff">Planul înaintea codului.</b> Primul commit (12 dec., 12:23) e planul: produs, fluxuri, arhitectură, agenți, integrări, cine face ce, plus șase subagenți (<code>.claude/agents/</code>). Research-ul cu surse a urmat la 14:42.</p></div>
-      <div class="step"><div class="num">2</div><p><b style="color:#fff">Două fire care nu se așteaptă.</b> Interfața și partea de date/AI s-au întâlnit doar prin contractele Zod comune și prin scenarii care resetează aplicația în orice stare (<code>/dev</code>).</p></div>
-      <div class="step"><div class="num">3</div><p><b style="color:#fff">Testat pe un artist real</b> (6teenmolly, cu acordul lui). Ce a mers prost e scris în <code>plan/14</code>; majoritatea s-a reparat în aceeași seară.</p></div>
+      <div class="step"><div class="num">1</div><p><b style="color:#fff">Planul înaintea codului.</b> Primul commit e planul: produs, fluxuri, arhitectură, agenți, cine face ce.</p></div>
+      <div class="step"><div class="num">2</div><p><b style="color:#fff">Două fire care nu se așteaptă.</b> Interfața și partea de date și AI se întâlnesc doar prin contracte comune (Zod).</p></div>
+      <div class="step"><div class="num">3</div><p><b style="color:#fff">Testat pe un artist real.</b> Holy Molly: postările ei publice, clipurile ei, piesele ei.</p></div>
+      <div class="step"><div class="num">4</div><p><b style="color:#fff">AI-ul din aplicație</b> e Claude Opus 5.5: profil, idei, critic, momente din clipuri, caption-uri. Fiecare apel are costul și durata scrise.</p></div>
     </div>
     <div class="col">
-      <div class="card">
-        <h3>AI-ul din aplicație</h3>
-        <p style="font-size: 14.5px;">Claude Opus 5.5 scrie profilul, ideile, planul, critica și caption-urile. Răspunsurile sunt structurate (Zod), contextul stabil e în cache, iar fiecare apel e logat cu cost și durată.</p>
+      <div class="row" style="gap: 14px;">
+        <div class="card col"><div class="big" style="font-size: 34px;">68</div><p style="font-size: 14px;">de commit-uri în ~18 ore</p></div>
+        <div class="card col"><div class="big" style="font-size: 34px;">50+</div><p style="font-size: 14px;">de endpoint-uri, cu contracte Zod</p></div>
       </div>
-      <div class="card" style="margin-top: 12px;">
+      <div class="card" style="margin-top: 14px;">
         <h3>Construit cu</h3>
-        <p style="font-size: 14px;">TypeScript, Next.js, Tailwind, three.js, Hono, PostgreSQL, Drizzle, pg-boss, Better Auth, Zod, ffmpeg, yt-dlp · Claude Opus 5.5 · Zernio, ScrapeCreators, Apify, YouTube Data API, Higgsfield, fal, Web Push.</p>
-        <p style="font-size: 14px; margin-top: 8px;">Aproape tot codul și textele au fost scrise cu Claude Code, sub direcția noastră.</p>
+        <p style="font-size: 14px;">TypeScript, Next.js, Tailwind, three.js, Hono, PostgreSQL, Drizzle, pg-boss, Better Auth, Zod, ffmpeg, yt-dlp · Claude Opus 5.5 · Zernio, ScrapeCreators, Apify, YouTube Data API, Web Push.</p>
+      </div>
+      <div class="card" style="margin-top: 14px;">
+        <h3>Verifici în 3 minute</h3>
+        <p class="entry" style="font-size: 19px;"><a href="https://bck.atlas-scales.ro">bck.atlas-scales.ro</a> → „Intră ca juriu”</p>
+        <p style="font-size: 14px; margin-top: 4px;">Profil → o idee → „Fă clipul” → Statistici.</p>
       </div>
     </div>
   </div>
-  <div class="row" style="margin-top: 14px;">
-    <div class="card col"><div class="big" style="font-size: 30px;">53</div><p style="font-size: 14px;">de commit-uri în ~15 ore</p></div>
-    <div class="card col"><div class="big" style="font-size: 30px;">54</div><p style="font-size: 14px;">de endpoint-uri, aproape toate cu contracte Zod</p></div>
-    <div class="card col"><div class="big" style="font-size: 30px;">11</div><p style="font-size: 14px;">tipuri de joburi în worker</p></div>
-    <div class="card col"><div class="big" style="font-size: 30px;">0 $</div><p style="font-size: 14px;">ca să rulezi tot, în modul demo</p></div>
-  </div>
-  <div class="foot"><span>Backstage · Cum am lucrat</span><span>7 / 8</span></div>
-</section>
-
-<!-- 8 · Safety, limits, verify -->
-<section class="slide" id="p8">
-  <div class="kicker"><span class="crit">Siguranță · limite · verificare</span>Spus pe față</div>
-  <h2>Ce garantează codul, ce nu merge încă și cum verifici totul în câteva minute.</h2>
-  <div class="row" style="margin-top: 18px; gap: 20px;">
-    <div class="card col">
-      <h3>Garanții</h3>
-      <ul class="tight">
-        <li>Nimic nu se publică fără aprobarea artistului; aprobarea și bifa TikTok „Music Usage” sunt verificate pe server. <span class="dim">(<code>services/plannedPosts.ts</code>, <code>pipelines/postPublish.ts</code>)</span></li>
-        <li>Coperțile AI sunt marcate „Copertă AI” și „Făcută cu AI”.</li>
-        <li>Datele de test scriu „Simulat”. Artistul real apare doar cu acordul lui.</li>
-        <li>Plafon de cost pe copertă (0,10 $) și un comutator care trece totul pe demo. Cheile stau doar în <code>.env</code>.</li>
-      </ul>
-    </div>
-    <div class="card col">
-      <h3>Ce nu merge încă</h3>
-      <ul class="tight">
-        <li>Campaniile casei trimise în calendarul artistului: planificate, nu construite.</li>
-        <li>Pe TikTok, postările pot ieși private până la auditul aplicației la TikTok.</li>
-        <li>Spotify for Artists nu are API public; ascultătorii lunari vin prin Apify, cu sursa afișată.</li>
-        <li>Citirea datelor publice (ScrapeCreators, Apify) depinde de termenii platformelor; costul ei pe artist nu e încă măsurat.</li>
-      </ul>
-    </div>
-    <div class="card col">
-      <h3>Cum verifici</h3>
-      <ul class="tight">
-        <li><a href="https://bck.atlas-scales.ro">bck.atlas-scales.ro</a> → „Încearcă demo-ul” → un plan → „3 idei tăiate, vezi de ce”. Casa de discuri e tot acolo.</li>
-        <li><code>pnpm install &amp;&amp; pnpm verify</code>: rezultatul de pe 13 dec. e <span class="mono">tests 15 · pass 15</span> și <span class="mono">EVAL PASSED</span>, fără chei și fără bază de date.</li>
-        <li>Harta codului și starea fiecărei funcții: <code>README.md</code>, <code>AGENTS.md</code>.</li>
-      </ul>
-    </div>
-  </div>
-  <p style="margin-top: 22px; font-size: 21px; color: #fff; font-weight: 650;">Mai mulți artiști la început de drum, fiecare cu un manager de marketing, și un singur om de la noi care îi urmărește pe toți.</p>
+  <p style="margin-top: 18px; font-size: 21px; color: #fff; font-weight: 650;">Fiecare artist, cu un manager de marketing. Pornind de la ce are deja.</p>
   <div class="foot"><span>Backstage · echipa AtlasRoot · github.com/lucatudorco-netizen/bckstage</span><span>8 / 8</span></div>
 </section>
-
 </body>
-
 </html>
