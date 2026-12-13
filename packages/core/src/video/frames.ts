@@ -51,3 +51,9 @@ export async function extractFrames(absPath: string, outDir: string, count: numb
   if (paths.length === 0) throw new VideoError("failed", "N-am putut citi cadre din video.", { command: `extractFrames ${absPath}` });
   return paths;
 }
+
+/** One still at `at` seconds (falls back to the first frame), for gallery thumbnails. */
+export async function extractThumb(absPath: string, out: string, at = 1): Promise<boolean> {
+  await mkdir(path.dirname(out), { recursive: true });
+  return (await grab(absPath, at, out)) || grab(absPath, 0, out);
+}

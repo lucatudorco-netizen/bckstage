@@ -83,6 +83,14 @@ export const media = new Hono<AppEnv>()
     }
     return c.body(Readable.toWeb(createReadStream(file.abs)) as ReadableStream, 200, { ...headers, "Content-Length": String(file.size) });
   })
+  .get("/media/:id/thumb", async (c) => {
+    const file = await svc.mediaThumb(artistOf(c), c.req.param("id"));
+    return c.body(Readable.toWeb(createReadStream(file.abs)) as ReadableStream, 200, {
+      "Content-Type": file.mime,
+      "Content-Length": String(file.size),
+      "Cache-Control": "private, max-age=86400",
+    });
+  })
   .post("/tools/shorts", validate("json", ShortsRequest), async (c) =>
     reply(c, JobAccepted, await svc.startShorts(artistOf(c), c.req.valid("json").mediaId), 202),
   )

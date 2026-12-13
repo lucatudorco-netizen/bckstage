@@ -1,9 +1,10 @@
 import { stat } from "node:fs/promises";
-import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { db } from "../db/client";
 import { archiveItems, artists, media, posts } from "../db/schema";
 import { JobFailure, type JobRun } from "../jobs/run";
-import { prepareUpload } from "../services/media";
+import { ensureThumb, prepareUpload } from "../services/media";
+import { understandMedia } from "./mediaUnderstand";
 import { probe } from "../video";
 import { FFMPEG, run, VideoError } from "../video/run";
 
@@ -135,7 +136,14 @@ export async function archiveImport(job: JobRun) {
         if (isDemo) await renderPlaceholder(out.abs, i);
         else await downloadVideo(item.url!, out.abs);
         const meta = await probe(out.abs);
-        await db.insert(media).values({ id: out.id, artistId, kind: "archive", path: out.rel, mime: "video/mp4", durationSec: meta.durationSec, width: meta.width, height: meta.height });
+        const [post] = item.externalId && item.source !== "upload"
+          ? await db.select({ id: posts.id }).from(posts).where(and(eq(posts.artistId, artistId), eq(posts.platform, item.source), eq(posts.externalId, item.externalId)))
+          : [];
+        const [saved] = await db
+          .insert(media)
+          .values({ id: out.id, artistId, kind: "archive", path: out.rel, mime: "video/mp4", durationSec: meta.durationSec, width: meta.width, height: meta.height, title: item.title, sourcePlatform: item.source, postId: post?.id ?? null })
+          .returning();
+        await ensureThumb(saved!).catch(() => null);
         await db.update(archiveItems).set({ status: "ready", mediaId: out.id, durationSec: meta.durationSec }).where(eq(archiveItems.id, item.id));
         ready++;
       } catch (err) {
@@ -146,6 +154,9 @@ export async function archiveImport(job: JobRun) {
     }
   });
   if (targets.length) await job.setLabel("download", `Am salvat ${ready} din ${targets.length} video-uri în arhivă`);
+  // Read what each new clip is (title, label, video card) so the gallery can name it.
+  const fresh = await db.select({ id: media.id }).from(media).where(and(eq(media.artistId, artistId), eq(media.kind, "archive"), isNull(media.videoCard)));
+  for (const m of fresh) await understandMedia(artistId, m.id).catch(() => false);
   await job.step("done", async () => undefined);
   await job.done({ listed, ready });
 }

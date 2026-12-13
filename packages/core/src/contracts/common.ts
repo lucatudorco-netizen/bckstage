@@ -59,6 +59,8 @@ export const JobType = z.enum([
   "reminders.tick",
   "archive.import",
   "refresh.generate",
+  "media.understand",
+  "clip.make",
 ]);
 export type JobType = z.infer<typeof JobType>;
 

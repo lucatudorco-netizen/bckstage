@@ -12,6 +12,8 @@ import { videoEdit } from "./videoEdit";
 
 import { archiveImport } from "./archiveImport";
 import { refreshGenerate } from "./refreshGenerate";
+import { mediaUnderstandJob } from "./mediaUnderstandJob";
+import { clipMake } from "./clipMake";
 
 export const handlers: Record<JobType, (job: JobRun) => Promise<void>> = {
   "persona.build": personaBuild,
@@ -25,4 +27,6 @@ export const handlers: Record<JobType, (job: JobRun) => Promise<void>> = {
   "reminders.tick": remindersTick,
   "archive.import": archiveImport,
   "refresh.generate": refreshGenerate,
+  "media.understand": mediaUnderstandJob,
+  "clip.make": clipMake,
 };

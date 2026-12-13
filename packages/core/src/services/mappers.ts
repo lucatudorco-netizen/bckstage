@@ -2,6 +2,7 @@ import type {
   ArtistSummary,
   CalendarItem,
   Media,
+  Metric,
   Notification,
   PlannedPost,
   PostSummary,
@@ -22,7 +23,7 @@ export const toArtistSummary = (a: Row<typeof artists>): ArtistSummary => ({
   isDemo: a.isDemo,
 });
 
-export const toMedia = (m: Row<typeof media>): Media => ({
+export const toMedia = (m: Row<typeof media>, extra: { views?: Metric | null } = {}): Media => ({
   id: m.id,
   kind: m.kind,
   mime: m.mime,
@@ -36,6 +37,13 @@ export const toMedia = (m: Row<typeof media>): Media => ({
   description: m.description,
   sourceItems: m.sourceItems ?? undefined,
   aiGenerated: m.aiGenerated,
+  title: m.title,
+  label: m.label,
+  sourcePlatform: (m.sourcePlatform as Media["sourcePlatform"]) ?? null,
+  views: extra.views ?? null,
+  thumbUrl: m.mime.startsWith("video/") ? `/api/media/${m.id}/thumb` : `/api/media/${m.id}/file`,
+  videoCard: m.videoCard,
+  song: m.song,
 });
 
 export const toPublishResult = (p: Row<typeof publishJobs>): PublishResult => ({
@@ -65,7 +73,7 @@ export const toPlannedPost = (
   criticVerdict: p.criticVerdict,
   criticReason: p.criticReason,
   rejectReason: p.rejectReason,
-  media: (extra.media ?? []).map(toMedia),
+  media: (extra.media ?? []).map((m) => toMedia(m)),
   publish: (extra.publish ?? []).map(toPublishResult),
   approvedAt: p.approvedAt?.toISOString() ?? null,
   suggestedRefreshMediaId: p.suggestedRefreshMediaId,

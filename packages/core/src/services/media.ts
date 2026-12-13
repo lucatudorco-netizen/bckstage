@@ -5,11 +5,13 @@ import { and, desc, eq } from "drizzle-orm";
 import type { Media, MediaKind } from "../contracts";
 import { config } from "../config";
 import { db } from "../db/client";
-import { probe } from "../video";
-import { archiveItems, media, plannedPosts } from "../db/schema";
+import { extractThumb, probe } from "../video";
+import { archiveItems, media, plannedPosts, posts } from "../db/schema";
 import { getPlannedPostRow } from "./artist";
 import { badRequest, notFound } from "./errors";
 import { toMedia } from "./mappers";
+import { startJob } from "./jobs";
+import { stepsFor } from "../jobs/definitions";
 
 export const MAX_UPLOAD_BYTES = 500 * 1024 ** 2;
 const ALLOWED = /^(video\/(mp4|quicktime|webm)|image\/(jpeg|png|webp))$/;
@@ -53,11 +55,13 @@ export async function finishUpload(args: { artistId: string; id: string; rel: st
       artistId: args.artistId,
       plannedPostId: args.plannedPostId ?? null,
       kind: args.kind ?? "raw",
+      ...(args.kind === "archive" ? { title: args.title?.trim() || null, sourcePlatform: "upload" } : {}),
       path: args.rel,
       mime: args.mime,
       ...meta,
     })
     .returning();
+  if (args.mime.startsWith("video/")) await ensureThumb(row!).catch(() => null);
   if (args.plannedPostId && args.kind !== "archive") {
     await db
       .update(plannedPosts)
@@ -75,16 +79,49 @@ export async function finishUpload(args: { artistId: string; id: string; rel: st
       publishedAt: new Date(),
     });
   }
+  if (args.kind === "archive" || !args.kind) {
+    if (args.mime.startsWith("video/")) {
+      await startJob({ type: "media.understand", steps: stepsFor("media.understand"), input: { artistId: args.artistId, mediaId: row!.id }, artistId: args.artistId }).catch(() => null);
+    }
+  }
   return toMedia(row!);
 }
 
 export async function listMedia(artistId: string, kind?: MediaKind): Promise<Media[]> {
   const rows = await db
-    .select()
+    .select({ m: media, views: posts.views, source: posts.source, capturedAt: posts.capturedAt })
     .from(media)
+    .leftJoin(posts, eq(posts.id, media.postId))
     .where(kind ? and(eq(media.artistId, artistId), eq(media.kind, kind)) : eq(media.artistId, artistId))
     .orderBy(desc(media.createdAt));
-  return rows.map(toMedia);
+  return rows.map((r) =>
+    toMedia(r.m, {
+      views: r.views != null && r.source && r.capturedAt ? { value: r.views, delta7d: null, source: r.source, capturedAt: r.capturedAt.toISOString() } : null,
+    }),
+  );
+}
+
+/** Makes (once) a still from ~1 s into the video, next to the file. Returns its absolute path. */
+export async function ensureThumb(row: typeof media.$inferSelect): Promise<string | null> {
+  if (!row.mime.startsWith("video/")) return null;
+  if (row.thumbPath) {
+    const abs = path.join(uploadRoot(), row.thumbPath);
+    if (await fsStat(abs).catch(() => null)) return abs;
+  }
+  const rel = row.path.replace(/\.[^./]+$/, "") + ".thumb.jpg";
+  const abs = path.join(uploadRoot(), rel);
+  const at = row.durationSec && row.durationSec < 2 ? 0 : 1;
+  if (!(await extractThumb(path.join(uploadRoot(), row.path), abs, at))) return null;
+  await db.update(media).set({ thumbPath: rel }).where(eq(media.id, row.id));
+  return abs;
+}
+
+export async function mediaThumb(artistId: string, id: string) {
+  const row = await getMediaRow(artistId, id);
+  const abs = await ensureThumb(row);
+  if (!abs) throw notFound("file");
+  const info = await fsStat(abs);
+  return { abs, size: info.size, mime: "image/jpeg" };
 }
 
 export async function getMediaRow(artistId: string, id: string) {

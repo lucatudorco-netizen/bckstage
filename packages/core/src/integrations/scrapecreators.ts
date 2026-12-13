@@ -26,6 +26,57 @@ export async function tiktokTranscript(url: string): Promise<string | null> {
   return vtt ? vttToText(vtt) : null;
 }
 
+/** The raw WebVTT of a TikTok video (keeps the timings), or null. */
+export async function tiktokTranscriptVtt(url: string): Promise<string | null> {
+  const body = await sc<Record<string, unknown>>("GET /v1/tiktok/video/transcript", "/v1/tiktok/video/transcript", { url });
+  return str(body?.transcript) ?? null;
+}
+
+export type Cue = { start: number; end: number; text: string };
+
+const vttTime = (t: string) => {
+  const parts = t.trim().replace(",", ".").split(":").map(Number);
+  return parts.reduce((acc, p) => acc * 60 + (Number.isFinite(p) ? p : 0), 0);
+};
+
+/** WebVTT → timed cues, without tags and without the rolling duplicates of auto-subs. */
+export function vttToCues(vtt: string): Cue[] {
+  const cues: Cue[] = [];
+  const blocks = vtt.replace(/\r/g, "").split(/\n\n+/);
+  for (const b of blocks) {
+    const lines = b.split("\n").map((l) => l.trim()).filter(Boolean);
+    const ti = lines.findIndex((l) => l.includes("-->"));
+    if (ti < 0) continue;
+    const [a, z] = lines[ti]!.split("-->");
+    const text = lines
+      .slice(ti + 1)
+      .map((l) => l.replace(/<[^>]+>/g, "").trim())
+      .filter(Boolean)
+      .join(" ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!text) continue;
+    const start = vttTime(a!);
+    const end = vttTime(z!.trim().split(/\s+/)[0]!);
+    const prev = cues.at(-1);
+    if (prev && (prev.text === text || prev.text.endsWith(text))) {
+      prev.end = Math.max(prev.end, end);
+      continue;
+    }
+    if (prev && text.startsWith(prev.text + " ")) {
+      cues.push({ start: prev.end, end, text: text.slice(prev.text.length + 1) });
+      continue;
+    }
+    cues.push({ start, end, text });
+  }
+  return cues;
+}
+
+export const cuesToText = (cues: Cue[]) => {
+  const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  return cues.map((c) => `[${fmt(c.start)}] ${c.text}`).join("\n");
+};
+
 export function vttToText(vtt: string): string {
   const lines = vtt
     .split(/\r?\n/)

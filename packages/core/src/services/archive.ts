@@ -21,9 +21,19 @@ export const toArchiveItem = (r: typeof archiveItems.$inferSelect): ArchiveItem 
   failureReason: r.status === "failed" ? (r.failureReason ?? "N-am putut salva o copie a video-ului.") : null,
 });
 
+const normTitle = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+
 export async function listArchive(artistId: string) {
   const rows = await db.select().from(archiveItems).where(eq(archiveItems.artistId, artistId)).orderBy(desc(archiveItems.publishedAt), desc(archiveItems.capturedAt));
-  return { items: rows.map(toArchiveItem) };
+  // A failed download is not worth showing once the same video is in the gallery (uploaded by hand).
+  const covered = new Set(rows.filter((r) => r.status === "ready" && r.mediaId).map((r) => normTitle(r.title)));
+  return { items: rows.filter((r) => !(r.status === "failed" && covered.has(normTitle(r.title)))).map(toArchiveItem) };
 }
 
 export async function startArchiveImport(artistId: string) {

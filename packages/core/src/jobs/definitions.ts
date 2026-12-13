@@ -54,6 +54,12 @@ const STEPS: Record<JobType, StepDef[]> = {
     { key: "render", label: "Tai clipuri verticale noi" },
     { key: "save", label: "Le salvez în biblioteca ta" },
   ],
+  "media.understand": [{ key: "read", label: "Mă uit la clip" }],
+  "clip.make": [
+    { key: "choose", label: "Aleg clipurile potrivite" },
+    { key: "moments", label: "Găsesc momentele" },
+    { key: "render", label: "Tai variantele" },
+  ],
 };
 
 export function stepsFor(type: JobType, opts: { platforms?: PublishPlatform[]; postCount?: number } = {}): JobStep[] {

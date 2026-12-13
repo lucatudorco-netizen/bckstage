@@ -312,6 +312,17 @@ export const media = pgTable(
     description: text("description"),
     sourceItems: jsonb("source_items").$type<string[]>(),
     aiGenerated: boolean("ai_generated").default(false).notNull(),
+    /** Gallery understanding (understandMedia): what the clip is, in the artist's words and the AI's reading. */
+    title: text("title"),
+    label: text("label"),
+    song: text("song"),
+    sourcePlatform: text("source_platform"),
+    /** The artist's own post this file is a copy of (views come from there, with source and date). */
+    postId: uuid("post_id"),
+    videoCard: jsonb("video_card").$type<VideoCard>(),
+    /** Timed transcript cues (from the platform's subtitles), seconds from the start of the file. */
+    transcript: jsonb("transcript").$type<{ start: number; end: number; text: string }[]>(),
+    thumbPath: text("thumb_path"),
     createdAt: createdAt(),
   },
   (t) => [index("media_artist_idx").on(t.artistId), index("media_planned_post_idx").on(t.plannedPostId)],

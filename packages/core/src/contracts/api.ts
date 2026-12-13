@@ -9,7 +9,7 @@ import {
   Source,
   TimeOfDay,
 } from "./common";
-import { DataGap, MascotMessage, PersonaSheet, Recommendation } from "./agents";
+import { DataGap, MascotMessage, PersonaSheet, Recommendation, VideoCard } from "./agents";
 
 export const ArtistSummary = z.object({
   id: z.string(),
@@ -73,6 +73,17 @@ export const Media = z.object({
   description: z.string().nullable().optional(),
   sourceItems: z.array(z.string()).optional(),
   aiGenerated: z.boolean().optional(),
+  /** What the clip is, e.g. "5 minute · videoclip oficial". From understandMedia. */
+  title: z.string().nullable().optional(),
+  /** Short tag, e.g. "Live · Expirat", "Acustic · acasă". */
+  label: z.string().nullable().optional(),
+  sourcePlatform: z.enum(["youtube", "tiktok", "instagram", "upload"]).nullable().optional(),
+  /** Views of the artist's post this clip comes from (source + date). */
+  views: Metric.nullable().optional(),
+  thumbUrl: z.string().nullable().optional(),
+  videoCard: VideoCard.nullable().optional(),
+  /** Song title when the clip is one of the artist's songs (music video or live). */
+  song: z.string().nullable().optional(),
 });
 export type Media = z.infer<typeof Media>;
 
