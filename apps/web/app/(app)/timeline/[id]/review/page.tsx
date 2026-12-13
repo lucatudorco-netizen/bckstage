@@ -1,5 +1,6 @@
 "use client";
 import { Suspense, useEffect, useRef, useState } from "react";
+import { MakeClipButton } from "@/components/post/MakeClip";
 import { useParams } from "next/navigation";
 import type { PlannedPost, Timeline } from "@bckstage/core/contracts";
 import { Button, ButtonLink } from "@/components/app/Button";
@@ -140,8 +141,20 @@ function Review({ timeline }: { timeline: Timeline }) {
   }
 
   if (!current) {
+    const firstApproved = rows.find((r) => r.decision === "approve")?.post ?? null;
     return (
-      <Screen bottom={<ButtonLink href="/calendar">Vezi în calendar</ButtonLink>}>
+      <Screen
+        bottom={
+          firstApproved ? (
+            <>
+              <MakeClipButton postId={firstApproved.id} label="Fă clipul pentru prima idee" />
+              <ButtonLink href="/calendar" variant="secondary">Vezi în calendar</ButtonLink>
+            </>
+          ) : (
+            <ButtonLink href="/calendar">Vezi în calendar</ButtonLink>
+          )
+        }
+      >
         <FlowHeader icon="close" fallback="/calendar" />
         <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center animate-in fade-in zoom-in-95 duration-300 motion-reduce:animate-none">
           <Speaker3D pose="playing" size={104} />

@@ -23,6 +23,8 @@ export const keys = {
   job: (id: string) => ["job", id] as const,
   archive: ["archive"] as const,
   releases: ["releases"] as const,
+  songs: ["songs"] as const,
+  editSuggest: (mediaId: string, postId?: string | null) => ["edit-suggest", mediaId, postId ?? ""] as const,
 };
 
 export const useMe = () => useQuery({ queryKey: keys.me, queryFn: api.me });
@@ -32,6 +34,10 @@ export const useProfile = (pollMs: number | false = false) => useQuery({ queryKe
 export const useTimeline = (id: string) => useQuery({ queryKey: keys.timeline(id), queryFn: () => api.timeline(id) });
 export const usePlannedPost = (id: string) => useQuery({ queryKey: keys.plannedPost(id), queryFn: () => api.plannedPost(id), enabled: Boolean(id) });
 export const useMedia = (kind?: MediaKind) => useQuery({ queryKey: keys.media(kind), queryFn: () => api.media(kind) });
+export const useSongs = () => useQuery({ queryKey: keys.songs, queryFn: api.songs, staleTime: 5 * 60_000 });
+/** Editor presets (trim, 9:16 center, text) from the AI; 15–30 s the first time, then cached on the server. */
+export const useEditSuggestion = (mediaId: string, postId?: string | null) =>
+  useQuery({ queryKey: keys.editSuggest(mediaId, postId), queryFn: () => api.suggestEdit({ mediaId, ...(postId ? { plannedPostId: postId } : {}) }), staleTime: Infinity, retry: false, enabled: Boolean(mediaId) });
 export const useReleases = () => useQuery({ queryKey: keys.releases, queryFn: api.releases });
 export const useArchive = (pollMs: number | false = false) => useQuery({ queryKey: keys.archive, queryFn: api.archive, refetchInterval: pollMs });
 export const useAnalytics = () => useQuery({ queryKey: keys.analytics, queryFn: api.analytics });
@@ -156,6 +162,7 @@ export function useAttachMedia() {
 
 export const useImportArchive = () => useMutation({ mutationFn: () => api.importArchive() });
 export const useRefresh = () => useMutation({ mutationFn: (body: RefreshRequest) => api.refresh(body) });
+export const useMakeClip = () => useMutation({ mutationFn: (plannedPostId: string) => api.makeClip(plannedPostId) });
 
 export function useUploadArchive() {
   const invalidate = useInvalidate();

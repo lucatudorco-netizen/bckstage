@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { Pause, Play } from "lucide-react";
+import { Pause, Play, Sparkles } from "lucide-react";
 import type { Media } from "@bckstage/core/contracts";
 import { Button, ButtonLink, Chip, EmptyState, ErrorState, NavBar, Screen, Skeleton, buttonClass } from "@/components/app";
 import { JobPanel } from "@/components/tools/JobPanel";
@@ -14,7 +14,7 @@ import { TrimTrack } from "@/components/tools/editor/TrimTrack";
 import { useVideoPlayback, type Range, type VideoMeta } from "@/components/tools/editor/useVideoPlayback";
 import { clock, isVideo, resultMediaIds, safeReturn, withParams } from "@/components/tools/lib";
 import { api } from "@/lib/api-client";
-import { keys, useEdit, useJob, useMedia } from "@/lib/queries";
+import { keys, useEdit, useEditSuggestion, useJob, useMedia } from "@/lib/queries";
 
 type Mode = "trim" | "crop" | "text";
 const MODES: { value: Mode; label: string }[] = [
@@ -77,6 +77,21 @@ function Editor({ item, back }: { item: Media; back: string }) {
   const [trim, setTrim] = useState<Range | null>(null);
   const [cropX, setCropX] = useState(0.5);
   const [text, setText] = useState<TextOverlay>({ value: "", position: "bottom", preset: "clean" });
+
+  // The AI prepares the edit (trim, 9:16 center on her, text from the idea); the artist only adjusts.
+  const suggestion = useEditSuggestion(item.id, plannedPostId);
+  const touched = useRef(false);
+  const tweak = <T,>(set: (v: T) => void) => (v: T) => {
+    touched.current = true;
+    set(v);
+  };
+  const s = suggestion.data;
+  useEffect(() => {
+    if (!s || touched.current) return;
+    setTrim({ start: s.trim.start, end: s.trim.end });
+    setCropX(s.crop.x);
+    if (s.text.value) setText({ value: s.text.value, position: s.text.position, preset: s.text.preset });
+  }, [s]);
 
   const duration = meta?.duration || item.durationSec || 0;
   const range = trim ?? (duration ? { start: 0, end: duration } : null);
@@ -149,6 +164,7 @@ function Editor({ item, back }: { item: Media; back: string }) {
     >
       <NavBar back={back} title="Editează video" />
       <Segmented label="Unealtă" value={mode} options={MODES} onChange={setMode} />
+      <SuggestionLine loading={suggestion.isPending} reason={s ? (mode === "trim" ? s.reasons.trim : mode === "crop" ? s.reasons.crop : s.reasons.text) : null} />
 
       <EditorStage
         src={api.mediaUrl(item.id)}
@@ -156,7 +172,7 @@ function Editor({ item, back }: { item: Media; back: string }) {
         aspect={aspect}
         cropView={mode === "crop" && needsCrop}
         cropX={cropX}
-        onCropX={setCropX}
+        onCropX={tweak(setCropX)}
         text={text}
       />
 
@@ -176,7 +192,7 @@ function Editor({ item, back }: { item: Media; back: string }) {
             range={range}
             time={player.time}
             minLength={Math.min(1, duration)}
-            onChange={setTrim}
+            onChange={tweak(setTrim)}
             onSeek={player.seek}
             onScrubStart={player.pause}
           />
@@ -184,11 +200,21 @@ function Editor({ item, back }: { item: Media; back: string }) {
           <Skeleton className="h-20 rounded-inner" />
         )
       ) : mode === "crop" ? (
-        <CropPanel needsCrop={needsCrop} known={aspect !== null} cropX={cropX} onCropX={setCropX} />
+        <CropPanel needsCrop={needsCrop} known={aspect !== null} cropX={cropX} onCropX={tweak(setCropX)} />
       ) : (
-        <TextPanel text={text} onChange={setText} />
+        <TextPanel text={text} onChange={tweak(setText)} />
       )}
     </Screen>
+  );
+}
+
+function SuggestionLine({ loading, reason }: { loading: boolean; reason: string | null }) {
+  if (!loading && !reason) return null;
+  return (
+    <p className="-mt-1 flex items-start gap-2 px-1 text-footnote text-muted" aria-live="polite">
+      <Sparkles className="mt-0.5 size-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+      <span className="text-pretty">{loading ? "AI-ul pregătește tăietura, încadrarea și textul…" : reason}</span>
+    </p>
   );
 }
 

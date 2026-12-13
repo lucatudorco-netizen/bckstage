@@ -7,6 +7,12 @@ import { cn } from "@/lib/utils";
 
 type Slide = { key: string; title: string; body: string; content?: React.ReactNode; note?: string; tryHref: string };
 
+/** First sentence only: the full profile is one tap away. */
+const firstSentence = (t: string) => {
+  const m = /^(.{20,170}?[.!?])(\s|$)/.exec(t.trim());
+  return m ? m[1]! : t.length > 170 ? `${t.slice(0, 167).trimEnd()}…` : t;
+};
+
 const PLATFORM_NAMES: Record<string, string> = { tiktok: "TikTok", instagram: "Instagram", youtube: "YouTube", spotify: "Spotify" };
 
 /** Four cards the jury sees on entry, one per thing the app does, each with a way straight into it. */
@@ -23,7 +29,7 @@ export function JuryWelcome({ profile, reviewTimelineId, onClose }: { profile: P
     {
       key: "knows",
       title: `Te știu, ${name}`,
-      body: persona?.who ?? "Am citit ce ai postat public și ți-am făcut profilul de artist.",
+      body: persona?.who ? firstSentence(persona.who) : "Am citit ce ai postat public și ți-am făcut profilul.",
       content: (
         <div className="flex flex-col gap-3">
           {accounts.length ? (
@@ -36,12 +42,12 @@ export function JuryWelcome({ profile, reviewTimelineId, onClose }: { profile: P
               ))}
             </div>
           ) : null}
-          {persona?.contentPillars.slice(0, 3).map((p) => {
+          {persona?.contentPillars.slice(0, 2).map((p) => {
             const ev = p.evidence[0];
             return (
               <Card key={p.name} className="flex flex-col gap-1 py-3">
                 <p className="text-callout font-semibold">{p.name}</p>
-                {ev ? <p className="text-footnote text-muted">{ev.label}</p> : null}
+                {ev ? <p className="line-clamp-2 text-footnote text-muted">{ev.label}</p> : null}
                 {ev?.source && ev.capturedAt ? <SourceBadge source={ev.source} capturedAt={ev.capturedAt} /> : null}
               </Card>
             );
@@ -54,13 +60,13 @@ export function JuryWelcome({ profile, reviewTimelineId, onClose }: { profile: P
     {
       key: "ideas",
       title: "Îți spun ce să postezi",
-      body: "Fiecare idee pornește de la postările tale care au mers.",
+      body: "Din postările tale care au mers.",
       content: persona ? (
         <div className="flex flex-col gap-2">
-          {persona.topPosts.slice(0, 3).map((t, i) => (
+          {persona.topPosts.slice(0, 2).map((t, i) => (
             <Card key={t.postId} className="flex gap-3 py-3">
               <span className="w-4 shrink-0 text-footnote text-dim tabular-nums">{i + 1}</span>
-              <p className="text-subhead">{t.why}</p>
+              <p className="line-clamp-3 text-subhead">{t.why}</p>
             </Card>
           ))}
         </div>
@@ -69,15 +75,15 @@ export function JuryWelcome({ profile, reviewTimelineId, onClose }: { profile: P
     },
     {
       key: "clip",
-      title: "Îți fac clipul din arhiva ta",
-      body: "Aleg momentele bune din video-urile pe care le ai deja și le tai vertical, cu piesa ta.",
+      title: "Îți fac clipul",
+      body: "Din video-urile pe care le ai deja. Aleg momentele, tai vertical, pun piesa ta.",
       tryHref: "/tools/refresh",
     },
     {
       key: "publish",
       title: "Publici dintr-un click",
-      body: "Aprobi, publici, apoi vezi ce a mers, cu sursa și data.",
-      note: "În contul pentru juriu publicarea e simulată: nimic nu ajunge pe conturile ei reale.",
+      body: "Aprobi, publici, vezi ce a mers.",
+      note: "Aici publicarea e simulată.",
       tryHref: "/analytics",
     },
   ];

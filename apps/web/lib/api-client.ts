@@ -1,4 +1,7 @@
 import {
+  EditSuggestion,
+  type EditSuggestRequest,
+  SongsResponse,
   AccountsResponse,
   Analytics,
   AnswersResponse,
@@ -148,6 +151,9 @@ export const api = {
     return request(Media, "POST", "/media", { form });
   },
   refresh: (body: RefreshRequest) => post(JobAccepted, "/refresh", body),
+  songs: () => get(SongsResponse, "/songs"),
+  makeClip: (plannedPostId: string) => post(JobAccepted, `/planned-posts/${plannedPostId}/make-clip`),
+  suggestEdit: (body: EditSuggestRequest) => post(EditSuggestion, "/tools/edit/suggest", body),
 
   analytics: () => get(Analytics, "/analytics"),
 

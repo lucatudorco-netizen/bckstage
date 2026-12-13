@@ -1,4 +1,6 @@
 "use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import type { DataGap, PersonaSheet, Profile } from "@bckstage/core/contracts";
@@ -167,7 +169,7 @@ function WhoCard({ profile, persona, reveal, order }: { profile: Profile; person
         <h2 className="text-title2 font-bold tracking-title">{artist.name}</h2>
         <p className="text-subhead text-muted">{[persona.genre, persona.scene !== persona.genre ? persona.scene : null].filter(Boolean).join(" · ")}</p>
       </div>
-      <p className="text-body text-pretty">{persona.who}</p>
+      <ShortText text={persona.who} />
       <div className="flex flex-wrap gap-1.5">
         <Pill>{STAGE[persona.careerStage]}</Pill>
         {artist.city ? <Pill>{artist.city}</Pill> : null}
@@ -225,4 +227,19 @@ function GapsSection({ gaps, reveal, order }: { gaps: DataGap[]; reveal: boolean
 function gapTitle(what: string) {
   const named = namePlatforms(what);
   return named.charAt(0).toUpperCase() + named.slice(1);
+}
+
+/** A long paragraph shows its first sentence; the rest is one tap away. */
+function ShortText({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  const m = /^(.{20,180}?[.!?])\s+\S/.exec(text.trim());
+  if (!m || open) return <p className="text-body text-pretty">{text}</p>;
+  return (
+    <p className="text-body text-pretty">
+      {m[1]}{" "}
+      <button type="button" onClick={() => setOpen(true)} className="text-subhead text-dim underline-offset-2 active:opacity-60">
+        Mai mult
+      </button>
+    </p>
+  );
 }

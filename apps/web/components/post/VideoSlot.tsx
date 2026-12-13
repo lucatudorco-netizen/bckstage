@@ -101,7 +101,7 @@ export function VideoSlot({ post, locked }: { post: PlannedPost; locked: boolean
         </button>
         {image || post.suggestedRefreshMediaId ? null : (
           <Link href={`/tools/refresh?post=${post.id}`} className="flex min-h-11 items-center justify-center text-footnote text-muted active:opacity-60">
-            N-ai timp să filmezi? Taie un clip din arhivă
+            Alege tu clipurile din galerie
           </Link>
         )}
         {picker}

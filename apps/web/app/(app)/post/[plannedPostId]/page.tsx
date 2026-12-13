@@ -22,6 +22,7 @@ import { Section } from "@/components/post/Section";
 import { TikTokConsent } from "@/components/post/TikTokConsent";
 import { usePublishPost } from "@/components/post/usePublishPost";
 import { VIDEO_INPUT_ID, VideoSlot, currentMedia } from "@/components/post/VideoSlot";
+import { MakeClipButton } from "@/components/post/MakeClip";
 import { isImagePost } from "@/components/post/mediaType";
 import { ApiError } from "@/lib/api-client";
 import { PLATFORM_LABEL, platforms, relativeDay } from "@/lib/format";
@@ -122,12 +123,16 @@ function DaySheet({ post, refetch }: { post: PlannedPost; refetch: () => void })
           </>
         );
       case "approved":
-        return (
+        return isImagePost(post) ? (
+          <label htmlFor={VIDEO_INPUT_ID} className={buttonClass("primary", "lg", "cursor-pointer")}>
+            Încarcă imaginea
+          </label>
+        ) : (
           <>
-            <label htmlFor={VIDEO_INPUT_ID} className={buttonClass("primary", "lg", "cursor-pointer")}>
-              {isImagePost(post) ? "Încarcă imaginea" : "Încarcă video"}
+            <MakeClipButton postId={post.id} />
+            <label htmlFor={VIDEO_INPUT_ID} className="flex min-h-11 cursor-pointer items-center justify-center text-footnote text-muted active:opacity-60">
+              sau încarcă un video
             </label>
-            <p className="pt-1 text-center text-footnote text-dim">Apoi publici pe {joinAnd(post.platforms.map((x) => PLATFORM_LABEL[x] ?? x)) || "platformele tale"}.</p>
           </>
         );
       case "missed":
