@@ -1,19 +1,28 @@
-# 19 · Decizie: cine lucrează pe ce (13 dec, ~02:00, până la predare)
+# 19 · Decizie: cine lucrează pe ce (13 dec, ~06:30, până la predare)
 
-Înlocuiește decizia din 12 dec. seara (Dennis pe live, Luca doar pe demo).
+Înlocuiește deciziile din 12 dec. seara și din 13 dec. ~02:00.
 
 | Cine | Lucrează pe | Fișiere |
 |---|---|---|
-| **Luca** | **Toate modificările în aplicație.** Agenții AI (planner, critic, analist, prompturi), ecranele aplicației, panoul de casă de discuri (Global Records), intrarea juriului, artiștii de test, backend, deploy. | tot repo-ul |
-| **Dennis** | **Predarea.** Cum citesc proiectul trierea AI și juriul: README, PDF, descriere, prezentarea pentru juriu. | `README.md`, materialele de prezentare |
+| **Luca** | **Funcționalități.** Agenții AI și prompturile, pipeline-uri și job-uri, integrări, servicii și API, logica uneltelor (galerie, editor, clipuri scurte, copertă), datele lui Holy Molly pe live (contul juriului), migrații, deploy. | `packages/core/**`, `apps/api/**`, `apps/worker/**`, `infra/**` |
+| **Dennis** | **Frontend și versiunea de Mac.** Cum arată și cum se folosesc ecranele: componente, stil, texte, stări. Plus o versiune de Mac a aplicației. | `apps/web/**`, proiectul pentru Mac |
 
 ## Ce înseamnă concret
 
-- Dennis nu modifică codul aplicației fără să-l anunțe pe Luca.
-- Demo-ul ghidat de acum (`/demo`, replica cu datele lui 6teenmolly) iese. Aplicația live, cu 3–4 artiști Global Records pe date publice reale, devine demo-ul.
-- Ordinea de lucru: un artist de test, îmbunătățim ideile și strategia de postări pe el (cu filtru uman), apoi ceilalți 2–3 artiști, apoi interfața, panoul label și intrarea juriului.
+- Când o funcționalitate are nevoie de UI, Luca face endpoint-ul sau un câmp opțional în contract și cel mai mic UI care merge, apoi îi spune lui Dennis. Dennis decide cum arată.
+- Contractele (`packages/core/src/contracts/**`) se schimbă doar aditiv.
+- Dennis nu schimbă agenții, serviciile sau baza de date fără să-i spună lui Luca.
+- **Nu suprascriem munca celuilalt:** `git pull --rebase` înainte de fiecare push, fără force-push, fără revert sau reformatare pe fișierele celuilalt.
+- Deploy-ul îl face Luca.
+
+## Produsul pentru juriu
+
+- Un singur artist, lucrat bine: **Holy Molly** (Global Records), din postările ei publice (TikTok `holymollyguacamolly`, Instagram `holymolly.guacamolly`, YouTube `@holymollymusic`).
+- Juriul intră dintr-un tap: butonul „Intră ca juriu” (`POST /api/jury`, contul din `JURY_EMAIL`), apoi 4 carduri de bun venit și ideile de aprobat.
+- Publicarea din contul juriului e simulată (conturile ei au id-uri `demo:jury:*`).
+- Demo-ul ghidat vechi (`/demo`, 6teenmolly) și artiștii trap/pop/folk din ecranul de demo au fost scoși. Panoul Global Records nu e în lucru acum.
 - Freeze pe live cu ~2 ore înainte de predare (10:05).
 
 ## Deploy
 
-`ssh … 'cd /srv/backstage && ./infra/deploy.sh'` (vezi `infra/`).
+`ssh rambursuri-server 'cd /srv/backstage && ./infra/deploy.sh'` (vezi `infra/`).

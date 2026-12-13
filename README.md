@@ -4,7 +4,7 @@
 
 *Pe românește: managerul de marketing AI al artistului fără echipă. Construit în 24h la HACKSTAGE (12–13 dec. 2026), provocarea 02 · Tools for Artists & Talents.*
 
-**Live:** [bck.atlas-scales.ro](https://bck.atlas-scales.ro) → **Încearcă demo-ul** (no account needed) · guided demo at [`/demo`](https://bck.atlas-scales.ro/demo)
+**Live:** [bck.atlas-scales.ro](https://bck.atlas-scales.ro) → **Intră ca juriu** (no account needed): Holy Molly's account (Global Records), analysed from her public TikTok, Instagram and YouTube posts. Publishing is simulated in this account.
 **Proof it runs:** `pnpm install && pnpm verify` (typecheck, tests, agent eval; no API keys, no database)
 
 | Azi (today) | Approving a plan | Statistici | Calendar |
@@ -74,7 +74,7 @@ pnpm db:migrate && pnpm db:seed
 pnpm dev                  # web :3000, api :4000, worker
 ```
 
-Open http://localhost:3000 → **Încearcă demo-ul**. `/dev` resets a demo artist into a known state: `fresh`, `onboarded`, `needs-input`, `review`, `today`, `media-ready`, `posted`, `missed`, `label`.
+Open http://localhost:3000 → **Intră ca juriu** (opens the account set by `JURY_EMAIL`; create it first by signing up and running the analysis). `/dev` resets a demo artist into a known state: `fresh`, `onboarded`, `needs-input`, `review`, `today`, `media-ready`, `posted`, `missed`, `label`.
 
 ## How the code fits together
 

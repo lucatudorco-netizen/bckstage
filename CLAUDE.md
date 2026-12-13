@@ -26,9 +26,15 @@ The plan docs are in Romanian; code, comments and commit messages are in **Engli
 5. **The app must run end-to-end with zero API keys** through the `demo` implementation of every integration. Real keys only swap implementations.
 6. **Secrets live only in `.env`** (gitignored). Never commit, log or print them. Never ask for keys in chat.
 
-## Current split (from 12 Dec evening until the submission)
+## Current split (from 13 Dec, ~06:30, until the submission)
 
-**From 13 Dec, ~02:00, Luca makes all changes to the app**: the AI agents (planner, critic, analyst, prompts in `packages/core/src/agents/**`), app screens, the label panel, jury access, seeded artists, backend and deploys. **Dennis works on the hand-in**: optimizing how the project reads to AI and human screeners (README, PDF, description) and the jury presentation. Dennis doesn't change app code without telling Luca first. See `plan/19-decizie-demo-vs-live.md`. This overrides the ownership table below until the submission.
+- **Luca: functionality.** AI agents and prompts (`packages/core/src/agents/**`), pipelines and jobs, integrations, services and API (`apps/api/**`, `apps/worker/**`, `packages/core/**`), the logic of the tools (gallery, editor, shorts, cover), Holy Molly's data on prod (the jury account), migrations and deploys.
+- **Dennis: frontend and the Mac app.** Look and UX of the screens in `apps/web/**` (components, styling, copy, states) and a Mac version of the app.
+- **Where they meet:** when a feature needs UI, Luca adds the endpoint or an optional contract field and the smallest working UI, then tells Dennis, who owns how it looks. Contract changes stay additive. Dennis doesn't change agents, services or the DB without telling Luca.
+- **Never override the other's work:** `git pull --rebase` before every push, never force-push, never revert or reformat the other's files. Deploys go through Luca.
+- The guided demo (`/demo`) and the trap/pop/folk demo sheet are gone: the jury enters Holy Molly's account (`POST /api/jury`, `JURY_EMAIL`). Only Holy Molly is polished for the jury.
+
+See `plan/19-decizie-demo-vs-live.md`. This overrides the ownership table below until the submission.
 
 ## Ownership (avoid conflicts)
 
