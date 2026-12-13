@@ -36,11 +36,17 @@ export default function ProfilePage() {
     <Screen tabs className="gap-6">
       <ProfileHeader artist={artist} />
       <RiderCard persona={persona} />
-      <AccountsGroup accounts={accounts} />
-      <DataGapsGroup gaps={dataGaps} accounts={accounts} />
-      <LearnedGroup preferences={preferences} />
-      <NotificationsSection />
-      <AppGroup email={me.data?.user?.email ?? null} />
+      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
+        <div className="flex flex-col gap-6">
+          <AccountsGroup accounts={accounts} />
+          <DataGapsGroup gaps={dataGaps} accounts={accounts} />
+        </div>
+        <div className="flex flex-col gap-6">
+          <LearnedGroup preferences={preferences} />
+          <NotificationsSection />
+          <AppGroup email={me.data?.user?.email ?? null} />
+        </div>
+      </div>
     </Screen>
   );
 }

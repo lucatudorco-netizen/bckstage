@@ -9,10 +9,10 @@ import { isImagePost } from "@/components/post/mediaType";
 export function TodayCard({ post, isToday }: { post: PlannedPost; isToday: boolean }) {
   const platformList = platforms(post.platforms);
   return (
-    <section aria-label={isToday ? "Postarea de azi" : "Următoarea postare"} className="flex flex-col gap-4 rounded-card bg-card p-5">
+    <section aria-label={isToday ? "Postarea de azi" : "Următoarea postare"} className="flex flex-col gap-5 rounded-card bg-card p-5 lg:p-6">
       <div className="flex flex-col gap-1.5">
         <div className="flex items-baseline justify-between gap-3">
-          <span className="shrink-0 text-subhead font-semibold tabular-nums">{whenLabel(post, isToday)}</span>
+          <span className="shrink-0 text-footnote text-muted tabular-nums">{whenLabel(post, isToday)}</span>
           {platformList ? <span className="truncate text-footnote text-dim">{platformList}</span> : null}
         </div>
         <h2 className="text-title2 font-semibold tracking-sub text-pretty">{namePlatforms(post.title)}</h2>

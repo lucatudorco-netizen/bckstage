@@ -4,7 +4,6 @@ import { CalendarPlus } from "lucide-react";
 import { ButtonLink, EmptyState, ErrorState, LargeTitle, ListGroup, ListRow, Screen } from "@/components/app";
 import { GoalCard, StatsGrid, StatsSource } from "@/components/home/HomeStats";
 import { HomeSkeleton } from "@/components/home/HomeSkeleton";
-import { MascotLine } from "@/components/home/MascotLine";
 import { NotificationsButton } from "@/components/home/NotificationsButton";
 import { RecommendationCard } from "@/components/home/RecommendationCard";
 import { TodayCard } from "@/components/home/TodayCard";
@@ -31,53 +30,56 @@ export default function HomePage() {
       ) : isError ? (
         <ErrorState message={`${withoutRetryHint(error.message)} Planul și cifrele tale sunt în siguranță.`} onRetry={() => refetch()} />
       ) : (
-        <>
-          <MascotLine message={data.mascotMessage} />
-          {upNext ? (
-            <>
-              <TodayCard post={upNext} isToday={Boolean(data.today)} />
-              <ListGroup>
-                <ListRow
-                  href="/timeline/new"
-                  leading={
-                    <span className="flex size-9 items-center justify-center rounded-inner bg-raised">
-                      <CalendarPlus className="size-[18px]" strokeWidth={1.8} aria-hidden="true" />
-                    </span>
-                  }
-                  title="Plan nou"
-                  subtitle="Pentru o lansare, un concert sau un obiectiv"
-                />
-              </ListGroup>
-            </>
-          ) : data.reviewTimelineId ? (
-            <EmptyState
-              className="rounded-card bg-card py-8"
-              title="Ideile tale te așteaptă"
-              body="Glisează dreapta ca să aprobi, stânga ca să respingi. Nimic nu se publică fără tine."
-              action={
-                <ButtonLink href={`/timeline/${data.reviewTimelineId}/review`} size="md" className="px-6">
-                  Vezi ideile
-                </ButtonLink>
-              }
-            />
-          ) : (
-            <EmptyState
-              className="rounded-card bg-card py-8"
-              title="Nimic planificat încă"
-              body="Spune-ne ce urmează și îți planificăm postările."
-              action={
-                <ButtonLink href="/timeline/new" size="md" className="px-6">
-                  Fă un plan
-                </ButtonLink>
-              }
-            />
-          )}
-          <StatsGrid stats={data.stats} />
-          {data.goal ? <GoalCard goal={data.goal} /> : null}
-          <StatsSource stats={data.stats} goal={data.goal} />
-          <WeekStrip week={data.week} />
-          {data.recommendation ? <RecommendationCard rec={data.recommendation} /> : null}
-        </>
+        <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-8">
+          <div className="flex flex-col gap-4">
+            {upNext ? (
+              <>
+                <TodayCard post={upNext} isToday={Boolean(data.today)} />
+                <ListGroup className="lg:hidden">
+                  <ListRow
+                    href="/timeline/new"
+                    leading={
+                      <span className="flex size-9 items-center justify-center rounded-inner shadow-[inset_0_0_0_1px_rgb(242_239_233/0.1)]">
+                        <CalendarPlus className="size-[18px]" strokeWidth={1.8} aria-hidden="true" />
+                      </span>
+                    }
+                    title="Plan nou"
+                  />
+                </ListGroup>
+              </>
+            ) : data.reviewTimelineId ? (
+              <EmptyState
+                className="rounded-card bg-card py-8"
+                title="Ideile tale te așteaptă"
+                body="Nimic nu se publică fără tine."
+                action={
+                  <ButtonLink href={`/timeline/${data.reviewTimelineId}/review`} size="md" className="px-6">
+                    Vezi ideile
+                  </ButtonLink>
+                }
+              />
+            ) : (
+              <EmptyState
+                className="rounded-card bg-card py-8"
+                title="Nimic planificat încă"
+                action={
+                  <ButtonLink href="/timeline/new" size="md" className="px-6">
+                    Fă un plan
+                  </ButtonLink>
+                }
+              />
+            )}
+          </div>
+          <div className="flex flex-col gap-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+            <StatsGrid stats={data.stats} />
+            {data.goal ? <GoalCard goal={data.goal} /> : null}
+            <StatsSource stats={data.stats} goal={data.goal} />
+          </div>
+          <div className="flex flex-col gap-4 lg:col-start-1 lg:row-start-2">
+            <WeekStrip week={data.week} />
+            {data.recommendation ? <RecommendationCard rec={data.recommendation} /> : null}
+          </div>
+        </div>
       )}
     </Screen>
   );

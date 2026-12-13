@@ -86,10 +86,9 @@ export function LearnedGroup({ preferences }: { preferences: Preference[] }) {
   return (
     <ListGroup
       header="Ce am învățat despre tine"
-      footer={preferences.length === 0 ? undefined : "Nu ți le mai propun."}
     >
       {preferences.length === 0 ? (
-        <ListRow title="Nimic încă" subtitle="Când refuzi o idee, rețin de ce și n-o mai propun." />
+        <ListRow title="Nimic încă" />
       ) : (
         preferences.map((p) => <ListRow key={p.id} title={preferenceTitle(p)} subtitle={learnedFrom(p)} />)
       )}

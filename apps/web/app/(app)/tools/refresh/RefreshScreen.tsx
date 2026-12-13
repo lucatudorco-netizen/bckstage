@@ -103,7 +103,7 @@ export function RefreshScreen() {
       }
     >
       <NavBar back={postId ? `/post/${postId}` : "/tools"} />
-      <LargeTitle title="Clipuri noi" subtitle="Din video-urile pe care le ai deja." className="pt-0" />
+      <LargeTitle title="Reîmprospătează" className="pt-0" />
 
       {jobId ? (
         <JobPanel jobId={jobId} what="clipurile noi" leaveNote="Poți ieși, clipurile ajung în bibliotecă.">
@@ -132,7 +132,7 @@ export function RefreshScreen() {
             importing ? null : (
               <EmptyState
                 title="Arhiva e goală"
-                body="Importă video-urile din conturile conectate sau adaugă un clip live de pe telefon."
+                body="Importă-le din conturi sau adaugă un clip live."
                 className="py-6"
               />
             )

@@ -2,21 +2,23 @@
 @import "tw-animate-css";
 
 @theme {
-  --color-bg: #000000;
-  --color-card: #111111;
-  --color-raised: #1c1c1e;
-  --color-line: #3a3a3a;
-  --color-fg: #ffffff;
-  --color-muted: #bcbbc0;
-  --color-dim: #8e8e93;
-  --color-ok: #30d158;
-  --color-bad: #ff453a;
+  --color-bg: #070707;
+  --color-card: #0f0f0e;
+  --color-raised: #181816;
+  --color-line: #2e2d2a;
+  --color-fg: #f2efe9;
+  --color-muted: #b3afa7;
+  --color-dim: #85817a;
+  --color-ok: #8cc79f;
+  --color-bad: #e8826f;
 
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Helvetica Neue", Arial, sans-serif;
 
-  --radius-card: 20px;
-  --radius-inner: 12px;
-  --radius-button: 14px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --radius-card: 18px;
+  --radius-inner: 10px;
+  --radius-button: 12px;
 
   --text-large-title: 34px;
   --text-large-title--line-height: 1.12;
@@ -46,18 +48,70 @@
   }
   body {
     margin: 0;
-    background: var(--color-bg);
+    background: transparent;
     color: var(--color-fg);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
   }
+  ::selection { background: rgb(242 239 233 / 0.85); color: #070707; }
   :focus-visible {
-    outline: 2px solid var(--color-fg);
+    outline: 1.5px solid var(--color-fg);
     outline-offset: 2px;
   }
   button { font: inherit; color: inherit; }
   input, textarea, select { font: inherit; font-size: 17px; }
+}
+
+/* Background: the room is dark; engraved grooves come in from the top corner, like a record under a lamp. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(90% 60% at 50% -20%, rgb(242 239 233 / 0.055), transparent 70%),
+    var(--color-bg);
+}
+.backdrop svg {
+  position: absolute;
+  top: -55vmax;
+  right: -55vmax;
+  width: 130vmax;
+  height: 130vmax;
+  color: var(--color-fg);
+  opacity: 0.09;
+  -webkit-mask-image: radial-gradient(closest-side, transparent 18%, #000 30%, #000 55%, transparent 100%);
+  mask-image: radial-gradient(closest-side, transparent 18%, #000 30%, #000 55%, transparent 100%);
+}
+
+/* Surfaces: matte, with an engraved hairline edge. No gradients. */
+.bg-card {
+  box-shadow: inset 0 0 0 1px rgb(242 239 233 / 0.06);
+}
+
+/* Entrance: a short fade when a screen opens, all at once. */
+@keyframes rise {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.rise > * { animation: rise 180ms ease-out both; }
+
+/* Charts: the line draws itself in, the fill follows. */
+@keyframes chart-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes chart-fade { from { opacity: 0; } to { opacity: 1; } }
+.chart-draw { stroke-dasharray: 1; animation: chart-draw 900ms var(--ease-out) both; }
+.chart-fade { animation: chart-fade 700ms ease-out 250ms both; }
+
+/* Skeletons: a slow sweep of light instead of a blink. */
+@keyframes sweep {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+.shimmer {
+  background-image: linear-gradient(100deg, transparent 30%, rgb(242 239 233 / 0.04) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: sweep 2.2s linear infinite;
 }
 
 @utility tracking-title { letter-spacing: -0.04em; }

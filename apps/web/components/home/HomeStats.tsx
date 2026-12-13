@@ -1,5 +1,5 @@
 import type { Goal, Metric, Stat } from "@bckstage/core/contracts";
-import { ProgressBar, SourceBadge, StatTile } from "@/components/app";
+import { CountUp, ProgressBar, SourceBadge, StatTile } from "@/components/app";
 import { full, shortDate } from "@/lib/format";
 
 export function StatsGrid({ stats }: { stats: Stat[] }) {
@@ -24,7 +24,7 @@ export function GoalCard({ goal }: { goal: Goal }) {
       {pct !== null && current ? (
         <>
           <div className="flex items-baseline gap-2">
-            <span className="text-large-title font-bold leading-[1.05] tracking-title tabular-nums">{Math.floor(pct)}%</span>
+            <CountUp value={pct} format={(n) => `${Math.floor(n)}%`} className="text-large-title font-bold leading-[1.05] tracking-title tabular-nums" />
             <span className="text-footnote text-dim tabular-nums">
               {full(current.value)} din {full(goal.target)}
             </span>
@@ -59,7 +59,7 @@ function missingGoalMessage(goal: Goal): string {
   const what = METRIC_WORD[metric] ?? metric.replaceAll("_", " ");
   const where = PLATFORM_WORD[platform];
   const subject = goal.subject ? `pentru ${goal.subject}` : where ? `de pe ${where}` : "";
-  return `Încă nu avem ${what} ${subject}, deci nu putem arăta progresul.`.replace(/\s+/g, " ");
+  return `Încă nu avem ${what} ${subject}.`.replace(/\s+/g, " ");
 }
 
 export function StatsSource({ stats, goal }: { stats: Stat[]; goal: Goal | null }) {

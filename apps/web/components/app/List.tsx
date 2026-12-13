@@ -35,7 +35,7 @@ export function ListRow({ title, subtitle, leading, trailing, href, onClick, che
       {chevron || href ? <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-dim" strokeWidth={2.4} /> : null}
     </>
   );
-  const cls = cn("flex min-h-[52px] w-full items-center gap-3 px-4 py-2.5", (href || onClick) && "active:bg-raised", className);
+  const cls = cn("flex min-h-[52px] w-full items-center gap-3 px-4 py-2.5", (href || onClick) && "transition-colors duration-200 hover:bg-fg/[0.025] active:bg-raised", className);
   if (href) return <Link href={href} className={cls}>{inner}</Link>;
   if (onClick) return <button type="button" onClick={onClick} className={cls}>{inner}</button>;
   return <div className={cls}>{inner}</div>;

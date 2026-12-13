@@ -250,7 +250,6 @@ function Summary({ draft, edit }: { draft: Draft; edit: (step: number) => void }
     <>
       <div className="flex flex-col gap-2.5">
         <h1 className="text-title1 font-bold tracking-title">Gata de plan</h1>
-        <p className="text-body font-medium text-muted text-pretty">Scriem postările din profilul tău și tăiem ce nu sună a tine.</p>
       </div>
       <dl className="overflow-hidden rounded-card bg-card [&>*+*]:border-t [&>*+*]:border-raised">
         {rows.map((r) => (

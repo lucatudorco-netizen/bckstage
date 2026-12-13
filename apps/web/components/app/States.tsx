@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 import { Mascot } from "./Mascot";
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden="true" className={cn("animate-pulse rounded-card bg-card", className)} />;
+  return <div aria-hidden="true" className={cn("shimmer rounded-card bg-card", className)} />;
 }
 
 export function ScreenSkeleton({ blocks = 3 }: { blocks?: number }) {
@@ -36,7 +36,7 @@ export function ErrorState({ message, onRetry, className }: { message: string; o
       <p className="text-body font-semibold">Nu s-a încărcat</p>
       <p className="text-subhead text-muted">{message}</p>
       {onRetry ? (
-        <button type="button" onClick={onRetry} className="mt-1 h-10 rounded-full bg-raised px-5 text-subhead font-semibold active:scale-[0.97]">
+        <button type="button" onClick={onRetry} className="mt-1 h-10 rounded-full px-5 text-subhead font-medium active:scale-[0.97] shadow-[inset_0_0_0_1px_rgb(242_239_233/0.16)] transition-[background-color,box-shadow,transform] duration-300 hover:bg-fg/[0.04] hover:shadow-[inset_0_0_0_1px_rgb(242_239_233/0.28)]">
           Încearcă din nou
         </button>
       ) : null}

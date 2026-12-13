@@ -36,7 +36,6 @@ export default function RosterPage() {
       {artists.length === 0 ? (
         <EmptyState
           title="Invită primul artist"
-          body="Când acceptă, îi vezi aici cifrele, postările și obiectivele."
           action={
             <ButtonLink href="/label/seats" size="md" className="px-6">
               Invită artiști

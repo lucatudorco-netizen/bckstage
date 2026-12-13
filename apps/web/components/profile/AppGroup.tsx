@@ -14,7 +14,6 @@ export function AppGroup({ email }: { email: string | null }) {
     <>
       <ListGroup header="Aplicația">
         <ListRow title="Instalează pe telefon" trailing={env?.standalone ? <span>Instalată</span> : undefined} href="/install" />
-        <ListRow title="Conturi demo și scenarii" href="/dev" />
         <ListRow title="Ieși din cont" subtitle={email ? `Conectat ca ${email}` : undefined} onClick={() => setConfirming(true)} />
       </ListGroup>
       <Sheet open={confirming} onClose={() => setConfirming(false)} title="Ieși din Backstage?">

@@ -77,44 +77,45 @@ export function CalendarView({ initialDate }: { initialDate: string | null }) {
         }
       />
 
-      <section aria-label={monthTitle(month)} className="flex flex-col gap-2 rounded-card bg-card px-2 pt-2 pb-3">
-        <div className="flex items-center justify-between pl-3">
-          <h2 className="text-title3 font-semibold tracking-sub" aria-live="polite">
-            {monthTitle(month)}
-          </h2>
-          <div className="flex">
-            <button type="button" aria-label="Luna trecută" onClick={() => changeMonth(-1)} className="flex size-11 items-center justify-center rounded-full active:bg-raised">
-              <ChevronLeft className="size-6" strokeWidth={2.2} aria-hidden="true" />
-            </button>
-            <button type="button" aria-label="Luna viitoare" onClick={() => changeMonth(1)} className="flex size-11 items-center justify-center rounded-full active:bg-raised">
-              <ChevronRight className="size-6" strokeWidth={2.2} aria-hidden="true" />
-            </button>
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-8">
+        <section aria-label={monthTitle(month)} className="flex flex-col gap-2 rounded-card bg-card px-2 pt-2 pb-3">
+          <div className="flex items-center justify-between pl-3">
+            <h2 className="text-title3 font-semibold tracking-sub" aria-live="polite">
+              {monthTitle(month)}
+            </h2>
+            <div className="flex">
+              <button type="button" aria-label="Luna trecută" onClick={() => changeMonth(-1)} className="flex size-11 items-center justify-center rounded-full active:bg-raised">
+                <ChevronLeft className="size-6" strokeWidth={2.2} aria-hidden="true" />
+              </button>
+              <button type="button" aria-label="Luna viitoare" onClick={() => changeMonth(1)} className="flex size-11 items-center justify-center rounded-full active:bg-raised">
+                <ChevronRight className="size-6" strokeWidth={2.2} aria-hidden="true" />
+              </button>
+            </div>
           </div>
-        </div>
-        <MonthGrid month={month} selected={selected} itemsByDate={itemsByDate} onSelect={select} onSwipe={changeMonth} />
-        <MarkerLegend />
-      </section>
+          <MonthGrid month={month} selected={selected} itemsByDate={itemsByDate} onSelect={select} onSwipe={changeMonth} />
+          <MarkerLegend />
+        </section>
 
-      {isPending ? (
-        <div className="flex flex-col gap-3" aria-busy="true" aria-label="Se încarcă">
-          <Skeleton className="h-5 w-40 rounded-full" />
-          <Skeleton className="h-[148px]" />
-        </div>
-      ) : isError ? (
-        <ErrorState message={`${withoutRetryHint(error.message)} Postările tale rămân programate.`} onRetry={() => refetch()} />
-      ) : data.items.length === 0 ? (
-        <EmptyState
-          title={`Nimic planificat în ${monthTitle(month).split(" ")[0].toLowerCase()}`}
-          body="Fă un plan și îl vezi aici."
-          action={
-            <ButtonLink href="/timeline/new" size="md" className="px-6">
-              Fă un plan
-            </ButtonLink>
-          }
-        />
-      ) : (
-        <SelectedDay date={selected} items={itemsByDate.get(selected) ?? []} allItems={items} onSelect={select} onMove={move} />
-      )}
+        {isPending ? (
+          <div className="flex flex-col gap-3" aria-busy="true" aria-label="Se încarcă">
+            <Skeleton className="h-5 w-40 rounded-full" />
+            <Skeleton className="h-[148px]" />
+          </div>
+        ) : isError ? (
+          <ErrorState message={`${withoutRetryHint(error.message)} Postările tale rămân programate.`} onRetry={() => refetch()} />
+        ) : data.items.length === 0 ? (
+          <EmptyState
+            title={`Nimic planificat în ${monthTitle(month).split(" ")[0].toLowerCase()}`}
+            action={
+              <ButtonLink href="/timeline/new" size="md" className="px-6">
+                Fă un plan
+              </ButtonLink>
+            }
+          />
+        ) : (
+          <SelectedDay date={selected} items={itemsByDate.get(selected) ?? []} allItems={items} onSelect={select} onMove={move} />
+        )}
+      </div>
     </>
   );
 }

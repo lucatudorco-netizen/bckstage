@@ -33,7 +33,7 @@ export function NotificationsSection() {
         <ErrorState message={error.message} onRetry={() => void refetch()} />
       ) : (
         <>
-          <ListGroup header="Ce primești" footer="Cel mult 2 pe zi. Restul le găsești în Azi.">
+          <ListGroup header="Ce primești" footer="Cel mult 2 pe zi">
             {TYPE_ROWS.map((row) => {
               const on = row.types.every((t) => !data.disabledTypes.includes(t));
               return (
@@ -123,7 +123,7 @@ function PermissionState({ permission }: { permission: PushPermission }) {
 
 function permissionFooter(permission: PushPermission, needsInstall: boolean): string | undefined {
   if (needsInstall || permission === "granted") return undefined;
-  if (permission === "denied") return "Sunt blocate. Le poți permite din Setările telefonului.";
+  if (permission === "denied") return "Le poți permite din Setările telefonului.";
   if (permission === "unsupported") return "Browserul ăsta nu arată notificări. Le găsești oricum în Azi.";
   if (permission === "unavailable") return "Nu le-am putut porni pe acest telefon. Le găsești oricum în Azi.";
   return "Te anunț doar când e nevoie de tine.";

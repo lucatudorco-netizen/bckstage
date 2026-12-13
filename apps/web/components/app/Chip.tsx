@@ -8,8 +8,8 @@ export function Chip({ selected, onClick, children, className }: { selected?: bo
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-subhead transition-colors active:scale-[0.97]",
-        selected ? "bg-fg font-semibold text-bg" : "bg-raised font-medium text-fg in-[.bg-raised]:bg-line",
+        "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-subhead transition-[transform,background-color,color] duration-200 active:scale-[0.97]",
+        selected ? "bg-fg font-medium text-bg" : "bg-transparent font-normal text-muted shadow-[inset_0_0_0_1px_rgb(242_239_233/0.14)] hover:text-fg in-[.bg-raised]:bg-line",
         className,
       )}
     >

@@ -5,11 +5,11 @@ import type { Profile } from "@bckstage/core/contracts";
 import { Button, Card, PlatformIcon, SourceBadge, Speaker3D } from "@/components/app";
 import { cn } from "@/lib/utils";
 
-type Slide = { key: string; title: string; body: string; content?: React.ReactNode; note?: string };
+type Slide = { key: string; title: string; body: string; content?: React.ReactNode; note?: string; tryHref: string };
 
 const PLATFORM_NAMES: Record<string, string> = { tiktok: "TikTok", instagram: "Instagram", youtube: "YouTube", spotify: "Spotify" };
 
-/** Four quick cards the jury sees on entry: who we read, what we know, what worked, what is waiting. */
+/** Four cards the jury sees on entry, one per thing the app does, each with a way straight into it. */
 export function JuryWelcome({ profile, reviewTimelineId, onClose }: { profile: Profile | undefined; reviewTimelineId: string | null; onClose: () => void }) {
   const router = useRouter();
   const track = useRef<HTMLDivElement>(null);
@@ -17,31 +17,26 @@ export function JuryWelcome({ profile, reviewTimelineId, onClose }: { profile: P
   const persona = profile?.persona ?? null;
   const name = profile?.artist.name ?? "Holy Molly";
   const accounts = (profile?.accounts ?? []).filter((a) => a.handle);
+  const reviewHref = reviewTimelineId ? `/timeline/${reviewTimelineId}/review` : "/calendar";
 
   const slides: Slide[] = [
     {
-      key: "hello",
-      title: `Salut, ${name}`,
-      body: "Sunt managerul tău de marketing. Am citit ce ai postat public și ți-am făcut profilul de artist.",
-      content: accounts.length ? (
-        <div className="flex flex-wrap gap-2">
-          {accounts.map((a) => (
-            <span key={a.id} className="inline-flex h-9 items-center gap-2 rounded-full bg-card px-3 text-subhead font-medium">
-              <PlatformIcon platform={a.platform} className="size-4" />
-              {PLATFORM_NAMES[a.platform] ?? a.platform}
-            </span>
-          ))}
-        </div>
-      ) : null,
-      note: "Doar date publice. Nu postăm nimic fără tine.",
-    },
-    {
-      key: "know",
-      title: "Asta știm despre tine",
-      body: persona?.who ?? "Profilul tău se pregătește.",
-      content: persona ? (
-        <div className="flex flex-col gap-2">
-          {persona.contentPillars.slice(0, 3).map((p) => {
+      key: "knows",
+      title: `Te știu, ${name}`,
+      body: persona?.who ?? "Am citit ce ai postat public și ți-am făcut profilul de artist.",
+      content: (
+        <div className="flex flex-col gap-3">
+          {accounts.length ? (
+            <div className="flex flex-wrap gap-2">
+              {accounts.map((a) => (
+                <span key={a.id} className="inline-flex h-8 items-center gap-2 rounded-full px-3 text-footnote text-muted shadow-[inset_0_0_0_1px_rgb(242_239_233/0.12)]">
+                  <PlatformIcon platform={a.platform} className="size-3.5" />
+                  {PLATFORM_NAMES[a.platform] ?? a.platform}
+                </span>
+              ))}
+            </div>
+          ) : null}
+          {persona?.contentPillars.slice(0, 3).map((p) => {
             const ev = p.evidence[0];
             return (
               <Card key={p.name} className="flex flex-col gap-1 py-3">
@@ -52,37 +47,38 @@ export function JuryWelcome({ profile, reviewTimelineId, onClose }: { profile: P
             );
           })}
         </div>
-      ) : null,
+      ),
+      note: "Doar date publice.",
+      tryHref: "/profile",
     },
     {
-      key: "best",
-      title: "Ce a mers cel mai bine",
-      body: "Postările tale care au adus de zeci de ori mai multe vizualizări decât de obicei. De aici pornesc ideile.",
+      key: "ideas",
+      title: "Îți spun ce să postezi",
+      body: "Fiecare idee pornește de la postările tale care au mers.",
       content: persona ? (
         <div className="flex flex-col gap-2">
           {persona.topPosts.slice(0, 3).map((t, i) => (
             <Card key={t.postId} className="flex gap-3 py-3">
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-raised text-footnote font-semibold">{i + 1}</span>
+              <span className="w-4 shrink-0 text-footnote text-dim tabular-nums">{i + 1}</span>
               <p className="text-subhead">{t.why}</p>
             </Card>
           ))}
         </div>
       ) : null,
+      tryHref: reviewHref,
     },
     {
-      key: "plan",
-      title: "Ți-am pregătit un plan",
-      body: "Idei de postări pentru „aproape:”, construite pe ce merge la tine. Glisează dreapta ca să aprobi, stânga ca să respingi. Apoi publici dintr-un click.",
-      content: (
-        <div className="flex flex-col gap-2">
-          {["Azi: ce ai de postat și de ce", "Calendar: planul pe zile", "Unelte: editor, clipuri scurte din concerte, coperți", "Statistici: cifrele tale, cu sursa și data"].map((line) => (
-            <Card key={line} className="py-3 text-subhead">
-              {line}
-            </Card>
-          ))}
-        </div>
-      ),
-      note: "În contul pentru juriu, publicarea e simulată: nimic nu ajunge pe conturile ei reale.",
+      key: "clip",
+      title: "Îți fac clipul din arhiva ta",
+      body: "Aleg momentele bune din video-urile pe care le ai deja și le tai vertical, cu piesa ta.",
+      tryHref: "/tools/refresh",
+    },
+    {
+      key: "publish",
+      title: "Publici dintr-un click",
+      body: "Aprobi, publici, apoi vezi ce a mers, cu sursa și data.",
+      note: "În contul pentru juriu publicarea e simulată: nimic nu ajunge pe conturile ei reale.",
+      tryHref: "/analytics",
     },
   ];
 
@@ -98,16 +94,21 @@ export function JuryWelcome({ profile, reviewTimelineId, onClose }: { profile: P
   function next() {
     if (!last) return go(index + 1);
     onClose();
-    if (reviewTimelineId) router.push(`/timeline/${reviewTimelineId}/review`);
+    if (reviewTimelineId) router.push(reviewHref);
+  }
+
+  function tryIt(href: string) {
+    onClose();
+    router.push(href);
   }
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Bun venit în Backstage" className="fixed inset-0 z-50 bg-bg">
+    <div role="dialog" aria-modal="true" aria-label="Bun venit în Backstage" className="fixed inset-0 z-50 bg-bg/95 backdrop-blur-md animate-in fade-in duration-300">
       <div className="mx-auto flex h-dvh w-full max-w-[480px] flex-col pt-safe">
         <div className="flex items-center justify-between px-5 pt-3">
           <div className="flex gap-1.5" aria-hidden="true">
             {slides.map((s, i) => (
-              <span key={s.key} className={cn("h-1.5 rounded-full transition-all", i === index ? "w-6 bg-fg" : "w-1.5 bg-line")} />
+              <span key={s.key} className={cn("h-1 rounded-full transition-[width,background-color] duration-300", i === index ? "w-6 bg-fg" : "w-1.5 bg-line")} />
             ))}
           </div>
           <button type="button" onClick={onClose} className="flex min-h-11 items-center px-1 text-subhead text-muted active:text-fg">
@@ -134,7 +135,10 @@ export function JuryWelcome({ profile, reviewTimelineId, onClose }: { profile: P
           ))}
         </div>
 
-        <div className="flex flex-col gap-1 px-5 pb-safe pt-2">
+        <div className="grid grid-cols-2 gap-2 px-5 pb-safe pt-2">
+          <Button variant="secondary" onClick={() => tryIt(slides[index].tryHref)}>
+            Încearcă
+          </Button>
           <Button onClick={next}>{last ? (reviewTimelineId ? "Vezi ideile" : "Începe") : "Mai departe"}</Button>
         </div>
       </div>

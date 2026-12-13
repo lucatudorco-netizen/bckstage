@@ -31,7 +31,7 @@ export function PublishResults({ results, onRetry, retrying }: { results: Publis
             </a>
           ) : null}
           {r.status === "failed" && onRetry ? (
-            <button type="button" onClick={onRetry} disabled={retrying} className="h-9 shrink-0 rounded-full bg-raised px-4 text-subhead font-semibold disabled:opacity-40">
+            <button type="button" onClick={onRetry} disabled={retrying} className="h-9 shrink-0 rounded-full px-4 text-subhead font-medium disabled:opacity-40 shadow-[inset_0_0_0_1px_rgb(242_239_233/0.16)] transition-[background-color,box-shadow,transform] duration-300 hover:bg-fg/[0.04] hover:shadow-[inset_0_0_0_1px_rgb(242_239_233/0.28)]">
               Reîncearcă
             </button>
           ) : null}

@@ -60,11 +60,6 @@ export function useJuryLogin() {
   return useMutation({ mutationFn: api.jury, onSuccess: () => qc.clear() });
 }
 
-export function useDemoLogin() {
-  const qc = useQueryClient();
-  return useMutation({ mutationFn: api.demo, onSuccess: () => qc.clear() });
-}
-
 export function useLogout() {
   const qc = useQueryClient();
   return useMutation({ mutationFn: api.logout, onSettled: () => qc.clear() });
@@ -150,7 +145,6 @@ export const useCaption = (id: string) => useMutation({ mutationFn: () => api.ca
 export const usePublish = (id: string) => useMutation({ mutationFn: () => api.publish(id) });
 export const useShorts = () => useMutation({ mutationFn: (mediaId: string) => api.shorts(mediaId) });
 export const useEdit = () => useMutation({ mutationFn: api.edit });
-export const useCover = () => useMutation({ mutationFn: ({ releaseId, mood }: { releaseId: string; mood: string[] }) => api.cover(releaseId, mood) });
 
 export function useAttachMedia() {
   const invalidate = useInvalidate();

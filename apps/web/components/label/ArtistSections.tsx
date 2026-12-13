@@ -66,7 +66,7 @@ function GoalCard({ goal }: { goal: Goal }) {
           <ProgressBar value={pct} label={`${goal.title}: ${Math.round(pct)}%`} />
         </>
       ) : (
-        <p className="text-subhead text-muted">Nu avem încă cifra de acum, deci nu putem arăta progresul.</p>
+        <p className="text-subhead text-muted">Nu avem încă cifra de acum.</p>
       )}
       <div className="flex items-center justify-between gap-3">
         <GoalState status={goal.status} />

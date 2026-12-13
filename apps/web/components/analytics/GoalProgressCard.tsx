@@ -23,7 +23,7 @@ export function GoalProgressCard({ goal }: { goal: Goal }) {
         </>
       ) : (
         <p className="text-subhead text-muted">
-          Nu avem încă cifra de acum, deci nu putem arăta progresul. Ținta: {full(goal.target)}.
+          Nu avem încă cifra de acum. Ținta: {full(goal.target)}.
         </p>
       )}
     </Card>

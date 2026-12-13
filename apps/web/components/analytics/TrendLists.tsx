@@ -71,7 +71,6 @@ export function TrendsList({ items }: { items: Analytics["trends"] }) {
               </span>
             </div>
             <p className="text-subhead text-muted text-pretty">
-              <span className="font-semibold text-fg">De ce: </span>
               {fitsBecause}
             </p>
             <div className="flex items-center justify-between gap-3 empty:hidden">

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Backdrop } from "@/components/app/Backdrop";
 import "./globals.css";
 import { Providers } from "./providers";
 
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#000000",
+  themeColor: "#070707",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -19,7 +20,8 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ro">
-      <body className="min-h-dvh bg-bg text-fg antialiased">
+      <body className="min-h-dvh text-fg antialiased">
+        <Backdrop />
         <Providers>{children}</Providers>
       </body>
     </html>

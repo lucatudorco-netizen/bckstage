@@ -26,13 +26,12 @@ export function GrowthCard({ series, preferredKey }: { series: Series[]; preferr
   const view = useMemo(() => sliceRange(current.points, Number(range)), [current, range]);
   const duplicatePlatform = (s: Series) => series.filter((x) => x.platform === s.platform).length > 1;
 
-  const scrubbed = active !== null ? view.points[active] : null;
   const latest = view.points[view.points.length - 1];
 
   return (
     <Card className="flex flex-col gap-5 p-4">
       {series.length > 1 ? (
-        <div role="tablist" aria-label="Platformă" className="-mx-1 flex gap-1 overflow-x-auto px-1 [scrollbar-width:none]">
+        <div role="tablist" aria-label="Platformă" className="flex gap-1 overflow-x-auto rounded-[14px] p-1 shadow-[inset_0_0_0_1px_rgb(242_239_233/0.07)] [scrollbar-width:none]">
           {series.map((s) => {
             const selected = seriesKey(s) === key;
             return (
@@ -43,8 +42,8 @@ export function GrowthCard({ series, preferredKey }: { series: Series[]; preferr
                 aria-selected={selected}
                 onClick={() => { setKey(seriesKey(s)); setActive(null); }}
                 className={cn(
-                  "flex min-h-14 min-w-[68px] flex-1 flex-col items-center justify-center gap-1 rounded-inner px-2 text-caption transition-colors duration-150 active:scale-[0.97]",
-                  selected ? "bg-fg font-semibold text-bg" : "bg-raised font-medium text-muted active:text-fg",
+                  "flex min-h-14 min-w-[68px] flex-1 flex-col items-center justify-center gap-1 rounded-inner px-2 text-caption transition-[background-color,color,box-shadow] duration-300 active:scale-[0.97]",
+                  selected ? "bg-raised font-medium text-fg shadow-[inset_0_0_0_1px_rgb(242_239_233/0.1)]" : "font-medium text-dim hover:text-fg",
                 )}
               >
                 <PlatformIcon platform={s.platform} className="size-5" />
@@ -58,10 +57,10 @@ export function GrowthCard({ series, preferredKey }: { series: Series[]; preferr
       {latest ? (
         <>
           <div className="flex items-start justify-between gap-3">
-            <div className="flex min-w-0 flex-col gap-1.5" aria-live="polite">
+            <div className="flex min-w-0 flex-col gap-1.5">
               <span className="text-footnote text-muted">{current.label}</span>
-              <span className="text-large-title font-bold leading-[1.05] tracking-title tabular-nums">{compactOrFull((scrubbed ?? latest).value)}</span>
-              <ChangeLine view={view} range={range} active={active} />
+              <span className="text-large-title font-bold leading-[1.05] tracking-title tabular-nums">{compactOrFull(latest.value)}</span>
+              <ChangeLine view={view} range={range} />
             </div>
             <SegmentedControl label="Perioadă" value={range} options={RANGES} onChange={(r) => { setRange(r); setActive(null); }} className="h-9 w-[128px] shrink-0 [&_button]:text-footnote" />
           </div>
@@ -88,11 +87,7 @@ export function GrowthCard({ series, preferredKey }: { series: Series[]; preferr
   );
 }
 
-function ChangeLine({ view, range, active }: { view: RangeView; range: Range; active: number | null }) {
-  if (active !== null) {
-    const before = view.comparison?.[active];
-    return <span className="text-footnote text-dim tabular-nums">{before ? `${full(before.value)} în perioada dinainte` : shortDate(view.points[active].date)}</span>;
-  }
+function ChangeLine({ view, range }: { view: RangeView; range: Range }) {
   if (view.change === null) return <span className="text-footnote text-dim">Încă nu avem destul istoric</span>;
   const { abs, pct } = view.change;
   const up = abs >= 0;

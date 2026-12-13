@@ -43,7 +43,7 @@ export function ShortsScreen() {
   return (
     <Screen bottom={bottom}>
       <NavBar back="/tools" />
-      <LargeTitle title="Shorts" subtitle="Tăiem cele mai bune momente din videoclip." className="pt-0" />
+      <LargeTitle title="Shorts" className="pt-0" />
 
       {jobId ? (
         <JobPanel jobId={jobId} what="clipurile" leaveNote="Poți ieși, clipurile ajung în bibliotecă.">
@@ -102,8 +102,7 @@ function SourcePreview({ mediaId, onReplace }: { mediaId: string; onReplace: () 
         aria-label="Videoclipul tău"
         className={portrait ? "mx-auto aspect-[9/16] max-h-[52dvh] rounded-card bg-card" : "aspect-video w-full rounded-card bg-card"}
       />
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-footnote text-dim">Alegem 3–5 momente de 15–30 de secunde, în 9:16.</p>
+      <div className="flex items-center justify-end gap-3">
         <button type="button" onClick={onReplace} className="h-11 shrink-0 text-subhead font-semibold">
           Schimbă
         </button>

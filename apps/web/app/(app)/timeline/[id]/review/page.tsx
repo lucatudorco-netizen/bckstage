@@ -171,7 +171,7 @@ function Review({ timeline }: { timeline: Timeline }) {
 
   const position = rows.length - open.length + 1;
   return (
-    <div className="mx-auto flex h-dvh w-full max-w-[480px] flex-col overflow-hidden bg-bg px-5 pt-safe pb-safe">
+    <div className="mx-auto flex h-dvh w-full max-w-[480px] flex-col overflow-hidden px-5 pt-safe pb-safe">
       <FlowHeader
         icon="close"
         fallback="/calendar"
@@ -250,7 +250,7 @@ function ScriptSheet({ post, onClose }: { post: PlannedPost | null; onClose: () 
 
 function ReviewSkeleton() {
   return (
-    <div className="mx-auto flex h-dvh w-full max-w-[480px] flex-col overflow-hidden bg-bg px-5 pt-safe pb-safe" aria-busy="true" aria-label="Se încarcă">
+    <div className="mx-auto flex h-dvh w-full max-w-[480px] flex-col overflow-hidden px-5 pt-safe pb-safe" aria-busy="true" aria-label="Se încarcă">
       <div className="h-11" />
       <Skeleton className="mt-1 h-1 rounded-full" />
       <Skeleton className="mt-3 h-4 w-48 rounded-full" />

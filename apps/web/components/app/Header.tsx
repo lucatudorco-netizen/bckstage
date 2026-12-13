@@ -9,7 +9,7 @@ export function LargeTitle({ eyebrow, title, subtitle, trailing, className }: { 
   return (
     <header className={cn("flex items-end justify-between gap-3 pt-2", className)}>
       <div className="flex min-w-0 flex-col gap-0.5">
-        {eyebrow ? <p className="text-subhead text-dim">{eyebrow}</p> : null}
+        {eyebrow ? <p className="text-footnote text-dim">{eyebrow}</p> : null}
         <h1 className="text-large-title font-bold tracking-title">{title}</h1>
         {subtitle ? <p className="pt-1.5 text-body font-medium text-muted">{subtitle}</p> : null}
       </div>

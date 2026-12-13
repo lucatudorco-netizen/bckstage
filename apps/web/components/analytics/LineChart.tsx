@@ -14,14 +14,16 @@ type Props = {
   height?: number;
 };
 
-const TOP = 30; // room for the tooltip above the line
+const TOP = 44; // room for the reading label above the line
 const X_LABEL_H = 22;
 const AXIS_W = 40;
 
-/** Smooth area chart: soft gradient under the line, the period before as a dashed line, drag to read each day. */
-export function LineChart({ points, comparison, activeIndex, onActiveChange, summary, height = 184 }: Props) {
+/** Smooth area chart: soft gradient under the line, the period before as a dashed line. Hover or drag to read a day; the rest of the line steps back. */
+export function LineChart({ points, comparison, activeIndex, onActiveChange, summary, height = 196 }: Props) {
   const { ref, width } = useElementWidth<HTMLDivElement>();
-  const gradientId = useId();
+  const uid = useId().replace(/:/g, "");
+  const gradientId = `${uid}-fill`;
+  const clipId = `${uid}-clip`;
   const plotW = Math.max(0, width - AXIS_W);
   const plotH = height - TOP - X_LABEL_H;
 
@@ -64,7 +66,12 @@ export function LineChart({ points, comparison, activeIndex, onActiveChange, sum
   const shownPoint = points[shown];
   const tipX = scale.x(shown);
   const tipY = scale.y(shownPoint.value);
-  const tipText = active !== null ? `${shortDate(shownPoint.date)} · ${full(shownPoint.value)}` : null;
+  const beforePoint = active !== null ? comparison?.[active] ?? null : null;
+  const reading = active !== null;
+  // The bright part of the line runs up to the day being read; everything after it steps back.
+  const clipW = reading ? tipX : plotW + 8;
+  // Replays the draw-in when the series or range changes.
+  const drawKey = `${points.length}:${points[0]?.date}:${points[last]?.value}`;
 
   return (
     <div ref={ref} className="relative w-full select-none" style={{ height }}>
@@ -89,27 +96,33 @@ export function LineChart({ points, comparison, activeIndex, onActiveChange, sum
               {shortDate(points[i].date)}
             </text>
           ))}
-          {before ? <path d={before} fill="none" className="stroke-dim" strokeWidth={1.5} strokeDasharray="4 4" strokeLinecap="round" /> : null}
-          {area ? <path d={area} fill={`url(#${gradientId})`} className="text-fg" /> : null}
-          <path d={line} fill="none" className="stroke-fg" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+          <clipPath id={clipId}>
+            <rect x={-8} y={0} width={Math.max(0, clipW + 8)} height={height} className="transition-[width] duration-150 ease-out" />
+          </clipPath>
+          {before ? <path d={before} fill="none" className="stroke-dim" strokeWidth={1.25} strokeDasharray="3 4" strokeLinecap="round" opacity={0.7} /> : null}
+          <g key={drawKey}>
+            {area ? <path d={area} fill={`url(#${gradientId})`} className="text-fg chart-fade" /> : null}
+            <path d={line} fill="none" className="stroke-fg opacity-30" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+            <path d={line} fill="none" pathLength={1} clipPath={`url(#${clipId})`} className="chart-draw stroke-fg" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+          </g>
 
-          {active !== null ? (
-            <line x1={tipX} x2={tipX} y1={tipY} y2={TOP + plotH} className="stroke-line" strokeWidth={1} />
+          {reading ? <line x1={tipX} x2={tipX} y1={TOP - 6} y2={TOP + plotH} className="stroke-fg/40 transition-[x1,x2] duration-150 ease-out" strokeWidth={1} /> : null}
+          {reading && beforePoint ? (
+            <circle cx={tipX} cy={scale.y(beforePoint.value)} r={3} className="fill-bg stroke-dim" strokeWidth={1.5} />
           ) : null}
-          {active !== null && comparison?.[active] ? (
-            <circle cx={tipX} cy={scale.y(comparison[active].value)} r={3.5} className="fill-dim stroke-card" strokeWidth={2} />
-          ) : null}
-          <circle cx={tipX} cy={tipY} r={active !== null ? 6 : 5} className="fill-fg stroke-card" strokeWidth={2.5} />
+          <circle cx={tipX} cy={tipY} r={reading ? 5 : 4} className="fill-fg stroke-card transition-[r] duration-200" strokeWidth={2.5} />
         </svg>
       ) : null}
 
-      {width > 0 && tipText ? (
+      {width > 0 && reading ? (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute whitespace-nowrap rounded-full bg-fg px-2.5 py-1 text-caption font-semibold text-bg tabular-nums"
-          style={{ left: Math.min(Math.max(tipX, 56), plotW - 56), top: Math.max(0, tipY - 34), transform: "translateX(-50%)" }}
+          className="pointer-events-none absolute top-0 flex items-baseline gap-2 whitespace-nowrap rounded-inner bg-raised px-2.5 py-1.5 text-caption tabular-nums shadow-[inset_0_0_0_1px_rgb(242_239_233/0.1),0_8px_24px_-8px_rgb(0_0_0/0.8)] animate-in fade-in duration-150"
+          style={{ left: Math.min(Math.max(tipX, 70), plotW - 70), transform: "translateX(-50%)" }}
         >
-          {tipText}
+          <span className="text-dim">{shortDate(shownPoint.date)}</span>
+          <span className="font-semibold text-fg">{full(shownPoint.value)}</span>
+          {beforePoint ? <span className="text-dim">înainte {full(beforePoint.value)}</span> : null}
         </div>
       ) : null}
 
@@ -123,13 +136,16 @@ export function LineChart({ points, comparison, activeIndex, onActiveChange, sum
         aria-valuetext={`${shortDate(shownPoint.date)}: ${full(shownPoint.value)}`}
         onKeyDown={onKeyDown}
         onBlur={() => onActiveChange(null)}
-        onPointerDown={(e) => onActiveChange(indexFromX(e.clientX, e.currentTarget))}
+        onPointerDown={(e) => {
+          const i = indexFromX(e.clientX, e.currentTarget);
+          // A tap on the day already shown puts the chart back; any other tap or drag reads that day.
+          if (e.pointerType !== "mouse" && i === active) onActiveChange(null);
+          else onActiveChange(i);
+        }}
         onPointerMove={(e) => {
           if (e.pointerType === "mouse" || e.buttons > 0) onActiveChange(indexFromX(e.clientX, e.currentTarget));
         }}
-        onPointerUp={(e) => e.pointerType !== "mouse" && onActiveChange(null)}
-        onPointerLeave={() => onActiveChange(null)}
-        onPointerCancel={() => onActiveChange(null)}
+        onPointerLeave={(e) => e.pointerType === "mouse" && onActiveChange(null)}
         className="absolute top-0 left-0 rounded-inner [touch-action:pan-y] focus-visible:outline-offset-4"
         style={{ width: plotW, height: TOP + plotH }}
       />

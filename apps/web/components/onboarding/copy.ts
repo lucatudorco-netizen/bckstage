@@ -1,4 +1,4 @@
-import type { DemoPersona, PublishPlatform } from "@bckstage/core/contracts";
+import type { PublishPlatform } from "@bckstage/core/contracts";
 
 export const welcomeCopy = {
   title: "Backstage",
@@ -7,19 +7,6 @@ export const welcomeCopy = {
   demo: "Intră ca juriu",
   juryHint: "Contul lui Holy Molly, analizat din postările ei publice",
   login: "Am deja cont",
-};
-
-export const demoChoices: { id: DemoPersona; label: string; sub: string }[] = [
-  { id: "trap", label: "Artist trap", sub: "Underground, lansare în 3 săptămâni" },
-  { id: "pop", label: "Artistă pop", sub: "Single lansat acum 10 zile, încă crește" },
-  { id: "folk", label: "Artist folk", sub: "Concert la Cluj în 2 săptămâni" },
-  { id: "label", label: "Casă de discuri", sub: "8 artiști" },
-];
-
-export const demoCopy = {
-  title: "Încearcă demo-ul",
-  body: "Alege un profil. Totul e simulat și nu se postează nimic.",
-  failed: "Demo-ul nu s-a deschis. Verifică internetul și alege din nou.",
 };
 
 export const authCopy = {

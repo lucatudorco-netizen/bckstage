@@ -5,9 +5,8 @@ import { Film, Image as ImageIcon, Plus, SlidersHorizontal } from "lucide-react"
 import type { Media, PlannedPost } from "@bckstage/core/contracts";
 import { useToast } from "@/components/app/Toast";
 import { api } from "@/lib/api-client";
-import { useAttachMedia, useMedia, usePatchPlannedPost, useUpload } from "@/lib/queries";
-import { Button, buttonClass } from "@/components/app/Button";
-import { Sheet } from "@/components/app/Sheet";
+import { usePatchPlannedPost, useUpload } from "@/lib/queries";
+import { buttonClass } from "@/components/app/Button";
 import { isImagePost } from "./mediaType";
 import { Section, Spinner } from "./Section";
 
@@ -29,7 +28,6 @@ export function VideoSlot({ post, locked }: { post: PlannedPost; locked: boolean
   const image = isImagePost(post);
   const noun = image ? "imaginea" : "video-ul";
   const Noun = image ? "Imagine" : "Video";
-  const [pickCover, setPickCover] = useState(false);
 
   const send = (file: File) => {
     setLastFile(file);
@@ -77,7 +75,7 @@ export function VideoSlot({ post, locked }: { post: PlannedPost; locked: boolean
     <div role="alert" className="flex items-center justify-between gap-3 rounded-inner bg-card px-4 py-3">
       <p className="text-subhead text-bad">{upload.error.message}</p>
       {lastFile ? (
-        <button type="button" onClick={() => send(lastFile)} className="h-9 shrink-0 rounded-full bg-raised px-4 text-subhead font-semibold">
+        <button type="button" onClick={() => send(lastFile)} className="h-9 shrink-0 rounded-full px-4 text-subhead font-medium shadow-[inset_0_0_0_1px_rgb(242_239_233/0.16)] transition-[background-color,box-shadow,transform] duration-300 hover:bg-fg/[0.04] hover:shadow-[inset_0_0_0_1px_rgb(242_239_233/0.28)]">
           Reîncearcă
         </button>
       ) : null}
@@ -101,14 +99,7 @@ export function VideoSlot({ post, locked }: { post: PlannedPost; locked: boolean
             <span className="text-footnote text-dim">Din galerie sau fișiere</span>
           </span>
         </button>
-        {image ? (
-          <>
-            <button type="button" onClick={() => setPickCover(true)} className="flex min-h-11 items-center justify-center text-footnote text-muted active:opacity-60">
-              Folosește o copertă făcută de tine
-            </button>
-            <CoverPicker open={pickCover} onClose={() => setPickCover(false)} postId={post.id} />
-          </>
-        ) : post.suggestedRefreshMediaId ? null : (
+        {image || post.suggestedRefreshMediaId ? null : (
           <Link href={`/tools/refresh?post=${post.id}`} className="flex min-h-11 items-center justify-center text-footnote text-muted active:opacity-60">
             N-ai timp să filmezi? Taie un clip din arhivă
           </Link>
@@ -166,50 +157,5 @@ export function VideoSlot({ post, locked }: { post: PlannedPost; locked: boolean
       {picker}
       {error}
     </Section>
-  );
-}
-
-function CoverPicker({ open, onClose, postId }: { open: boolean; onClose: () => void; postId: string }) {
-  const covers = useMedia("cover");
-  const attach = useAttachMedia();
-  const toast = useToast();
-  const list = [...(covers.data ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  return (
-    <Sheet open={open} onClose={onClose} title="Folosește o copertă făcută de tine">
-      {covers.isPending ? (
-        <div className="grid grid-cols-3 gap-2">{Array.from({ length: 3 }, (_, i) => <span key={i} className="aspect-square animate-pulse rounded-inner bg-card" />)}</div>
-      ) : list.length === 0 ? (
-        <>
-          <p className="-mt-2 text-subhead text-muted">N-ai făcut încă o copertă. Fă 4 cu AI într-un minut.</p>
-          <Link href="/tools/cover" className={buttonClass("primary", "lg", "mb-2")}>Fă o copertă</Link>
-        </>
-      ) : (
-        <>
-          <ul className="grid grid-cols-3 gap-2">
-            {list.map((m, i) => (
-              <li key={m.id}>
-                <button
-                  type="button"
-                  disabled={attach.isPending}
-                  aria-label={`Folosește coperta ${i + 1}`}
-                  onClick={() =>
-                    attach.mutate(
-                      { postId, mediaId: m.id },
-                      { onSuccess: () => { toast({ text: "Copertă adăugată." }); onClose(); }, onError: (e) => toast({ text: e.message }) },
-                    )
-                  }
-                  className="relative block aspect-square w-full overflow-hidden rounded-inner bg-card active:scale-[0.97] disabled:opacity-50"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={api.mediaUrl(m.id)} alt="" loading="lazy" className="size-full object-cover" />
-                  <span className="absolute bottom-1 left-1 rounded-full bg-bg/70 px-1.5 text-[10px] font-semibold leading-4">AI</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <Button variant="ghost" onClick={onClose} className="mb-2">Anulează</Button>
-        </>
-      )}
-    </Sheet>
   );
 }

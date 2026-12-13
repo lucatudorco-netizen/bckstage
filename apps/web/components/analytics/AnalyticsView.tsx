@@ -45,75 +45,69 @@ export function AnalyticsView({ data }: { data: Analytics }) {
       </Section>
 
 
-      <Section title="Ce a mers" caption="Postările care au strâns mai multe vizualizări ca de obicei">
-        {data.whatWorked.length > 0 ? (
-          <WhatWorkedList items={data.whatWorked} />
-        ) : (
-          <SectionEmpty>Nu avem încă vizualizările postărilor tale.</SectionEmpty>
-        )}
-      </Section>
-
-
-      <Section title="Cele mai ascultate piese">
-        {data.topSongs?.length ? (
-          <TopSongs songs={data.topSongs} />
-        ) : (
-          <SectionEmpty>Nu avem încă stream-uri pe piese de la Spotify sau YouTube.</SectionEmpty>
-        )}
-      </Section>
-
-
-      <Section title="Obiectiv">
-        {data.goalProgress ? (
-          <GoalProgressCard goal={data.goalProgress} />
-        ) : (
-          <SectionEmpty action={<ButtonLink href="/timeline/new" variant="secondary" size="sm">Fă un plan</ButtonLink>}>
-            Nu ai încă un obiectiv. Îl alegi când faci un plan.
-          </SectionEmpty>
-        )}
-      </Section>
-
-
-      <Section title="Regularitate">
-        {data.consistency.planned > 0 ? (
-          <ConsistencyCard consistency={data.consistency} />
-        ) : (
-          <SectionEmpty action={<ButtonLink href="/timeline/new" variant="secondary" size="sm">Fă un plan</ButtonLink>}>
-            Nu ai încă postări planificate.
-          </SectionEmpty>
-        )}
-      </Section>
-
-
-      <Section title="Trenduri pentru tine">
-        {data.trends.length > 0 ? (
-          <TrendsList items={data.trends} />
-        ) : (
-          <SectionEmpty>Azi niciun trend nu se potrivește cu ce postezi deja.</SectionEmpty>
-        )}
-      </Section>
-
-
-      <Section title="Cine urcă în genul tău">
-        {data.breakouts.length > 0 ? (
-          <BreakoutsList items={data.breakouts} />
-        ) : (
-          <SectionEmpty>Azi nu urcă nimeni în genul tău.</SectionEmpty>
-        )}
-      </Section>
-
-
-      <Section title="Recomandări">
-        {data.recommendations.length > 0 ? (
-          <div className="flex flex-col gap-3">
-            {data.recommendations.map((rec) => (
-              <RecommendationCard key={rec.title} rec={rec} />
-            ))}
-          </div>
-        ) : (
-          <SectionEmpty>Azi nu avem recomandări. Revino mâine după 06:00.</SectionEmpty>
-        )}
-      </Section>
+      <div className="flex flex-col gap-7 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-x-8">
+        <div className="flex flex-col gap-7 max-lg:contents">
+          <Section title="Ce a mers" className="max-lg:order-1">
+            {data.whatWorked.length > 0 ? (
+              <WhatWorkedList items={data.whatWorked} />
+            ) : (
+              <SectionEmpty>Nu avem încă vizualizările postărilor tale.</SectionEmpty>
+            )}
+          </Section>
+          <Section title="Cele mai ascultate piese" className="max-lg:order-2">
+            {data.topSongs?.length ? (
+              <TopSongs songs={data.topSongs} />
+            ) : (
+              <SectionEmpty>Nu avem încă stream-uri pe piese de la Spotify sau YouTube.</SectionEmpty>
+            )}
+          </Section>
+          <Section title="Trenduri pentru tine" className="max-lg:order-5">
+            {data.trends.length > 0 ? (
+              <TrendsList items={data.trends} />
+            ) : (
+              <SectionEmpty>Azi niciun trend nu se potrivește cu ce postezi deja.</SectionEmpty>
+            )}
+          </Section>
+          <Section title="Recomandări" className="max-lg:order-7">
+            {data.recommendations.length > 0 ? (
+              <div className="flex flex-col gap-3">
+                {data.recommendations.map((rec) => (
+                  <RecommendationCard key={rec.title} rec={rec} />
+                ))}
+              </div>
+            ) : (
+              <SectionEmpty>Azi nu avem recomandări. Revino mâine după 06:00.</SectionEmpty>
+            )}
+          </Section>
+        </div>
+        <div className="flex flex-col gap-7 max-lg:contents">
+          <Section title="Obiectiv" className="max-lg:order-3">
+            {data.goalProgress ? (
+              <GoalProgressCard goal={data.goalProgress} />
+            ) : (
+              <SectionEmpty action={<ButtonLink href="/timeline/new" variant="secondary" size="sm">Fă un plan</ButtonLink>}>
+                Nu ai încă un obiectiv. Îl alegi când faci un plan.
+              </SectionEmpty>
+            )}
+          </Section>
+          <Section title="Regularitate" className="max-lg:order-4">
+            {data.consistency.planned > 0 ? (
+              <ConsistencyCard consistency={data.consistency} />
+            ) : (
+              <SectionEmpty action={<ButtonLink href="/timeline/new" variant="secondary" size="sm">Fă un plan</ButtonLink>}>
+                Nu ai încă postări planificate.
+              </SectionEmpty>
+            )}
+          </Section>
+          <Section title="Cine urcă în genul tău" className="max-lg:order-6">
+            {data.breakouts.length > 0 ? (
+              <BreakoutsList items={data.breakouts} />
+            ) : (
+              <SectionEmpty>Azi nu urcă nimeni în genul tău.</SectionEmpty>
+            )}
+          </Section>
+        </div>
+      </div>
     </>
   );
 }
