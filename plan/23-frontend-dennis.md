@@ -40,3 +40,37 @@ Mesajul mascotei trimite la planul de aprobat când există. Calendarul arată c
 ## Ce e gata în backend
 
 (Completează sesiunea lui Luca pe măsură ce livrează: endpoint, exemplu de răspuns de pe live.)
+
+### Pasul 1 · Intrările demo au ieșit (pe live)
+- `POST /api/demo/:persona` și `POST /api/dev/scenario/:id` dau **404**. Artiștii demo, utilizatorii lor și casa de discuri demo sunt șterși de pe live. Rămâne doar `POST /api/jury`.
+- `DemoPersona`, `DevScenario`, `DemoResponse` sunt încă în contracte (le scoți tu din web, apoi le scot și eu).
+
+### Pasul 2 · Galeria: fiecare clip spune ce e (pe live)
+`GET /api/media` → pe fiecare clip, câmpuri noi (toate opționale în contract):
+- `title` („5 minute · live la Expirat”), `label` („Live · Expirat”), `song` (piesa ei, sau `null`), `sourcePlatform` (`youtube` / `tiktok` / `instagram` / `upload`)
+- `views`: `Metric` (valoare + `source` + `capturedAt`), de pe postarea ei de unde vine clipul. Arată-l cu `SourceBadge`. `null` când clipul nu vine dintr-o postare.
+- `thumbUrl`: `/api/media/:id/thumb` (JPEG, cadru de la ~1 s). Merge direct în `<img>`.
+- `videoCard`: ce se întâmplă în clip (`hook`, `whatHappens`, `spoken` cu vers citat exact, `songMoment`, `format`…). Bun pentru „AI-ul a înțeles”.
+
+Exemplu de pe live (prescurtat):
+```json
+{
+  "id": "379b62c2-9c72-431f-bd5e-c587d67ee90f",
+  "kind": "archive",
+  "url": "/api/media/379b62c2-9c72-431f-bd5e-c587d67ee90f/file",
+  "durationSec": 165.187, "width": 1280, "height": 720,
+  "title": "5 minute · live la Expirat",
+  "label": "Live · Expirat",
+  "song": "5 minute",
+  "sourcePlatform": "youtube",
+  "views": { "value": 51692, "delta7d": null, "source": "youtube_api", "capturedAt": "2026-12-13T02:54:20.068Z" },
+  "thumbUrl": "/api/media/379b62c2-9c72-431f-bd5e-c587d67ee90f/thumb",
+  "videoCard": {
+    "format": "concert",
+    "hook": "Scena cu „aproape:” proiectat pe zidul de cărămidă și publicul cu telefoanele ridicate.",
+    "spoken": "«Dacă 5 minute o să mai fim și doar 5 minute mă mai ai»",
+    "songMoment": "Refrenul de la 0:36, repetat la 1:31 și în final la 2:15."
+  }
+}
+```
+Pe live sunt 21 de clipuri, toate cu titlu, etichetă și thumbnail (6 TikTok, 6 Instagram, 9 YouTube urcate, inclusiv cele 6 videoclipuri oficiale). `GET /api/archive` nu mai întoarce rânduri eșuate (0 pe live).
