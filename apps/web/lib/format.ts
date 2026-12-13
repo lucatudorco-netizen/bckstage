@@ -41,6 +41,14 @@ export function sourceLine(m: Pick<Metric, "source" | "capturedAt">): string {
   return `${sourceLabel(m.source)}, actualizat ${when}`;
 }
 
+/** "Spotify · azi 06:01": the source in one quiet line under a figure. */
+export function shortSourceLine(m: Pick<Metric, "source" | "capturedAt">): string {
+  const d = new Date(m.capturedAt);
+  const sameDay = d.toDateString() === new Date().toDateString();
+  const when = sameDay ? `azi ${d.toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" })}` : d.toLocaleDateString("ro-RO", { day: "numeric", month: "short" });
+  return `${sourceLabel(m.source)} · ${when}`;
+}
+
 const DAY = 86_400_000;
 const toDate = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00:00` : iso);
 

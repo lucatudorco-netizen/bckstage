@@ -5,9 +5,9 @@ import { Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { buttonClass } from "./Button";
 import { Mascot } from "./Mascot";
-import { TABS, tabIndex } from "./tabs";
+import { NEW_PLAN_HREF, TABS, tabIndex } from "./tabs";
 
-/** Wide screens only (lg and up): the same five tabs as the bottom bar, as a left column. */
+/** Wide screens only (lg and up): the same tabs as the bottom bar, as a left column, with "Plan nou" right under the logo. */
 export function SideNav() {
   const path = usePathname();
   const current = tabIndex(path);
@@ -18,7 +18,12 @@ export function SideNav() {
         <span className="text-title3 font-bold tracking-title">Backstage</span>
       </Link>
 
-      <ul className="relative mt-12 flex flex-col gap-0.5">
+      <Link href={NEW_PLAN_HREF} className={buttonClass("primary", "md", "mt-10 w-full")}>
+        <Plus className="size-[18px]" strokeWidth={2.2} aria-hidden="true" />
+        Plan nou
+      </Link>
+
+      <ul className="relative mt-8 flex flex-col gap-0.5">
         {/* One hairline that glides to the active item (rows are 40px with a 2px gap). */}
         <span
           aria-hidden="true"
@@ -44,11 +49,6 @@ export function SideNav() {
           );
         })}
       </ul>
-
-      <Link href="/timeline/new" className={buttonClass("secondary", "md", "mt-auto w-full")}>
-        <Plus className="size-4" strokeWidth={1.6} aria-hidden="true" />
-        Plan nou
-      </Link>
     </nav>
   );
 }

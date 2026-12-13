@@ -1,6 +1,5 @@
 "use client";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { MakeClipButton } from "@/components/post/MakeClip";
 import { useParams } from "next/navigation";
 import type { PlannedPost, Timeline } from "@bckstage/core/contracts";
 import { Button, ButtonLink } from "@/components/app/Button";
@@ -10,7 +9,6 @@ import { Sheet } from "@/components/app/Sheet";
 import { ProgressBar } from "@/components/app/Stat";
 import { EmptyState, ErrorState, Skeleton } from "@/components/app/States";
 import { useToast } from "@/components/app/Toast";
-import { CutIdeasLink, CutIdeasList } from "@/components/plan/CutIdeas";
 import { FlowHeader } from "@/components/plan/FlowHeader";
 import { formatLabel, namePlatforms, plural, whenLabel } from "@/components/plan/labels";
 import { RejectSheet } from "@/components/plan/RejectSheet";
@@ -51,7 +49,7 @@ function ReviewRoute() {
     const missing = timeline.error instanceof ApiError && timeline.error.status === 404;
     return (
       <Screen>
-        <FlowHeader icon="close" fallback="/calendar" />
+        <FlowHeader icon="close" fallback="/home" />
         <ErrorState className="mt-6" message={missing ? "Planul ăsta nu mai există." : timeline.error.message} onRetry={missing ? undefined : () => timeline.refetch()} />
         {missing ? <ButtonLink href="/timeline/new" variant="secondary">Plan nou</ButtonLink> : null}
       </Screen>
@@ -82,7 +80,7 @@ function Review({ timeline }: { timeline: Timeline }) {
     activated.current = true;
     const activate = () =>
       acceptAll.mutate(undefined, {
-        onError: (e) => toast({ text: `Planul nu e încă în calendar. ${e.message}`, action: { label: "Reîncearcă", onClick: activate } }),
+        onError: (e) => toast({ text: `Planul nu s-a salvat încă. ${e.message}`, action: { label: "Reîncearcă", onClick: activate } }),
       });
     activate();
   }, [timeline.status, serverPending, unsent, rows.length, acceptAll, toast]);
@@ -94,7 +92,7 @@ function Review({ timeline }: { timeline: Timeline }) {
     if (dir === "left") return setRejecting(post);
     const undo = decide([post.id], { decision: "approve" });
     if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate?.(10);
-    toast({ text: "Aprobat. Intră în calendar.", action: { label: "Anulează", onClick: undo } });
+    toast({ text: "Aprobat.", action: { label: "Anulează", onClick: undo } });
   };
   const confirmReject = (reason: string) => {
     if (!rejecting) return;
@@ -129,39 +127,26 @@ function Review({ timeline }: { timeline: Timeline }) {
   if (!rows.length) {
     return (
       <Screen>
-        <FlowHeader icon="close" fallback="/calendar" />
+        <FlowHeader icon="close" fallback="/home" />
         <EmptyState
           title="Nicio postare n-a rămas"
           body={cut.length ? "Nicio idee nu se potrivea cu ce postezi. Încearcă alt obiectiv sau mai mult timp." : "Planul n-are încă postări. Încearcă alt obiectiv sau mai mult timp."}
           action={<ButtonLink href="/timeline/new" size="md">Plan nou</ButtonLink>}
         />
-        {cut.length ? <CutIdeasList posts={cut} /> : null}
       </Screen>
     );
   }
 
   if (!current) {
-    const firstApproved = rows.find((r) => r.decision === "approve")?.post ?? null;
     return (
-      <Screen
-        bottom={
-          firstApproved ? (
-            <>
-              <MakeClipButton postId={firstApproved.id} label="Fă clipul pentru prima idee" />
-              <ButtonLink href="/calendar" variant="secondary">Vezi în calendar</ButtonLink>
-            </>
-          ) : (
-            <ButtonLink href="/calendar">Vezi în calendar</ButtonLink>
-          )
-        }
-      >
-        <FlowHeader icon="close" fallback="/calendar" />
+      <Screen bottom={<ButtonLink href="/home">Gata</ButtonLink>}>
+        <FlowHeader icon="close" fallback="/home" />
         <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center animate-in fade-in zoom-in-95 duration-300 motion-reduce:animate-none">
           <Speaker3D pose="playing" size={104} />
           <div className="flex flex-col gap-2">
             <h1 className="text-title1 font-bold tracking-title">Planul e gata</h1>
             <p className="text-body font-medium text-muted text-balance tabular-nums">
-              {accepted ? "Postările aprobate sunt în calendar." : "N-a intrat nimic în calendar de data asta."}
+              {accepted ? "Postările aprobate te așteaptă pe Azi, fiecare în ziua ei." : "N-ai aprobat nimic de data asta."}
             </p>
           </div>
           {rows.length ? (
@@ -176,7 +161,6 @@ function Review({ timeline }: { timeline: Timeline }) {
               </div>
             </div>
           ) : null}
-          <CutIdeasLink posts={cut} />
         </div>
       </Screen>
     );
@@ -187,7 +171,7 @@ function Review({ timeline }: { timeline: Timeline }) {
     <div className="mx-auto flex h-dvh w-full max-w-[480px] flex-col overflow-hidden px-5 pt-safe pb-safe">
       <FlowHeader
         icon="close"
-        fallback="/calendar"
+        fallback="/home"
         title={`${position} din ${rows.length}`}
         right={
           open.length > 1 ? (
@@ -224,7 +208,7 @@ function Review({ timeline }: { timeline: Timeline }) {
           Aprobă
         </Button>
       </div>
-      {cut.length ? <CutIdeasLink posts={cut} className="-mb-2 shrink-0" /> : <p className="flex min-h-11 items-center justify-center text-footnote text-dim">Dreapta aprobi, stânga refuzi</p>}
+      <p className="flex min-h-11 items-center justify-center text-footnote text-dim">Dreapta aprobi, stânga refuzi</p>
 
       <RejectSheet title={rejecting?.title ?? null} onClose={cancelReject} onConfirm={confirmReject} />
       <ScriptSheet post={scriptOf} onClose={() => setScriptOf(null)} />

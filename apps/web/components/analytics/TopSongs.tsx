@@ -1,7 +1,7 @@
 import type { Analytics } from "@bckstage/core/contracts";
 import { ArrowUpRight, Disc3 } from "lucide-react";
 import { SourceBadge } from "@/components/app";
-import { compact, deltaPct, full, PLATFORM_LABEL } from "@/lib/format";
+import { compact, deltaPct, full, PLATFORM_LABEL, shortSourceLine } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { sharedSource } from "./sharedSource";
 
@@ -9,7 +9,7 @@ const METRIC_LABEL: Record<string, string> = { streams: "stream-uri", song_strea
 
 type Song = NonNullable<Analytics["topSongs"]>[number];
 
-const MAX_ROWS = 4;
+const MAX_ROWS = 3;
 
 export function TopSongs({ songs }: { songs: Song[] }) {
   const [top, ...rest] = songs;
@@ -38,58 +38,34 @@ export function TopSongs({ songs }: { songs: Song[] }) {
   );
 }
 
-function TopSongCard({ song }: { song: Song }) {
+/** The top song as one compact card: cover on the left, the figure and its source on the right. */
+export function TopSongCard({ song }: { song: Song }) {
   const delta = deltaPct(song.delta7d);
   const body = (
     <>
-      {song.coverUrl ? (
-        <Cover song={song} className="aspect-square w-full" />
-      ) : null}
-      <div className="flex flex-col gap-4 p-4">
-        <div className="flex items-start gap-3">
-          {song.coverUrl ? null : (
-            <Cover song={song} className="size-20 rounded-inner" />
-          )}
-          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <Cover song={song} className="size-[104px] rounded-inner" />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex min-w-0 flex-col">
             <p className="text-footnote font-semibold text-dim">Piesa ta nr. 1</p>
-            <h3 className="truncate text-title2 font-bold tracking-title">
-              {song.title}
-            </h3>
-            {song.releaseTitle && song.releaseTitle !== song.title ? (
-              <p className="truncate text-subhead text-muted">
-                De pe {song.releaseTitle}
-              </p>
-            ) : null}
+            <h3 className="truncate text-title3 font-bold tracking-title">{song.title}</h3>
           </div>
-          {song.url ? (
-            <ArrowUpRight
-              className="mt-1 size-5 shrink-0 text-dim"
-              strokeWidth={2}
-              aria-hidden="true"
-            />
-          ) : null}
+          {song.url ? <ArrowUpRight className="mt-1 size-4 shrink-0 text-dim" strokeWidth={2} aria-hidden="true" /> : null}
         </div>
-        <div className="flex flex-col gap-1">
-          <p className="flex items-baseline gap-2">
-            <span
-              className="text-large-title font-bold tracking-title tabular-nums"
-              aria-label={full(song.value)}
-            >
-              {compact(song.value)}
-            </span>
-            <span className="text-subhead text-muted">
-              {METRIC_LABEL[song.metric] ?? song.metric} pe {PLATFORM_LABEL[song.platform] ?? song.platform}
-            </span>
-          </p>
-          <p className="text-footnote text-muted tabular-nums">
-            {delta ? `${delta} în ultimele 7 zile` : "Încă nu avem schimbarea pe 7 zile"}
-          </p>
-          <SourceBadge source={song.source} capturedAt={song.capturedAt} />
-        </div>
+        <p className="flex items-baseline gap-1.5">
+          <span className="text-title2 font-bold tracking-title tabular-nums" aria-label={full(song.value)}>
+            {compact(song.value)}
+          </span>
+          <span className="truncate text-footnote text-muted">
+            {METRIC_LABEL[song.metric] ?? song.metric} pe {PLATFORM_LABEL[song.platform] ?? song.platform}
+          </span>
+        </p>
+        {delta ? <p className="text-footnote text-ok tabular-nums">{delta} în 7 zile</p> : null}
+        <p className="text-caption text-dim">{shortSourceLine(song)}</p>
       </div>
     </>
   );
-  const cls = "flex flex-col overflow-hidden rounded-card bg-card";
+  const cls = "flex items-center gap-4 rounded-card bg-card p-3 pr-4";
   if (!song.url) return <article className={cls}>{body}</article>;
   return (
     <a

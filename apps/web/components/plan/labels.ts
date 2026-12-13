@@ -11,10 +11,10 @@ export const PLAN_TYPES: { value: TimelineType; label: string; hint: string }[] 
 export const planTypeLabel = (t: TimelineType) => PLAN_TYPES.find((p) => p.value === t)?.label ?? t;
 
 export const GOAL_SUGGESTIONS: Record<TimelineType, string[]> = {
-  release_campaign: ["50K stream-uri în prima lună", "Mai multe pre-save-uri până la lansare", "Să intre în playlist-uri editoriale"],
+  release_campaign: ["Cât mai multe stream-uri în prima lună", "Mai multe pre-save-uri până la lansare", "Să intre în playlist-uri editoriale"],
   always_on: ["Două postări pe săptămână, fără stres", "Mai mulți urmăritori pe TikTok", "Fanii să nu uite de mine până la lansare"],
   tour: ["Sală plină la următorul concert", "Fanii din oraș să vină la concert", "Ascultători noi din clipurile de la concert"],
-  milestone_push: ["Peste 25K ascultători lunari", "20K urmăritori pe TikTok", "Cea mai bună piesă la 100K stream-uri"],
+  milestone_push: ["Mai mulți ascultători lunari pe Spotify", "Mai mulți urmăritori pe TikTok", "Mai multe vizualizări pe YouTube"],
 };
 
 export const POST_COUNTS = [4, 6, 8, 12] as const;

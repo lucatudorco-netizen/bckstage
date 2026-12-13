@@ -1,12 +1,9 @@
 import type { PublishPlatform } from "@bckstage/core/contracts";
 
 export const welcomeCopy = {
-  title: "Backstage",
-  pitch: "Un manager de marketing care îți știe muzica, cifrele și stilul.",
-  start: "Începe",
-  demo: "Intră ca juriu",
-  juryHint: "Contul lui Holy Molly, analizat din postările ei publice",
-  login: "Am deja cont",
+  title: "Bine ai venit",
+  demo: "Holy Molly · Intră în cont",
+  juryHint: "(cont de test: intri în contul lui Holy Molly)",
 };
 
 export const authCopy = {

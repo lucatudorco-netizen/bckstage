@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { LineChart, type ChartPoint } from "./LineChart";
 import { PlatformIcon } from "@/components/app/PlatformIcon";
 import { SegmentedControl } from "./SegmentedControl";
+import { addDays } from "@/components/calendar/dates";
 
 type Range = "7" | "30";
 const RANGES = [
@@ -64,20 +65,18 @@ export function GrowthCard({ series, preferredKey }: { series: Series[]; preferr
             </div>
             <SegmentedControl label="Perioadă" value={range} options={RANGES} onChange={(r) => { setRange(r); setActive(null); }} className="h-9 w-[128px] shrink-0 [&_button]:text-footnote" />
           </div>
-          {view.points.length > 1 ? (
-            <div className="flex flex-col gap-2">
-              <LineChart
-                points={view.points}
-                comparison={view.comparison ?? undefined}
-                activeIndex={active}
-                onActiveChange={setActive}
-                summary={summarise(current.label, view.points, range)}
-              />
-              {view.comparison ? <Legend range={range} /> : null}
-            </div>
-          ) : (
-            <p className="text-subhead text-muted">Avem doar o zi de date. Graficul începe mâine.</p>
-          )}
+          <div className="flex flex-col gap-2">
+            <LineChart
+              points={view.points}
+              comparison={view.comparison ?? undefined}
+              activeIndex={active}
+              onActiveChange={setActive}
+              summary={summarise(current.label, view.points, range)}
+              slots={view.points.length < Number(range) ? Number(range) : undefined}
+              endDate={view.points[0] ? addDays(view.points[0].date, Number(range) - 1) : undefined}
+            />
+            {view.comparison ? <Legend range={range} /> : null}
+          </div>
           <SourceBadge source={current.source} capturedAt={current.capturedAt} />
         </>
       ) : (
@@ -88,7 +87,7 @@ export function GrowthCard({ series, preferredKey }: { series: Series[]; preferr
 }
 
 function ChangeLine({ view, range }: { view: RangeView; range: Range }) {
-  if (view.change === null) return <span className="text-footnote text-dim">Încă nu avem destul istoric</span>;
+  if (view.change === null) return <span className="text-footnote text-dim">Graficul pornește de pe {shortDate(view.points[0]?.date ?? view.since)} și crește în fiecare dimineață</span>;
   const { abs, pct } = view.change;
   const up = abs >= 0;
   const sign = up ? "+" : "−";

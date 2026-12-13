@@ -1,5 +1,5 @@
-import type { Goal, Metric, Stat } from "@bckstage/core/contracts";
-import { CountUp, ProgressBar, SourceBadge, StatTile } from "@/components/app";
+import type { Goal, Stat } from "@bckstage/core/contracts";
+import { CountUp, ProgressBar, StatTile } from "@/components/app";
 import { full, shortDate } from "@/lib/format";
 
 export function StatsGrid({ stats }: { stats: Stat[] }) {
@@ -60,23 +60,4 @@ function missingGoalMessage(goal: Goal): string {
   const where = PLATFORM_WORD[platform];
   const subject = goal.subject ? `pentru ${goal.subject}` : where ? `de pe ${where}` : "";
   return `Încă nu avem ${what} ${subject}.`.replace(/\s+/g, " ");
-}
-
-export function StatsSource({ stats, goal }: { stats: Stat[]; goal: Goal | null }) {
-  const metrics = [...stats.map((s) => s.metric), goal?.current ?? null].filter((m): m is Metric => m !== null);
-  const seen = new Set<string>();
-  const unique = metrics.filter((m) => {
-    const k = `${m.source}|${m.capturedAt.slice(0, 10)}`;
-    if (seen.has(k)) return false;
-    seen.add(k);
-    return true;
-  });
-  if (unique.length === 0) return null;
-  return (
-    <div className="-mt-1 flex flex-col gap-0.5 px-1">
-      {unique.map((m) => (
-        <SourceBadge key={`${m.source}${m.capturedAt}`} source={m.source} capturedAt={m.capturedAt} />
-      ))}
-    </div>
-  );
 }

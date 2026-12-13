@@ -17,26 +17,13 @@ export function RiderCard({ persona }: { persona: PersonaSheet | null }) {
     );
   }
 
-  const top = [...persona.contentPillars].sort((a, b) => b.share - a.share)[0];
-  const never = persona.neverDoes.length;
-
   return (
     <Link href={RIDER_HREF} className="flex flex-col gap-3 rounded-card bg-card p-5 active:bg-raised">
       <span className="flex items-center justify-between">
         <span className="text-body font-semibold">Profilul tău de artist</span>
         <ChevronRight aria-hidden="true" className="size-4 text-dim" strokeWidth={2.4} />
       </span>
-      <span className="line-clamp-2 text-subhead text-muted">{persona.who}</span>
-      <span className="flex flex-wrap gap-x-4 gap-y-1 text-footnote text-dim">
-        {top ? (
-          <span>
-            Cel mai des: <span className="text-fg">{top.name}</span>
-          </span>
-        ) : null}
-        <span>
-          <span className="text-fg tabular-nums">{never}</span> {never === 1 ? "lucru" : "lucruri"} pe care nu le faci
-        </span>
-      </span>
+      <span className="line-clamp-3 text-subhead text-muted">{persona.who}</span>
     </Link>
   );
 }

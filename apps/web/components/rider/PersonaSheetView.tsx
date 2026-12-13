@@ -155,7 +155,6 @@ export function PersonaSheetView({ profile, persona, editable = true, reveal = f
         </Section>
       ) : null}
 
-      <GapsSection gaps={gaps} reveal={reveal} order={next()} />
     </div>
   );
 }

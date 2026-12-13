@@ -408,6 +408,8 @@ export const WeekDay = z.object({
   isToday: z.boolean(),
   kinds: z.array(CalendarItemKind),
   postStatus: PlannedPostStatus.nullable(),
+  /** The day's content post, so the day can open it. */
+  postId: z.string().nullable().optional(),
 });
 export type WeekDay = z.infer<typeof WeekDay>;
 

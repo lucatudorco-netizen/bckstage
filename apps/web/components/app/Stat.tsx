@@ -1,6 +1,6 @@
 "use client";
 import type { Metric } from "@bckstage/core/contracts";
-import { compact, deltaPct } from "@/lib/format";
+import { compact, deltaPct, shortSourceLine } from "@/lib/format";
 import { useCountUp, useMounted } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -12,7 +12,8 @@ export function StatTile({ label, metric, missing, className, format = compact }
       {metric ? (
         <>
           <CountUp value={metric.value} format={format} className="text-large-title font-bold leading-[1.05] tracking-title tabular-nums" />
-          {d ? <span className={cn("text-footnote tabular-nums", (metric.delta7d ?? 0) >= 0 ? "text-ok" : "text-bad")}>{d} săptămâna asta</span> : <span className="text-footnote text-dim">Încă nu vedem schimbări</span>}
+          {d ? <span className={cn("text-footnote tabular-nums", (metric.delta7d ?? 0) >= 0 ? "text-ok" : "text-bad")}>{d} săptămâna asta</span> : null}
+          <span className="mt-auto text-caption text-dim">{shortSourceLine(metric)}</span>
         </>
       ) : (
         <span className="text-subhead text-muted">{missing ?? "Încă nu avem cifra asta"}</span>

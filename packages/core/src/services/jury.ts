@@ -9,5 +9,5 @@ export const JURY_EMAIL = () => (process.env.JURY_EMAIL || "holymolly@jury.bckst
 export async function juryTarget(): Promise<{ userId: string; redirectTo: string }> {
   const [row] = await db.select({ id: user.id }).from(user).where(eq(user.email, JURY_EMAIL()));
   if (!row) throw new ServiceError(404, "jury_not_ready", "Contul pentru juriu nu e gata încă. Revino în câteva minute.");
-  return { userId: row.id, redirectTo: "/home?welcome=1" };
+  return { userId: row.id, redirectTo: "/home" };
 }

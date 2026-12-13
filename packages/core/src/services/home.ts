@@ -2,7 +2,7 @@ import { and, asc, desc, eq, gt, gte, inArray, lte } from "drizzle-orm";
 import type { CalendarItemKind, Home, MascotMessage, WeekDay } from "../contracts";
 import { db } from "../db/client";
 import { dailyInsights, plannedPosts, timelines } from "../db/schema";
-import { addDays, todayIn, weekdayOf } from "../lib/dates";
+import { addDays, todayIn } from "../lib/dates";
 import { getArtist, goalsFor, headlineStats, hydratePlannedPosts } from "./artist";
 import { effectiveStatus } from "./mappers";
 
@@ -31,8 +31,9 @@ const FALLBACK_MASCOT: MascotMessage = {
 export async function getHome(artistId: string): Promise<Home> {
   const artist = await getArtist(artistId);
   const today = todayIn(artist.timezone);
-  const monday = addDays(today, -weekdayOf(today));
-  const sunday = addDays(monday, 6);
+  // The strip shows the next seven days from today (the calendar tab is gone, so this is where upcoming posts live).
+  const first = today;
+  const last = addDays(today, 6);
 
   const [insights, stats, goals, weekRows, todayRows, nextRows] = await Promise.all([
     latestInsights(artistId),
@@ -41,7 +42,7 @@ export async function getHome(artistId: string): Promise<Home> {
     db
       .select()
       .from(plannedPosts)
-      .where(and(eq(plannedPosts.artistId, artistId), gte(plannedPosts.date, monday), lte(plannedPosts.date, sunday))),
+      .where(and(eq(plannedPosts.artistId, artistId), gte(plannedPosts.date, first), lte(plannedPosts.date, last))),
     db
       .select()
       .from(plannedPosts)
@@ -64,15 +65,15 @@ export async function getHome(artistId: string): Promise<Home> {
   ]);
 
   const week: WeekDay[] = Array.from({ length: 7 }, (_, i) => {
-    const date = addDays(monday, i);
-    const rows = weekRows.filter((r) => r.date === date);
+    const date = addDays(first, i);
+    const rows = weekRows.filter((r) => r.date === date && r.status !== "rejected" && r.status !== "rejected_by_critic");
     const content = rows.find((r) => r.kind === "content");
     const kinds = new Set<CalendarItemKind>();
     for (const r of rows) {
       if (r.kind === "content") kinds.add(effectiveStatus(r, today) === "missed" ? "missed" : "post");
       else kinds.add(r.kind);
     }
-    return { date, isToday: date === today, kinds: [...kinds], postStatus: content ? effectiveStatus(content, today) : null };
+    return { date, isToday: date === today, kinds: [...kinds], postStatus: content ? effectiveStatus(content, today) : null, postId: content?.id ?? null };
   });
 
   const [todayPost] = await hydratePlannedPosts(todayRows);

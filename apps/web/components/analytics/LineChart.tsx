@@ -12,6 +12,10 @@ type Props = {
   onActiveChange: (i: number | null) => void;
   summary: string;
   height?: number;
+  /** Days the x axis spans when there is less history than the range: the line starts on the left and the rest stays empty. */
+  slots?: number;
+  /** Date of the last slot, labelled at the right end when `slots` leaves room. */
+  endDate?: string;
 };
 
 const TOP = 44; // room for the reading label above the line
@@ -19,7 +23,7 @@ const X_LABEL_H = 22;
 const AXIS_W = 40;
 
 /** Smooth area chart: soft gradient under the line, the period before as a dashed line. Hover or drag to read a day; the rest of the line steps back. */
-export function LineChart({ points, comparison, activeIndex, onActiveChange, summary, height = 196 }: Props) {
+export function LineChart({ points, comparison, activeIndex, onActiveChange, summary, height = 196, slots, endDate }: Props) {
   const { ref, width } = useElementWidth<HTMLDivElement>();
   const uid = useId().replace(/:/g, "");
   const gradientId = `${uid}-fill`;
@@ -30,16 +34,17 @@ export function LineChart({ points, comparison, activeIndex, onActiveChange, sum
   const scale = useMemo(() => {
     const values = [...points, ...(comparison ?? [])].map((p) => p.value);
     const { lo, hi, ticks } = niceDomain(Math.min(...values), Math.max(...values));
-    const n = points.length;
+    const n = Math.max(points.length, slots ?? 0);
     const x = (i: number) => (n <= 1 ? plotW / 2 : (i / (n - 1)) * plotW);
     const y = (v: number) => TOP + plotH - ((v - lo) / (hi - lo)) * plotH;
     return { x, y, ticks };
-  }, [points, comparison, plotW, plotH]);
+  }, [points, comparison, plotW, plotH, slots]);
 
   const last = points.length - 1;
   const active = activeIndex ?? null;
   const tickFormat = (v: number) => (scale.ticks[scale.ticks.length - 1] >= 10_000 ? compact(v) : full(v));
-  const xLabels = points.length > 20 ? [0, Math.round(last / 2), last] : [0, last];
+  const spare = Boolean(slots && endDate && slots > points.length);
+  const xLabels = [...new Set(points.length > 20 ? [0, Math.round(last / 2), last] : [0, last])].filter((i) => i === 0 || !spare || scale.x(i) > 64);
 
   const xy = (pts: ChartPoint[]) => pts.map((p, i) => [scale.x(i), scale.y(p.value)] as const);
   const line = smoothPath(xy(points));
@@ -49,7 +54,8 @@ export function LineChart({ points, comparison, activeIndex, onActiveChange, sum
   function indexFromX(clientX: number, el: HTMLElement) {
     const rect = el.getBoundingClientRect();
     const rel = Math.min(Math.max(clientX - rect.left, 0), plotW);
-    return points.length <= 1 ? 0 : Math.round((rel / plotW) * last);
+    const n = Math.max(points.length, slots ?? 0);
+    return points.length <= 1 ? 0 : Math.min(last, Math.round((rel / plotW) * (n - 1)));
   }
 
   function onKeyDown(e: React.KeyboardEvent) {
@@ -67,7 +73,8 @@ export function LineChart({ points, comparison, activeIndex, onActiveChange, sum
   const tipX = scale.x(shown);
   const tipY = scale.y(shownPoint.value);
   const beforePoint = active !== null ? comparison?.[active] ?? null : null;
-  const reading = active !== null;
+  // With a single day of history the reading stays pinned on it: the chart starts today.
+  const reading = active !== null || points.length === 1;
   // The bright part of the line runs up to the day being read; everything after it steps back.
   const clipW = reading ? tipX : plotW + 8;
   // Replays the draw-in when the series or range changes.
@@ -92,10 +99,15 @@ export function LineChart({ points, comparison, activeIndex, onActiveChange, sum
             </g>
           ))}
           {xLabels.map((i) => (
-            <text key={i} x={scale.x(i)} y={height - 4} textAnchor={i === 0 ? "start" : i === last ? "end" : "middle"} className="fill-dim text-caption">
+            <text key={i} x={scale.x(i)} y={height - 4} textAnchor={i === 0 ? "start" : i === last && !spare ? "end" : "middle"} className="fill-dim text-caption">
               {shortDate(points[i].date)}
             </text>
           ))}
+          {spare && endDate ? (
+            <text x={plotW} y={height - 4} textAnchor="end" className="fill-dim text-caption">
+              {shortDate(endDate)}
+            </text>
+          ) : null}
           <clipPath id={clipId}>
             <rect x={-8} y={0} width={Math.max(0, clipW + 8)} height={height} className="transition-[width] duration-150 ease-out" />
           </clipPath>

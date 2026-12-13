@@ -4,7 +4,6 @@ import { Suspense, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { CreateTimelineRequest, TimelineType } from "@bckstage/core/contracts";
 import { Button } from "@/components/app/Button";
-import { Chip } from "@/components/app/Chip";
 import { Screen } from "@/components/app/Screen";
 import { addDays, daySpan, isoToday } from "@/components/plan/dates";
 import { FlowHeader } from "@/components/plan/FlowHeader";
@@ -132,38 +131,15 @@ function TypeStep({ draft, set }: StepProps) {
   );
 }
 
-function GoalStep({ draft, set, onSubmit }: StepProps & { onSubmit: () => void }) {
+function GoalStep({ draft, set }: StepProps & { onSubmit: () => void }) {
   const suggestions = draft.type ? GOAL_SUGGESTIONS[draft.type] : [];
   return (
     <>
       <StepHeading title="Care e obiectivul?" />
-      <div className="flex flex-col gap-3">
-        <label className="sr-only" htmlFor="goal">
-          Obiectiv
-        </label>
-        <textarea
-          id="goal"
-          value={draft.goal}
-          onChange={(e) => set({ goal: e.target.value })}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              onSubmit();
-            }
-          }}
-          rows={3}
-          maxLength={160}
-          enterKeyHint="next"
-          placeholder="ex. 50K stream-uri în prima lună"
-          className="w-full resize-none rounded-card bg-card px-4 py-3.5 text-body outline-none placeholder:text-dim focus-visible:outline-2 focus-visible:outline-line"
-        />
-        <div className="flex flex-wrap gap-2">
-          {suggestions.map((s) => (
-            <Chip key={s} selected={draft.goal === s} onClick={() => set({ goal: s })} className="h-auto min-h-11 px-4 py-2 text-left">
-              {s}
-            </Chip>
-          ))}
-        </div>
+      <div role="radiogroup" aria-label="Obiectiv" className="flex flex-col gap-2.5">
+        {suggestions.map((s) => (
+          <OptionRow key={s} label={s} selected={draft.goal === s} onSelect={() => set({ goal: s })} />
+        ))}
       </div>
     </>
   );

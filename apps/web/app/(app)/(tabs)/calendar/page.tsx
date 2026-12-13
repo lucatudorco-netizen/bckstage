@@ -1,27 +1,6 @@
-"use client";
-import { Suspense } from "react";
-import { useSearchParams } from "next/navigation";
-import { LargeTitle, Screen, Skeleton } from "@/components/app";
-import { CalendarView } from "@/components/calendar/CalendarView";
+import { redirect } from "next/navigation";
 
-function CalendarWithParams() {
-  const date = useSearchParams().get("date");
-  return <CalendarView key={date ?? "today"} initialDate={date} />;
-}
-
+/** The calendar tab is gone; old links (notifications, agent deep links) land on Today. */
 export default function CalendarPage() {
-  return (
-    <Screen tabs>
-      <Suspense
-        fallback={
-          <>
-            <LargeTitle title="Calendar" />
-            <Skeleton className="h-[392px]" />
-          </>
-        }
-      >
-        <CalendarWithParams />
-      </Suspense>
-    </Screen>
-  );
+  redirect("/home");
 }

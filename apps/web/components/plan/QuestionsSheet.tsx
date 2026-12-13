@@ -29,6 +29,7 @@ export function QuestionsSheet({ open, onClose, questions, sending, error, onSub
           return (
             <fieldset key={q.id} className="flex flex-col gap-3">
               <legend className="pb-3 text-body font-semibold text-pretty">{q.question}</legend>
+              {/* One way to answer: the options when there are any, otherwise free text. */}
               {q.options?.length ? (
                 <div className="flex flex-wrap gap-2">
                   {q.options.map((o) => (
@@ -37,17 +38,18 @@ export function QuestionsSheet({ open, onClose, questions, sending, error, onSub
                     </Chip>
                   ))}
                 </div>
-              ) : null}
-              <input
-                type="text"
-                value={picked ? "" : value}
-                onChange={(e) => setAnswer(q.id, e.target.value)}
-                placeholder={q.options?.length ? "Sau scrie tu" : "Răspunsul tău"}
-                aria-label={q.options?.length ? `Alt răspuns la: ${q.question}` : `Răspuns la: ${q.question}`}
-                autoComplete="off"
-                enterKeyHint="send"
-                className="h-12 w-full rounded-inner bg-card px-4 text-body outline-none placeholder:text-dim"
-              />
+              ) : (
+                <input
+                  type="text"
+                  value={value}
+                  onChange={(e) => setAnswer(q.id, e.target.value)}
+                  placeholder="Răspunsul tău"
+                  aria-label={`Răspuns la: ${q.question}`}
+                  autoComplete="off"
+                  enterKeyHint="send"
+                  className="h-12 w-full rounded-inner bg-card px-4 text-body outline-none placeholder:text-dim"
+                />
+              )}
             </fieldset>
           );
         })}

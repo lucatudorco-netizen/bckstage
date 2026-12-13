@@ -51,7 +51,7 @@ function PostRoute() {
       <Screen>
         <FlowHeader />
         <ErrorState className="mt-6" message={missing ? "Postarea nu mai e în calendar." : post.error.message} onRetry={missing ? undefined : () => post.refetch()} />
-        {missing ? <ButtonLink href="/calendar" variant="secondary">Deschide calendarul</ButtonLink> : null}
+        {missing ? <ButtonLink href="/home" variant="secondary">Înapoi la Azi</ButtonLink> : null}
       </Screen>
     );
   }
