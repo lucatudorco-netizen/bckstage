@@ -1,3 +1,4 @@
+/** Finds the strongest moments of a video from loudness and scene cuts, for auto shorts. */
 import { probe } from "./probe";
 import { FFMPEG, run, VideoError } from "./run";
 import type { ProgressFn, Segment } from "./types";

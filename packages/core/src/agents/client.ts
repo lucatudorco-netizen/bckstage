@@ -1,3 +1,4 @@
+/** The single entry point for every Claude call: structured output, prompt caching, refusal handling, and cost logged to agent_runs. */
 import { readFile, stat } from "node:fs/promises";
 import { extname } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";

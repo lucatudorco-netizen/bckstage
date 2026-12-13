@@ -1,3 +1,4 @@
+/** Approve, reject and publish planned posts; publishing is refused unless the artist approved the post. */
 import { and, eq, inArray } from "drizzle-orm";
 import type { DecisionRequest, PlannedPost, PlannedPostPatch, PublishRequestBody } from "../contracts";
 import { isLive } from "../config";

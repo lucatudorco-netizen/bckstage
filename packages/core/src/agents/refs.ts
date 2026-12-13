@@ -1,3 +1,4 @@
+/** Turns the artist's stats into citable dataRefs, so every idea points to a real post or number with its source. */
 import { humanizeIsoDates } from "../rules/humanQuestions";
 import { Source, type DataRef, type IdeaPool, type PersonaSheet } from "../contracts";
 import type { ArtistStats, CalendarContext, TrendInput } from "./types";

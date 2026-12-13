@@ -1,3 +1,4 @@
+/** Key moments as plain code: stream thresholds about to be crossed, release anniversaries, shows in the artist's top cities. */
 import { addDays, daysBetween } from "../lib/dates";
 
 export const THRESHOLDS = [1_000, 5_000, 10_000, 25_000, 50_000, 100_000, 250_000, 500_000, 1_000_000];

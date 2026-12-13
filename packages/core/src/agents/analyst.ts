@@ -1,3 +1,4 @@
+/** Analyst agent: builds the artist's profile from their own posts and proposes ideas grounded in their numbers. */
 import { IdeaPool, PersonaDraft } from "../contracts";
 import { runAgent } from "./client";
 import { personaDossier, preferencesDossier, statsDossier, trendsDossier } from "./dossier";

@@ -22,19 +22,6 @@ Sursa: [hackstage.ai/rules](https://hackstage.ai/rules) și [hackstage.ai](https
 
 ---
 
-## Scorul pe grilă (estimarea mea, 1–4)
-
-| Criteriu | Pondere | Azi | După îmbunătățiri | De ce |
-|---|---|---|---|---|
-| **Impact** | 30% | 3 | **4** | Problema e dovedită solid (`09`). Dar impactul e doar afirmat: lipsesc un artist Global concret și o cifră de impact pentru casă. |
-| **Funcționalitate** | 25% | 2–2,5 | **3,5** | Cel mai mare risc. Scope-ul e uriaș pentru 2 oameni în 24h: onboarding, 4 agenți, calendar, daily, 3 tools, analytics, panoul casei, PWA, push. Juriul punctează **ce merge live**, nu ce e planificat. |
-| **Originalitate** | 20% | 2,5 | **3** | „Automated content for artists” e chiar exemplul de pe site, iar SymphonyOS există deja. Ce ne diferențiază: criticul anti-influencer, persona din date și legătura casă–artist. |
-| **Aplicabilitate** | 15% | 3 | **3,5–4** | Avem costuri reale (Zernio ~6–18 $/artist), model pe locuri și riscurile de API acoperite. Lipsește legătura cu fluxul de lucru real al Global. |
-| **Prezentare** | 10% | 3 | **3,5** | Structura e bună, dar trebuie tăiată la 4 minute. |
-| **Medie ponderată** | | **~2,7** | **~3,6** | Pragul de premiu e 2,5. |
-
----
-
 ## Ce îmbunătățim, pe criterii
 
 ### Impact (30%): îl facem concret pentru Global

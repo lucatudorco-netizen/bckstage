@@ -2,6 +2,8 @@
 
 Backstage is an AI marketing manager for music artists. Artists get a persona sheet, a release-driven post calendar, approve-then-one-click publishing, daily analytics and video tools. Record labels get a seat-based admin view of their roster. Built in 24h at HACKSTAGE by two people, each running Claude Code on this repo.
 
+Short repo map and how to verify: [`AGENTS.md`](AGENTS.md). Feature status: [`README.md`](README.md).
+
 **The plan lives in `plan/`. Read it before doing anything non-trivial:**
 - `plan/00-produs.md`: product, principles, decisions (D1–D14)
 - `plan/01-flow.md`: every flow and screen/route

@@ -1,3 +1,4 @@
+/** Picks the real or demo implementation of each integration; real ones need a key and a LIVE_INTEGRATIONS entry. */
 import { isLive } from "../config";
 import { ApifyListenersSource, ApifySocialSource } from "./apify";
 import { DemoCoverGenerator, DemoListenersSource, DemoPostingProvider, DemoSocialSource, DemoTrendSource, findDemo } from "./demo";

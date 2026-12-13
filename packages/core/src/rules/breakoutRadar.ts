@@ -1,3 +1,4 @@
+/** Breakout Radar: growth slope and acceleration from an artist's own history, used to flag who is taking off. */
 export type Point = { date: string; value: number };
 
 export function slope(points: Point[], days: number): number {

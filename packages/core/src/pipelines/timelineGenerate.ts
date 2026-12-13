@@ -1,3 +1,4 @@
+/** Plan generation job: ideas, then the planner, then the critic, with progress steps the UI polls. */
 import { and, eq, gte, inArray, isNotNull, lte, ne } from "drizzle-orm";
 import { agents } from "../agents";
 import type { CalendarContext } from "../agents/types";

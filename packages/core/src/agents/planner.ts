@@ -1,3 +1,4 @@
+/** Planner agent: turns the idea pool and release deadlines into dated posts, and writes captions in the artist's voice. */
 import { z } from "zod";
 import { CaptionOutput, PlannerOutput, type PlannedPostDraft } from "../contracts";
 import { runAgent } from "./client";

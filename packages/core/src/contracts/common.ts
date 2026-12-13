@@ -1,3 +1,4 @@
+/** Shared Zod types. DataRef ties every claim and number to its source and capture date. */
 import { z } from "zod";
 
 export const IsoDate = z.iso.date();

@@ -1,3 +1,4 @@
+/** Release deadlines as plain code: distributor delivery, pre-save, Spotify and Apple pitching, YouTube premiere, post-release window. */
 import { addDays } from "../lib/dates";
 
 export const RELEASE_DEADLINES = [

@@ -1,3 +1,4 @@
+/** Consistency: active weeks versus planned weeks, the number a label sees for each artist. */
 import type { Consistency } from "../contracts";
 
 type Row = { kind: string; status: string; date: string };

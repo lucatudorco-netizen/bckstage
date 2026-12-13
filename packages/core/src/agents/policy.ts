@@ -1,3 +1,4 @@
+/** Critic rules in plain code: formats an artist doesn't already do (dance challenges, skits, POV…) are rejected unless their own content shows that format. */
 import type { PersonaSheet, PlannedPostDraft } from "../contracts";
 import { FORMAT_NAMES } from "./refs";
 import type { PreferenceInput } from "./types";

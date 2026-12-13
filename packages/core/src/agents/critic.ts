@@ -1,3 +1,4 @@
+/** Critic agent: reviews every planned post against the artist's profile; the plain-code rules in policy.ts always win over the model. */
 import { CriticVerdict } from "../contracts";
 import { runAgent } from "./client";
 import { personaDossier, preferencesDossier } from "./dossier";
