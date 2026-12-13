@@ -109,5 +109,4 @@ export interface AgentApi {
       refs: DataRef[];
     },
   ): Promise<DailyInsightsOutput>;
-  coverPrompts(ctx: AgentCtx, input: { persona: PersonaSheet | null; release: { title: string }; mood: string[] }): Promise<{ prompts: string[] }>;
 }

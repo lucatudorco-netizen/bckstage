@@ -77,6 +77,8 @@ export const toPlannedPost = (
   publish: (extra.publish ?? []).map(toPublishResult),
   approvedAt: p.approvedAt?.toISOString() ?? null,
   suggestedRefreshMediaId: p.suggestedRefreshMediaId,
+  suggestedSourceMediaIds: p.suggestedSources?.map((x) => x.mediaId) ?? [],
+  suggestedSources: p.suggestedSources ?? [],
   results: (extra.results ?? []).map(toPostSummary),
 });
 

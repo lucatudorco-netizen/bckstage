@@ -85,6 +85,13 @@
       "when": 1797133294062,
       "tag": "0011_funny_frog_thor",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797134206147,
+      "tag": "0012_modern_cyclops",
+      "breakpoints": true
     }
   ]
 }

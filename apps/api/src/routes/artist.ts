@@ -82,6 +82,7 @@ export const artist = new Hono<AppEnv>()
   .post("/planned-posts/:id/reschedule", validate("json", RescheduleRequest), async (c) =>
     reply(c, PlannedPost, await svc.reschedule(artistOf(c), c.req.param("id"), c.req.valid("json").date)),
   )
+  .post("/planned-posts/:id/make-clip", async (c) => reply(c, JobAccepted, await svc.startMakeClip(artistOf(c), c.req.param("id")), 202))
   .post("/planned-posts/:id/caption", async (c) => reply(c, JobAccepted, await svc.startCaption(artistOf(c), c.req.param("id")), 202))
   .post("/planned-posts/:id/publish", async (c) => {
     const raw = await c.req.text();

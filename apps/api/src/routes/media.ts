@@ -4,7 +4,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import Busboy from "busboy";
 import { Hono } from "hono";
-import { ArchiveResponse, CoverRequest, ReleasesResponse, EditRequest, JobAccepted, Media, MediaList, MediaQuery, RefreshRequest, ShortsRequest } from "@bckstage/core/contracts";
+import { ArchiveResponse, ReleasesResponse, EditRequest, JobAccepted, Media, MediaList, MediaQuery, RefreshRequest, ShortsRequest, SongsResponse, EditSuggestRequest, EditSuggestion } from "@bckstage/core/contracts";
 import * as svc from "@bckstage/core/services";
 import type { Context } from "hono";
 import type { AppEnv } from "../env";
@@ -94,9 +94,10 @@ export const media = new Hono<AppEnv>()
   .post("/tools/shorts", validate("json", ShortsRequest), async (c) =>
     reply(c, JobAccepted, await svc.startShorts(artistOf(c), c.req.valid("json").mediaId), 202),
   )
+  .post("/tools/edit/suggest", validate("json", EditSuggestRequest), async (c) => reply(c, EditSuggestion, await svc.suggestEditFor(artistOf(c), c.req.valid("json"))))
   .post("/tools/edit", validate("json", EditRequest), async (c) => reply(c, JobAccepted, await svc.startEdit(artistOf(c), c.req.valid("json")), 202))
   .get("/archive", async (c) => reply(c, ArchiveResponse, await svc.listArchive(artistOf(c))))
+  .get("/songs", async (c) => reply(c, SongsResponse, await svc.listSongs(artistOf(c))))
   .get("/releases", async (c) => reply(c, ReleasesResponse, await svc.listReleases(artistOf(c))))
   .post("/archive/import", async (c) => reply(c, JobAccepted, await svc.startArchiveImport(artistOf(c)), 202))
-  .post("/refresh", validate("json", RefreshRequest), async (c) => reply(c, JobAccepted, await svc.startRefresh(artistOf(c), c.req.valid("json")), 202))
-  .post("/tools/cover", validate("json", CoverRequest), async (c) => reply(c, JobAccepted, await svc.startCover(artistOf(c), c.req.valid("json")), 202));
+  .post("/refresh", validate("json", RefreshRequest), async (c) => reply(c, JobAccepted, await svc.startRefresh(artistOf(c), c.req.valid("json")), 202));

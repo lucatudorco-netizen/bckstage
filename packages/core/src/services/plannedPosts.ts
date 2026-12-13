@@ -1,9 +1,9 @@
 /** Approve, reject and publish planned posts; publishing is refused unless the artist approved the post. */
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { DecisionRequest, PlannedPost, PlannedPostPatch, PublishRequestBody } from "../contracts";
 import { isLive } from "../config";
 import { db } from "../db/client";
-import { media, plannedPosts, preferences, publishJobs } from "../db/schema";
+import { jobs, media, plannedPosts, preferences, publishJobs } from "../db/schema";
 import { stepsFor } from "../jobs/definitions";
 import { getArtist, getPlannedPost, getPlannedPostRow } from "./artist";
 import { badRequest, conflict } from "./errors";
@@ -72,6 +72,20 @@ export async function patchPlannedPost(artistId: string, id: string, patch: Plan
   }
   if (Object.keys(set).length) await db.update(plannedPosts).set(set).where(eq(plannedPosts.id, id));
   return getPlannedPost(artistId, id);
+}
+
+/** "Fă clipul": picks gallery clips for the idea and cuts 2-3 vertical variants (job clip.make). */
+export async function startMakeClip(artistId: string, id: string) {
+  const row = await getPlannedPostRow(artistId, id);
+  if (row.status === "posted" || row.status === "rejected" || row.status === "rejected_by_critic" || row.status === "publishing") throw conflict("not_open", "Postarea asta nu mai are nevoie de clip.");
+  const [running] = await db
+    .select({ id: jobs.id })
+    .from(jobs)
+    .where(and(eq(jobs.artistId, artistId), eq(jobs.type, "clip.make"), inArray(jobs.status, ["queued", "running"]), sql`${jobs.input}->>'plannedPostId' = ${id}`))
+    .limit(1);
+  if (running) return { jobId: running.id };
+  const jobId = await startJob({ type: "clip.make", steps: stepsFor("clip.make"), input: { artistId, plannedPostId: row.id }, artistId });
+  return { jobId };
 }
 
 export async function startCaption(artistId: string, id: string) {

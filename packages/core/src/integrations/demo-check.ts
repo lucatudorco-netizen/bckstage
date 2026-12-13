@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { demoId } from "../lib/demo-id";
-import { getCoverGenerators, getListenersSource, getPostingProvider, getPushSender, getSocialSources, getTrendSource } from "./index";
+import { getListenersSource, getPostingProvider, getPushSender, getSocialSources, getTrendSource } from "./index";
 import type { ArtistRef } from "./types";
 import { normalizeInstagram, normalizeTikTok, views7d } from "./scrapecreators";
 import { decodePostId, encodePostId, mapZernioStatus, normalizeAnalyticsPost, verifyZernioSignature } from "./zernio";
@@ -23,9 +23,9 @@ const shadow: ArtistRef = { artistId: demoId("shadow-1/artist"), demoKey: "shado
 const stranger: ArtistRef = { artistId: "00000000-0000-4000-8000-000000000000", demoKey: null, handles: { tiktok: "someone" }, spotifyArtistId: null, providerProfileId: null };
 
 await check("factories are demo", () => {
-  const names = [getPostingProvider().name, ...getSocialSources().map((s) => s.name), ...getCoverGenerators().map((g) => g.name)];
+  const names = [getPostingProvider().name, ...getSocialSources().map((s) => s.name)];
   assert(names.every((n) => n === "demo"), `got ${names.join(",")}`);
-  return `posting=${getPostingProvider().name}, social=[${getSocialSources().map((s) => s.name)}], covers=[${getCoverGenerators().map((g) => g.name)}], push.enabled=${getPushSender().enabled}`;
+  return `posting=${getPostingProvider().name}, social=[${getSocialSources().map((s) => s.name)}], push.enabled=${getPushSender().enabled}`;
 });
 
 await check("trap posts + metrics", async () => {
@@ -112,11 +112,6 @@ await check("live normalizers (doc-shaped samples)", () => {
   assert(z?.views === null && z.likes === 312, "zernio analytics (impressions are not views)");
   assert(views7d({ posts: [tt], coversWeek: true }, now) === 1200 && views7d({ posts: [tt], coversWeek: false }, now) === null, "views7d");
   return "tiktok/instagram/zernio rows normalized; missing → null";
-});
-
-await check("demo cover", async () => {
-  const img = await getCoverGenerators().at(-1)!.generate("dark neon", { title: "Beton", seed: 1 });
-  return `${img.mime}, ${img.bytes.byteLength} bytes`;
 });
 
 await check("push sender without VAPID", async () => {

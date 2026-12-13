@@ -109,12 +109,66 @@ export type ArchiveItem = z.infer<typeof ArchiveItem>;
 export const ArchiveResponse = z.object({ items: z.array(ArchiveItem) });
 export type ArchiveResponse = z.infer<typeof ArchiveResponse>;
 
+export const RefreshSound = z.discriminatedUnion("mode", [
+  z.object({ mode: z.literal("original") }),
+  /** One of the artist's songs (GET /api/songs). startSec omitted: the chorus is found automatically. */
+  z.object({ mode: z.literal("song"), mediaId: z.uuid(), startSec: z.number().min(0).optional() }),
+]);
+export type RefreshSound = z.infer<typeof RefreshSound>;
+
 export const RefreshRequest = z.object({
   archiveItemIds: z.array(z.uuid()).max(10).optional(),
   count: z.number().int().min(1).max(5),
   plannedPostId: z.uuid().optional(),
+  /** Gallery clips to cut from (1–5). Takes precedence over archiveItemIds. */
+  mediaIds: z.array(z.uuid()).min(1).max(5).optional(),
+  /** Free text or the idea the clip is for. */
+  brief: z.string().max(1000).optional(),
+  sound: RefreshSound.optional(),
 });
 export type RefreshRequest = z.infer<typeof RefreshRequest>;
+
+/** A moment the AI picked in a gallery clip, with why (e.g. "0:42–0:51: publicul cântă refrenul"). */
+export const RefreshMoment = z.object({
+  mediaId: z.string(),
+  start: z.number(),
+  end: z.number(),
+  reason: z.string(),
+});
+export type RefreshMoment = z.infer<typeof RefreshMoment>;
+
+export const RefreshVariant = z.object({
+  /** The rendered vertical clip (in the gallery, kind "refresh"). */
+  mediaId: z.string(),
+  title: z.string(),
+  why: z.string(),
+  hook: z.string(),
+  /** Indexes into moments, in play order. */
+  momentIndexes: z.array(z.number().int()),
+  durationSec: z.number(),
+  sound: z.object({ mode: z.enum(["original", "song"]), mediaId: z.string().nullable(), song: z.string().nullable() }),
+});
+export type RefreshVariant = z.infer<typeof RefreshVariant>;
+
+/** `result` of a finished refresh.generate or clip.make job. */
+export const RefreshResult = z.object({
+  mediaIds: z.array(z.string()),
+  moments: z.array(RefreshMoment).optional(),
+  variants: z.array(RefreshVariant).optional(),
+  /** clip.make only: which gallery clips were chosen for the idea, and why. */
+  sources: z.array(z.object({ mediaId: z.string(), reason: z.string() })).optional(),
+});
+export type RefreshResult = z.infer<typeof RefreshResult>;
+
+export const SongItem = z.object({
+  mediaId: z.string(),
+  song: z.string(),
+  title: z.string().nullable(),
+  durationSec: z.number().nullable(),
+  thumbUrl: z.string().nullable(),
+});
+export const SongsResponse = z.object({ items: z.array(SongItem) });
+export type SongsResponse = z.infer<typeof SongsResponse>;
 
 export const PublishStatus = z.enum(["queued", "publishing", "posted", "failed"]);
 export type PublishStatus = z.infer<typeof PublishStatus>;
@@ -149,6 +203,9 @@ export const PlannedPost = z.object({
   approvedAt: IsoDateTime.nullable().optional(),
   results: z.array(z.lazy(() => PostSummary)).optional(),
   suggestedRefreshMediaId: z.string().nullable().optional(),
+  /** Gallery clips chosen for this idea by "Fă clipul" (POST /api/planned-posts/:id/make-clip). */
+  suggestedSourceMediaIds: z.array(z.string()).optional(),
+  suggestedSources: z.array(z.object({ mediaId: z.string(), reason: z.string() })).optional(),
 });
 export type PlannedPost = z.infer<typeof PlannedPost>;
 
@@ -461,6 +518,19 @@ export const EditRequest = z.object({
   plannedPostId: z.string().optional(),
 });
 export type EditRequest = z.infer<typeof EditRequest>;
+
+export const EditSuggestRequest = z.object({ mediaId: z.string(), plannedPostId: z.string().optional() });
+export type EditSuggestRequest = z.infer<typeof EditSuggestRequest>;
+/** Ready-to-apply editor settings (same shapes as EditRequest), each with why. */
+export const EditSuggestion = z.object({
+  mediaId: z.string(),
+  trim: z.object({ start: z.number(), end: z.number() }),
+  crop: z.object({ x: z.number().min(0).max(1) }),
+  text: z.object({ value: z.string(), position: z.enum(["top", "center", "bottom"]), preset: TextPreset }),
+  reasons: z.object({ trim: z.string(), crop: z.string(), text: z.string() }),
+  source: z.enum(["ai", "rules"]),
+});
+export type EditSuggestion = z.infer<typeof EditSuggestion>;
 
 export const CoverRequest = z.object({ releaseId: z.string(), mood: z.array(z.string()).min(1) });
 

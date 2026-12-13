@@ -2,7 +2,6 @@ import type { JobType } from "../contracts";
 import type { JobRun } from "../jobs/run";
 import { analyticsDaily } from "./analyticsDaily";
 import { captionGenerate } from "./captionGenerate";
-import { coverGenerate } from "./coverGenerate";
 import { personaBuild } from "./personaBuild";
 import { postPublish } from "./postPublish";
 import { remindersTick } from "./remindersTick";
@@ -14,6 +13,12 @@ import { archiveImport } from "./archiveImport";
 import { refreshGenerate } from "./refreshGenerate";
 import { mediaUnderstandJob } from "./mediaUnderstandJob";
 import { clipMake } from "./clipMake";
+import { JobFailure, type JobRun as Run } from "../jobs/run";
+
+/** Cover left the app (13 Dec); the job type stays in the contract for old rows. */
+const coverRemoved = async (_job: Run) => {
+  throw new JobFailure("removed", "Coperta nu mai e în aplicație.");
+};
 
 export const handlers: Record<JobType, (job: JobRun) => Promise<void>> = {
   "persona.build": personaBuild,
@@ -21,7 +26,7 @@ export const handlers: Record<JobType, (job: JobRun) => Promise<void>> = {
   "caption.generate": captionGenerate,
   "video.edit": videoEdit,
   "post.publish": postPublish,
-  "cover.generate": coverGenerate,
+  "cover.generate": coverRemoved,
   "scrape.artist": scrapeArtist,
   "analytics.daily": analyticsDaily,
   "reminders.tick": remindersTick,

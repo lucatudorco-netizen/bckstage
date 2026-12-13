@@ -57,3 +57,14 @@ export async function extractThumb(absPath: string, out: string, at = 1): Promis
   await mkdir(path.dirname(out), { recursive: true });
   return (await grab(absPath, at, out)) || grab(absPath, 0, out);
 }
+
+/** Frames at given times (seconds); returns only the ones that could be read, with their time. */
+export async function extractFramesAt(absPath: string, outDir: string, times: number[]): Promise<{ at: number; path: string }[]> {
+  await mkdir(outDir, { recursive: true });
+  const out: { at: number; path: string }[] = [];
+  for (const [i, at] of times.entries()) {
+    const p = path.join(outDir, `at-${String(i + 1).padStart(2, "0")}.jpg`);
+    if (await grab(absPath, at, p)) out.push({ at, path: p });
+  }
+  return out;
+}

@@ -1,5 +1,5 @@
 import type { AgentApi } from "../types";
-import { caption, coverPrompts, critique, critiqueCaption, dailyInsights } from "./misc";
+import { caption, critique, critiqueCaption, dailyInsights } from "./misc";
 import { draftPersona, finalizePersona } from "./persona";
 import { brief, ideaPool, plan } from "./timeline";
 
@@ -27,5 +27,4 @@ export const demoAgents: AgentApi = {
   caption: slow(caption),
   critiqueCaption: slow(critiqueCaption),
   dailyInsights: slow(dailyInsights),
-  coverPrompts: slow(coverPrompts),
 };

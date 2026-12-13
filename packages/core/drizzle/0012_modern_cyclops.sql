@@ -1,0 +1,1 @@
+ALTER TABLE "planned_posts" ADD COLUMN "suggested_sources" jsonb;

@@ -146,18 +146,3 @@ export const dailyInsights: AgentApi["dailyInsights"] = async (_ctx, input) => {
   if (/\d/.test(text) && mascotRefs.length) mascot.dataRefs = mascotRefs;
   return { mascotMessage: mascot, recommendations };
 };
-
-export const coverPrompts: AgentApi["coverPrompts"] = async (_ctx, { persona, release, mood }) => {
-  const moodText = mood.length ? mood.join(", ") : (persona?.voice.tone.toLowerCase() ?? "honest");
-  const genre = persona?.genre.toLowerCase() ?? "independent";
-  const place = persona?.audience.topCities[0] ?? persona?.scene ?? "the artist's city";
-  const title = release.title;
-  return {
-    prompts: [
-      `Square album cover for the ${genre} single “${title}”. A single object that stands for the song, shot close on a plain surface, hard side light, deep shadows, ${moodText} mood, muted palette with one accent color, 35mm film grain, no text, no people.`,
-      `Square album cover, ${genre}, “${title}”. An empty street in ${place} at night, wet asphalt reflecting one light source, long exposure, ${moodText} atmosphere, cinematic framing, subtle grain, no text, no recognizable faces.`,
-      `Square album cover for “${title}”. Abstract texture inspired by ${moodText}: layered paper, paint and light leaks, tactile and handmade, limited palette, centered composition with breathing room, no letters, no logos.`,
-      `Square album cover, ${genre} single “${title}”. A silhouette seen from behind in a wide landscape that fits ${place}, low sun, soft haze, ${moodText} feeling, medium format photo look, natural colors, no text.`,
-    ],
-  };
-};

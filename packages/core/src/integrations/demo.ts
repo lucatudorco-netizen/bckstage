@@ -8,12 +8,10 @@ import type { ArtistFixture } from "../fixtures";
 import type { ShadowArtistFixture } from "../fixtures/label";
 import { addDays, DEFAULT_TZ, todayIn, zonedInstant } from "../lib/dates";
 import { demoId, seededRandom } from "../lib/demo-id";
-import { renderDemoCover } from "../video";
 import { sniffImageMime } from "./http";
 import type {
   ArtistRef,
   ConnectedAccount,
-  CoverGenerator,
   GeneratedImage,
   ListenersSource,
   NormalizedMetric,
@@ -220,25 +218,5 @@ export class DemoPostingProvider implements PostingProvider {
 
   verifyWebhook(_rawBody: string, _signature: string | null): boolean {
     return true;
-  }
-}
-
-export class DemoCoverGenerator implements CoverGenerator {
-  readonly name = "demo" as const;
-
-  async estimate(_prompt: string): Promise<number | null> {
-    return 0;
-  }
-
-  async generate(_prompt: string, opts: { title: string; seed: number }): Promise<GeneratedImage> {
-    const dir = await mkdtemp(join(tmpdir(), "bckstage-cover-"));
-    try {
-      const out = join(dir, "cover.png");
-      await renderDemoCover(out, { title: opts.title, seed: opts.seed, mood: [] });
-      const bytes = new Uint8Array(await readFile(out));
-      return { bytes, mime: sniffImageMime(bytes, "image/png") };
-    } finally {
-      await rm(dir, { recursive: true, force: true });
-    }
   }
 }

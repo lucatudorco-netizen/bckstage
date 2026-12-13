@@ -50,8 +50,8 @@ const STEPS: Record<JobType, StepDef[]> = {
     { key: "done", label: "Arhiva ta e gata" },
   ],
   "refresh.generate": [
-    { key: "pick", label: "Aleg cele mai bune momente din arhivă" },
-    { key: "render", label: "Tai clipuri verticale noi" },
+    { key: "pick", label: "Mă uit la clipuri și aleg momentele" },
+    { key: "render", label: "Tai variantele verticale" },
     { key: "save", label: "Le salvez în biblioteca ta" },
   ],
   "media.understand": [{ key: "read", label: "Mă uit la clip" }],

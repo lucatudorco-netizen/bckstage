@@ -1,13 +1,10 @@
 /** Picks the real or demo implementation of each integration; real ones need a key and a LIVE_INTEGRATIONS entry. */
 import { isLive } from "../config";
 import { ApifyListenersSource, ApifySocialSource } from "./apify";
-import { DemoCoverGenerator, DemoListenersSource, DemoPostingProvider, DemoSocialSource, DemoTrendSource, findDemo } from "./demo";
-import { FalGenerator } from "./fal";
-import { HiggsfieldGenerator } from "./higgsfield";
+import { DemoListenersSource, DemoPostingProvider, DemoSocialSource, DemoTrendSource, findDemo } from "./demo";
 import { ScrapeCreatorsSource } from "./scrapecreators";
 import type {
   ArtistRef,
-  CoverGenerator,
   ListenersSource,
   PostingProvider,
   PublishRequest,
@@ -24,7 +21,6 @@ const demo = {
   posting: new DemoPostingProvider(),
   trends: new DemoTrendSource(),
   listeners: new DemoListenersSource(),
-  cover: new DemoCoverGenerator(),
 };
 let scrapeCreators: ScrapeCreatorsSource | null = null;
 let youtube: YouTubeSource | null = null;
@@ -98,14 +94,6 @@ export const getListenersSource = (opts: { daily?: boolean } = {}): ListenersSou
     monthlyListeners: (a) => (isDemoArtist(a) ? demo.listeners.monthlyListeners(a) : live.monthlyListeners(a)),
     topTracks: (a) => (isDemoArtist(a) ? Promise.resolve([]) : live.topTracks(a)),
   };
-};
-
-export const getCoverGenerators = (): CoverGenerator[] => {
-  const out: CoverGenerator[] = [];
-  if (isLive("higgsfield")) out.push(new HiggsfieldGenerator());
-  if (isLive("fal")) out.push(new FalGenerator());
-  out.push(demo.cover);
-  return out;
 };
 
 export const getPushSender = (): PushSender => (push ??= vapidConfigured() ? new WebPushSender() : new DisabledPushSender());

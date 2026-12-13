@@ -287,6 +287,8 @@ export const plannedPosts = pgTable(
     approvedBy: text("approved_by"),
     rescheduledFrom: date("rescheduled_from", { mode: "string" }),
     suggestedRefreshMediaId: uuid("suggested_refresh_media_id"),
+    /** Gallery clips "Fă clipul" chose for this idea, with why. */
+    suggestedSources: jsonb("suggested_sources").$type<{ mediaId: string; reason: string }[]>(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

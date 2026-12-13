@@ -129,8 +129,6 @@ async function evalArtist(key: DemoArtistKey, today: string): Promise<Row> {
   const mascotRefs = (daily.mascotMessage as { dataRefs?: { id: string }[] }).dataRefs ?? [];
   if (mascotRefs.some((d) => !dailyIndex.has(d.id))) (extraOk = false), notes.push("mascot cites an unknown ref");
   if (/\d/.test(daily.mascotMessage.text) && !mascotRefs.length) notes.push("mascot quotes a number without refs");
-  const covers = await agents.coverPrompts(ctx, { persona, release: { title: fx.release.title }, mood: fx.answers(fctx).threeWords });
-  if (covers.prompts.length !== 4) (extraOk = false), notes.push(`cover prompts: ${covers.prompts.length}, expected 4`);
 
   const danceRejected = rejectedLog.some((r) => /danc/i.test(postText(r.post)));
   if (key === "trap" && !LIVE && !danceRejected) notes.push("trap: the dance challenge was not rejected");
@@ -172,7 +170,7 @@ function table(rows: Row[]) {
     ["refs ok", (r) => r.refsOk],
     ["captions ok", (r) => r.captionsOk],
     ["contracts", (r) => r.contracts],
-    ["caption/daily/cover", (r) => r.extra],
+    ["caption/daily", (r) => r.extra],
     ["cost", (r) => `$${r.costUsd.toFixed(3)}`],
     ["result", (r) => (r.pass ? "PASS" : "FAIL")],
   ];

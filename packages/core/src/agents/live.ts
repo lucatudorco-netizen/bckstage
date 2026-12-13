@@ -1,7 +1,7 @@
 import { draftPersona, ideaPool } from "./analyst";
 import { brief, dailyInsights, finalizePersona } from "./assistant";
 import { critique, critiqueCaption } from "./critic";
-import { caption, coverPrompts, plan } from "./planner";
+import { caption, plan } from "./planner";
 import type { AgentApi } from "./types";
 
 export const liveAgents: AgentApi = {
@@ -14,5 +14,4 @@ export const liveAgents: AgentApi = {
   caption,
   critiqueCaption,
   dailyInsights,
-  coverPrompts,
 };

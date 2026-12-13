@@ -66,13 +66,17 @@ export type TextStyle = {
   topMargin: number;
 };
 
+/** Safe zone of a 1080x1920 vertical frame: no text under the right button rail or in the bottom ~22% (caption, sound). */
+export const SAFE_LEFT = 64;
+export const SAFE_RIGHT = 140;
+
 export const TEXT_PRESETS: Record<TextOverlay["preset"], TextStyle> = {
   clean: {
     font: "regular",
     size: 64,
     color: "white",
     maxChars: 24,
-    maxLines: 5,
+    maxLines: 3,
     shadow: { color: "black@0.55", x: 0, y: 3 },
     topMargin: 260,
     bottomMargin: 420,
@@ -81,8 +85,8 @@ export const TEXT_PRESETS: Record<TextOverlay["preset"], TextStyle> = {
     font: "bold",
     size: 92,
     color: "white",
-    maxChars: 16,
-    maxLines: 4,
+    maxChars: 14,
+    maxLines: 3,
     box: { color: "black@0.85", border: 22 },
     topMargin: 260,
     bottomMargin: 420,
@@ -91,11 +95,11 @@ export const TEXT_PRESETS: Record<TextOverlay["preset"], TextStyle> = {
     font: "regular",
     size: 50,
     color: "white",
-    maxChars: 32,
+    maxChars: 30,
     maxLines: 3,
     box: { color: "black@0.55", border: 14 },
     topMargin: 260,
-    bottomMargin: 330,
+    bottomMargin: 420,
   },
 };
 
@@ -139,7 +143,8 @@ export async function buildDrawtextFilters(args: {
       "expansion=none",
       `fontsize=${size}`,
       `fontcolor=${style.color}`,
-      "x=(w-text_w)/2",
+      // Centered in the column TikTok/Reels leave free: ~6% on the left, the button rail (~13%) on the right.
+      `x=${Math.round(SAFE_LEFT * k)}+(${Math.round((1080 - SAFE_LEFT - SAFE_RIGHT) * k)}-text_w)/2`,
       `y=${top + i * lineHeight}`,
     ];
     if (style.box) opts.push("box=1", `boxcolor=${style.box.color}`, `boxborderw=${border}`);

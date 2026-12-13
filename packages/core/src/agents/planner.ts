@@ -3,7 +3,7 @@ import { z } from "zod";
 import { CaptionOutput, PlannerOutput, type PlannedPostDraft } from "../contracts";
 import { runAgent } from "./client";
 import { ideasDossier, personaDossier } from "./dossier";
-import { PLANNER, PLANNER_CAPTION, PLANNER_COVER } from "./prompts";
+import { PLANNER, PLANNER_CAPTION } from "./prompts";
 import { refIndexFor } from "./refs";
 import { cleanHashtags } from "./shared";
 import { humanizeIsoDates } from "../rules/humanQuestions";
@@ -90,21 +90,4 @@ export const caption: AgentApi["caption"] = async (ctx, { persona, post, framePa
     inputSummary: { title: post.title, frames: framePaths.length },
   });
   return { caption: out.caption.trim(), hashtags: cleanHashtags(out.hashtags) };
-};
-
-const CoverPrompts = z.object({ prompts: z.array(z.string()) });
-
-export const coverPrompts: AgentApi["coverPrompts"] = async (ctx, { persona, release, mood }) => {
-  const out = await runAgent({
-    agent: "planner.coverPrompts",
-    ctx,
-    schema: CoverPrompts,
-    system: PLANNER_COVER,
-    stable: [personaDossier(persona)],
-    volatile: `Release title: ${JSON.stringify(release.title)}\nMood words: ${JSON.stringify(mood)}\nWrite exactly 4 prompts.`,
-    effort: "medium",
-    maxTokens: 3000,
-    inputSummary: { release: release.title, mood },
-  });
-  return { prompts: out.prompts.map((p) => p.trim()).filter(Boolean).slice(0, 4) };
 };

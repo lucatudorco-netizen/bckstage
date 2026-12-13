@@ -5,7 +5,7 @@ import { getBoss, JobRun, QUEUES, stepsFor, stopBoss } from "@bckstage/core/jobs
 import { handlers } from "@bckstage/core/pipelines";
 
 const TZ = "Europe/Bucharest";
-const CONCURRENCY: Partial<Record<JobType, number>> = { "video.edit": 1, "archive.import": 1, "refresh.generate": 1, "cover.generate": 1, "analytics.daily": 1, "reminders.tick": 1 };
+const CONCURRENCY: Partial<Record<JobType, number>> = { "video.edit": 1, "archive.import": 1, "refresh.generate": 1, "clip.make": 1, "media.understand": 2, "cover.generate": 1, "analytics.daily": 1, "reminders.tick": 1 };
 
 async function runJob(type: JobType, jobId: string | undefined) {
   let id = jobId;

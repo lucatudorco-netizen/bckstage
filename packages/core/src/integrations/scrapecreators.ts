@@ -34,6 +34,15 @@ export async function tiktokTranscriptVtt(url: string): Promise<string | null> {
 
 export type Cue = { start: number; end: number; text: string };
 
+const ENTITIES: Record<string, string> = { "&gt;": ">", "&lt;": "<", "&amp;": "&", "&nbsp;": " ", "&quot;": '"', "&#39;": "'", "&apos;": "'" };
+/** Subtitle text without HTML entities or ">>" speaker marks. */
+export const cleanCueText = (t: string) =>
+  t
+    .replace(/&(gt|lt|amp|nbsp|quot|apos|#39);/g, (m) => ENTITIES[m] ?? m)
+    .replace(/^\s*>>\s*/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
 const vttTime = (t: string) => {
   const parts = t.trim().replace(",", ".").split(":").map(Number);
   return parts.reduce((acc, p) => acc * 60 + (Number.isFinite(p) ? p : 0), 0);
@@ -48,13 +57,12 @@ export function vttToCues(vtt: string): Cue[] {
     const ti = lines.findIndex((l) => l.includes("-->"));
     if (ti < 0) continue;
     const [a, z] = lines[ti]!.split("-->");
-    const text = lines
+    const joined = lines
       .slice(ti + 1)
       .map((l) => l.replace(/<[^>]+>/g, "").trim())
       .filter(Boolean)
-      .join(" ")
-      .replace(/\s+/g, " ")
-      .trim();
+      .join(" ");
+    const text = cleanCueText(joined);
     if (!text) continue;
     const start = vttTime(a!);
     const end = vttTime(z!.trim().split(/\s+/)[0]!);
@@ -74,7 +82,7 @@ export function vttToCues(vtt: string): Cue[] {
 
 export const cuesToText = (cues: Cue[]) => {
   const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-  return cues.map((c) => `[${fmt(c.start)}] ${c.text}`).join("\n");
+  return cues.map((c) => `[${fmt(c.start)}] ${cleanCueText(c.text)}`).join("\n");
 };
 
 export function vttToText(vtt: string): string {

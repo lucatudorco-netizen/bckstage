@@ -18,3 +18,4 @@ export { handleZernioWebhook } from "./webhooks";
 export * from "./shows";
 export * from "./login";
 export * from "./archive";
+export { suggestEditFor } from "./editSuggest";
