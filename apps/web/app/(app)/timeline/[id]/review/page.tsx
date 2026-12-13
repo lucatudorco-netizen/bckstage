@@ -199,7 +199,7 @@ function Review({ timeline }: { timeline: Timeline }) {
       />
       <ProgressBar value={((position - 1) / rows.length) * 100} label={`Postarea ${position} din ${rows.length}`} className="mt-1 shrink-0" />
       <p className="truncate pt-3 text-footnote text-dim" title={timeline.goal}>
-        {timeline.release ? `${timeline.release.title}: ` : ""}
+        {timeline.release ? `${timeline.release.title.replace(/:$/, "")}: ` : ""}
         {timeline.goal}
       </p>
 

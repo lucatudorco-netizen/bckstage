@@ -58,6 +58,19 @@ const FORMAT_NAMES: Record<string, string> = {
   teaser: "Teaser",
   countdown: "Numărătoare inversă",
   snippet: "Fragment",
+  announcement: "Anunț",
+  giveaway: "Concurs",
+  other: "Altceva",
+  storytime: "Poveste",
+  trend_sound: "Sunet de trend",
+  podcast: "Podcast",
+  interview: "Interviu",
+  collab: "Colaborare",
+  rehearsal: "Repetiție",
+  behind_the_scenes: "Din culise",
+  meme: "Meme",
+  photo: "Poză",
+  carousel: "Carusel",
 };
 
 export function formatLabel(format: string): string {
